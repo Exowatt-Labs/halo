@@ -1,0 +1,426 @@
+{
+  "all_action_counts": {
+    "give_up_escalate": 290,
+    "push_clear_obstacle": 374,
+    "re_approach_high": 669,
+    "re_plan_alternate": 599,
+    "reduce_speed_compliant": 477,
+    "regrasp_offset": 413,
+    "retry": 383,
+    "wait_for_clear": 395
+  },
+  "groups_total": 3600,
+  "k_seeds": 3,
+  "poc_subset_counts": {
+    "eval_id": 100,
+    "eval_ood": 100,
+    "train": 400
+  },
+  "rollouts_per_second_total": 604.3921612078994,
+  "rollouts_total": 86400,
+  "seconds_total": 142.9535416662693,
+  "seed": 73021,
+  "seed_stride": 9973,
+  "split_seed_offsets": {
+    "eval_id": 100000000,
+    "eval_ood": 200000000,
+    "train": 0
+  },
+  "splits": {
+    "eval_id": {
+      "action_counts": {
+        "give_up_escalate": 16,
+        "push_clear_obstacle": 24,
+        "re_approach_high": 32,
+        "re_plan_alternate": 35,
+        "reduce_speed_compliant": 25,
+        "regrasp_offset": 20,
+        "retry": 23,
+        "wait_for_clear": 25
+      },
+      "action_percentages": {
+        "give_up_escalate": 8.0,
+        "push_clear_obstacle": 12.0,
+        "re_approach_high": 16.0,
+        "re_plan_alternate": 17.5,
+        "reduce_speed_compliant": 12.5,
+        "regrasp_offset": 10.0,
+        "retry": 11.5,
+        "wait_for_clear": 12.5
+      },
+      "completions": 1600,
+      "failure_code_counts": {
+        "force_limit_contact": 44,
+        "grasp_slip_or_incomplete_transfer": 45,
+        "no_motion_under_contact": 17,
+        "partial_motion_stall": 94
+      },
+      "family_action_counts": {
+        "barrier_reach_transfer": {
+          "give_up_escalate": 3,
+          "push_clear_obstacle": 0,
+          "re_approach_high": 3,
+          "re_plan_alternate": 23,
+          "reduce_speed_compliant": 0,
+          "regrasp_offset": 0,
+          "retry": 0,
+          "wait_for_clear": 4
+        },
+        "bin_pick_jam": {
+          "give_up_escalate": 3,
+          "push_clear_obstacle": 6,
+          "re_approach_high": 8,
+          "re_plan_alternate": 0,
+          "reduce_speed_compliant": 11,
+          "regrasp_offset": 0,
+          "retry": 0,
+          "wait_for_clear": 6
+        },
+        "block_unstack_slip": {
+          "give_up_escalate": 2,
+          "push_clear_obstacle": 2,
+          "re_approach_high": 3,
+          "re_plan_alternate": 3,
+          "reduce_speed_compliant": 4,
+          "regrasp_offset": 2,
+          "retry": 11,
+          "wait_for_clear": 6
+        },
+        "drawer_pull_obstructed": {
+          "give_up_escalate": 2,
+          "push_clear_obstacle": 9,
+          "re_approach_high": 0,
+          "re_plan_alternate": 0,
+          "reduce_speed_compliant": 0,
+          "regrasp_offset": 12,
+          "retry": 10,
+          "wait_for_clear": 0
+        },
+        "peg_insertion_misaligned": {
+          "give_up_escalate": 4,
+          "push_clear_obstacle": 3,
+          "re_approach_high": 13,
+          "re_plan_alternate": 2,
+          "reduce_speed_compliant": 6,
+          "regrasp_offset": 3,
+          "retry": 0,
+          "wait_for_clear": 3
+        },
+        "shelf_place_tipover": {
+          "give_up_escalate": 2,
+          "push_clear_obstacle": 4,
+          "re_approach_high": 5,
+          "re_plan_alternate": 7,
+          "reduce_speed_compliant": 4,
+          "regrasp_offset": 3,
+          "retry": 2,
+          "wait_for_clear": 6
+        }
+      },
+      "family_counts": {
+        "barrier_reach_transfer": 33,
+        "bin_pick_jam": 34,
+        "block_unstack_slip": 33,
+        "drawer_pull_obstructed": 33,
+        "peg_insertion_misaligned": 34,
+        "shelf_place_tipover": 33
+      },
+      "feasible_groups": 181,
+      "groups": 200,
+      "groups_per_second": 24.776898485804086,
+      "infeasible_groups": 19,
+      "mode_counts": {
+        "angular_binding": 6,
+        "clutter_at_grasp": 6,
+        "contact_bounce": 16,
+        "corridor_blocked_overhead": 7,
+        "edge_tipover": 7,
+        "handle_slip": 3,
+        "handle_slip_narrow": 3,
+        "handle_slip_raised": 3,
+        "handle_slip_short": 3,
+        "handle_slip_small": 3,
+        "heavy_binding": 8,
+        "high_friction": 6,
+        "high_reattempt": 7,
+        "impact_sensitive": 6,
+        "jaw_blocked": 6,
+        "lateral_binding": 6,
+        "low_ceiling": 6,
+        "low_friction": 4,
+        "movable_clutter": 12,
+        "narrow_corridor": 7,
+        "narrow_stack": 5,
+        "off_center_grasp": 10,
+        "off_center_grasp_narrow": 4,
+        "off_center_grasp_wide": 5,
+        "overhead_beam": 7,
+        "pull_path_blocked": 3,
+        "push_clear_corridor": 3,
+        "push_clear_path": 5,
+        "push_clear_wide": 3,
+        "side_wall_jam": 6,
+        "solid_barrier": 6,
+        "sticky_latch": 3,
+        "top_heavy": 6,
+        "transient_gate": 9
+      },
+      "offline_grpo_path": "eval_id.jsonl",
+      "poc_subset_path": "eval_id_100.jsonl",
+      "prompt_characters": {
+        "max": 2865,
+        "mean": 2420.315,
+        "min": 2146
+      },
+      "raw_path": "eval_id_decisions.jsonl",
+      "reward_spread_mean": 1.166159247921791,
+      "reward_spread_nonzero": 198,
+      "rollouts_per_second": 594.6455636592981,
+      "seconds": 8.072035332210362,
+      "seed_max": 102057681,
+      "seed_min": 100073021
+    },
+    "eval_ood": {
+      "action_counts": {
+        "give_up_escalate": 18,
+        "push_clear_obstacle": 6,
+        "re_approach_high": 4,
+        "re_plan_alternate": 36,
+        "reduce_speed_compliant": 61,
+        "regrasp_offset": 39,
+        "retry": 23,
+        "wait_for_clear": 13
+      },
+      "action_percentages": {
+        "give_up_escalate": 9.0,
+        "push_clear_obstacle": 3.0,
+        "re_approach_high": 2.0,
+        "re_plan_alternate": 18.0,
+        "reduce_speed_compliant": 30.5,
+        "regrasp_offset": 19.5,
+        "retry": 11.5,
+        "wait_for_clear": 6.5
+      },
+      "completions": 1600,
+      "failure_code_counts": {
+        "force_limit_contact": 30,
+        "grasp_slip_or_incomplete_transfer": 62,
+        "no_motion_under_contact": 108
+      },
+      "family_action_counts": {
+        "knob_cap_rotation": {
+          "give_up_escalate": 9,
+          "push_clear_obstacle": 0,
+          "re_approach_high": 0,
+          "re_plan_alternate": 0,
+          "reduce_speed_compliant": 58,
+          "regrasp_offset": 25,
+          "retry": 0,
+          "wait_for_clear": 8
+        },
+        "multistage_sort_reorient": {
+          "give_up_escalate": 9,
+          "push_clear_obstacle": 6,
+          "re_approach_high": 4,
+          "re_plan_alternate": 36,
+          "reduce_speed_compliant": 3,
+          "regrasp_offset": 14,
+          "retry": 23,
+          "wait_for_clear": 5
+        }
+      },
+      "family_counts": {
+        "knob_cap_rotation": 100,
+        "multistage_sort_reorient": 100
+      },
+      "feasible_groups": 182,
+      "groups": 200,
+      "groups_per_second": 24.122244661382457,
+      "infeasible_groups": 18,
+      "mode_counts": {
+        "angular_bounce": 14,
+        "arc_obstruction": 15,
+        "contact_bounce": 15,
+        "distractor_block": 14,
+        "low_friction": 28,
+        "occluded_pick": 14,
+        "off_center_grasp": 14,
+        "plain_transfer": 15,
+        "reorient_then_sort": 14,
+        "sticky_torque": 14,
+        "stiff_return": 15,
+        "transient_interference": 14,
+        "wrist_offset": 14
+      },
+      "offline_grpo_path": "eval_ood.jsonl",
+      "poc_subset_path": "eval_ood_100.jsonl",
+      "prompt_characters": {
+        "max": 2499,
+        "mean": 2238.005,
+        "min": 2078
+      },
+      "raw_path": "eval_ood_decisions.jsonl",
+      "reward_spread_mean": 1.5553668726585286,
+      "reward_spread_nonzero": 200,
+      "rollouts_per_second": 578.933871873179,
+      "seconds": 8.291102374903858,
+      "seed_max": 202057747,
+      "seed_min": 200073021
+    },
+    "train": {
+      "action_counts": {
+        "give_up_escalate": 256,
+        "push_clear_obstacle": 344,
+        "re_approach_high": 633,
+        "re_plan_alternate": 528,
+        "reduce_speed_compliant": 391,
+        "regrasp_offset": 354,
+        "retry": 337,
+        "wait_for_clear": 357
+      },
+      "action_percentages": {
+        "give_up_escalate": 8.0,
+        "push_clear_obstacle": 10.75,
+        "re_approach_high": 19.78125,
+        "re_plan_alternate": 16.5,
+        "reduce_speed_compliant": 12.21875,
+        "regrasp_offset": 11.0625,
+        "retry": 10.53125,
+        "wait_for_clear": 11.15625
+      },
+      "completions": 25600,
+      "failure_code_counts": {
+        "force_limit_contact": 685,
+        "grasp_slip_or_incomplete_transfer": 764,
+        "no_motion_under_contact": 305,
+        "partial_motion_stall": 1446
+      },
+      "family_action_counts": {
+        "barrier_reach_transfer": {
+          "give_up_escalate": 39,
+          "push_clear_obstacle": 0,
+          "re_approach_high": 120,
+          "re_plan_alternate": 341,
+          "reduce_speed_compliant": 0,
+          "regrasp_offset": 0,
+          "retry": 9,
+          "wait_for_clear": 24
+        },
+        "bin_pick_jam": {
+          "give_up_escalate": 49,
+          "push_clear_obstacle": 45,
+          "re_approach_high": 110,
+          "re_plan_alternate": 0,
+          "reduce_speed_compliant": 210,
+          "regrasp_offset": 0,
+          "retry": 0,
+          "wait_for_clear": 120
+        },
+        "block_unstack_slip": {
+          "give_up_escalate": 38,
+          "push_clear_obstacle": 53,
+          "re_approach_high": 51,
+          "re_plan_alternate": 35,
+          "reduce_speed_compliant": 68,
+          "regrasp_offset": 67,
+          "retry": 143,
+          "wait_for_clear": 78
+        },
+        "drawer_pull_obstructed": {
+          "give_up_escalate": 43,
+          "push_clear_obstacle": 146,
+          "re_approach_high": 1,
+          "re_plan_alternate": 0,
+          "reduce_speed_compliant": 7,
+          "regrasp_offset": 196,
+          "retry": 140,
+          "wait_for_clear": 0
+        },
+        "peg_insertion_misaligned": {
+          "give_up_escalate": 48,
+          "push_clear_obstacle": 47,
+          "re_approach_high": 221,
+          "re_plan_alternate": 52,
+          "reduce_speed_compliant": 61,
+          "regrasp_offset": 24,
+          "retry": 19,
+          "wait_for_clear": 62
+        },
+        "shelf_place_tipover": {
+          "give_up_escalate": 39,
+          "push_clear_obstacle": 53,
+          "re_approach_high": 130,
+          "re_plan_alternate": 100,
+          "reduce_speed_compliant": 45,
+          "regrasp_offset": 67,
+          "retry": 26,
+          "wait_for_clear": 73
+        }
+      },
+      "family_counts": {
+        "barrier_reach_transfer": 533,
+        "bin_pick_jam": 534,
+        "block_unstack_slip": 533,
+        "drawer_pull_obstructed": 533,
+        "peg_insertion_misaligned": 534,
+        "shelf_place_tipover": 533
+      },
+      "feasible_groups": 2910,
+      "groups": 3200,
+      "groups_per_second": 25.278518411394966,
+      "infeasible_groups": 290,
+      "mode_counts": {
+        "angular_binding": 89,
+        "clutter_at_grasp": 89,
+        "contact_bounce": 255,
+        "corridor_blocked_overhead": 107,
+        "edge_tipover": 107,
+        "handle_slip": 49,
+        "handle_slip_narrow": 49,
+        "handle_slip_raised": 48,
+        "handle_slip_short": 48,
+        "handle_slip_small": 49,
+        "heavy_binding": 137,
+        "high_friction": 89,
+        "high_reattempt": 107,
+        "impact_sensitive": 106,
+        "jaw_blocked": 89,
+        "lateral_binding": 89,
+        "low_ceiling": 106,
+        "low_friction": 76,
+        "movable_clutter": 196,
+        "narrow_corridor": 107,
+        "narrow_stack": 76,
+        "off_center_grasp": 165,
+        "off_center_grasp_narrow": 76,
+        "off_center_grasp_wide": 76,
+        "overhead_beam": 107,
+        "pull_path_blocked": 48,
+        "push_clear_corridor": 49,
+        "push_clear_path": 76,
+        "push_clear_wide": 49,
+        "side_wall_jam": 89,
+        "solid_barrier": 106,
+        "sticky_latch": 48,
+        "top_heavy": 106,
+        "transient_gate": 137
+      },
+      "offline_grpo_path": "train_offline_grpo.jsonl",
+      "poc_subset_path": "train_poc_400.jsonl",
+      "prompt_characters": {
+        "max": 2870,
+        "mean": 2415.82625,
+        "min": 2146
+      },
+      "raw_path": "train_decisions.jsonl",
+      "reward_spread_mean": 1.1766666086564745,
+      "reward_spread_nonzero": 3171,
+      "rollouts_per_second": 606.6844418734792,
+      "seconds": 126.58969754166901,
+      "seed_max": 31977181,
+      "seed_min": 73021
+    }
+  },
+  "wall_time_seconds": 142.9535416662693,
+  "workers": 12
+}

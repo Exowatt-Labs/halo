@@ -1,0 +1,6 @@
+# Generated datasets are uploaded to HuggingFace and Modal Volume (halo-runs/data_full/),
+# keeping the repository well below Halo's 10 MB per-file and 100 MB total limits.
+data_poc/*.jsonl
+data_full/*.jsonl
+__pycache__/
+*.pyc
