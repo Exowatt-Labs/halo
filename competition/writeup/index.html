@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:,">
+  <meta name="description" content="A physics-grounded Ministral 3 recovery policy trained with Tree-CGC-DAPO and Halo-DiLoCo for the White Circle Halo Competition.">
+  <title>Recovery decisions, grounded in physics — Halo Competition</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #FAF9F6;
+      --surface: #FFFefa;
+      --ink: #18181B;
+      --body: #30343B;
+      --muted: #66707A;
+      --rule: #D4D6D5;
+      --grid: #E6E7E4;
+      --blue: #2A78D6;
+      --slate-mark: #858C91;
+      --slate-dark: #59646E;
+      --focus: #1A5C9D;
+      --code: #F0F0EC;
+      --measure: 74rem;
+      --reading: 68ch;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--paper); }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.58;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: #174F82; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible, summary:focus-visible, svg [tabindex]:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+    .page { width: min(calc(100% - 3rem), var(--measure)); margin: 0 auto; }
+    .hero { padding: clamp(3.5rem, 8vw, 7rem) 0 3rem; border-bottom: 1px solid var(--rule); }
+    .kicker, .eyebrow, .source, .meta, .table-caption, th, .legend, .footnote {
+      font-size: .76rem;
+      letter-spacing: .075em;
+      text-transform: uppercase;
+    }
+    .kicker { margin: 0 0 1.5rem; color: var(--muted); font-weight: 650; }
+    h1 {
+      max-width: 16ch;
+      margin: 0;
+      font-size: clamp(2.8rem, 7vw, 5.7rem);
+      font-weight: 620;
+      line-height: .99;
+      letter-spacing: -.065em;
+      text-wrap: balance;
+    }
+    .dek { max-width: var(--reading); margin: 1.8rem 0 0; color: var(--body); font-size: clamp(1.12rem, 2vw, 1.42rem); line-height: 1.5; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 2rem; color: var(--muted); }
+    .hero-meta span { white-space: nowrap; }
+    .hero-meta strong { color: var(--ink); font-weight: 650; }
+    .thesis { max-width: var(--reading); margin: 2.4rem 0 0; padding-top: 1.2rem; border-top: 1px solid var(--rule); color: var(--body); }
+    .section { display: grid; grid-template-columns: minmax(9rem, .26fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); padding: clamp(2.5rem, 5.5vw, 4.5rem) 0; border-bottom: 1px solid var(--rule); }
+    .section-label { margin: .35rem 0 0; color: var(--muted); }
+    .section-body { min-width: 0; }
+    h2 { margin: 0 0 1rem; font-size: clamp(1.65rem, 3.2vw, 2.5rem); font-weight: 590; letter-spacing: -.045em; line-height: 1.12; text-wrap: balance; }
+    h3 { margin: 2.2rem 0 .5rem; font-size: 1.16rem; font-weight: 650; letter-spacing: -.02em; }
+    p { max-width: var(--reading); margin: .8rem 0; color: var(--body); }
+    p code { overflow-wrap: anywhere; }
+    .lede { font-size: 1.1rem; }
+    .fine { color: var(--muted); font-size: .92rem; }
+    .note { margin: 1.4rem 0; padding: .9rem 0 .9rem 1rem; border-left: 1px solid var(--rule); color: var(--body); }
+    .figures { margin: 2rem 0 0; }
+    figure { margin: 2rem 0 0; }
+    figcaption { max-width: var(--reading); margin: .8rem 0 0; color: var(--muted); font-size: .9rem; }
+    .chart-wrap, .table-wrap { width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+    .chart-wrap { margin-top: 1.15rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 1.2rem 0; }
+    svg.chart { display: block; width: 100%; min-width: 680px; height: auto; overflow: visible; font-family: inherit; }
+    svg.chart text { fill: var(--body); font-size: 13px; }
+    svg.chart .axis { stroke: #AEB3B3; stroke-width: 1; }
+    svg.chart .grid { stroke: var(--grid); stroke-width: 1; }
+    svg.chart .series-v2 { stroke: var(--blue); fill: var(--blue); }
+    svg.chart .series-r7 { stroke: var(--slate-mark); fill: var(--slate-mark); }
+    svg.chart path.series-v2, svg.chart path.series-r7 { fill: none; }
+    svg.chart .baseline-bar { fill: var(--slate-mark); }
+    svg.chart .zero-bar { fill: var(--slate-dark); }
+    svg.chart .primary-bar { fill: var(--blue); }
+    svg.chart .data-label { fill: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+    svg.chart .category-label { fill: var(--body); font-size: 12px; }
+    svg.chart .marker { stroke: var(--paper); stroke-width: 2; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: .65rem 1.5rem; align-items: center; margin: .85rem 0; color: var(--muted); }
+    .legend { display: inline-flex; gap: .55rem; align-items: center; letter-spacing: .035em; text-transform: none; }
+    .legend-mark { display: inline-block; width: 1.4rem; height: 3px; background: var(--slate-mark); }
+    .legend-mark.blue { background: var(--blue); }
+    .legend-mark.gray { background: var(--slate-mark); }
+    .legend-mark.dark { background: var(--slate-dark); }
+    .metric-line { max-width: 70ch; margin: 1.5rem 0; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--body); }
+    .metric-line strong { color: var(--ink); font-weight: 680; }
+    .table-wrap { margin: 1rem 0 1.5rem; }
+    table { width: 100%; border-collapse: collapse; color: var(--body); font-size: .86rem; font-variant-numeric: tabular-nums; }
+    caption { padding: 0 0 .7rem; color: var(--muted); text-align: left; }
+    th { padding: .65rem .8rem .65rem 0; border-bottom: 1px solid #9FA4A3; color: var(--muted); font-weight: 650; text-align: left; white-space: nowrap; }
+    td { padding: .62rem .8rem .62rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 1px solid #9FA4A3; }
+    td:first-child, th:first-child { position: sticky; left: 0; z-index: 1; background: var(--paper); }
+    td:first-child { color: var(--ink); font-weight: 570; }
+    .table-caption { margin: 2rem 0 .4rem; color: var(--muted); letter-spacing: .06em; }
+    details { margin: 1rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+    summary { padding: .85rem 0; color: var(--ink); cursor: pointer; font-weight: 620; }
+    details .table-wrap { margin-top: 0; }
+    .twocol { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    .twocol > figure { min-width: 0; }
+    .plain-list { padding-left: 1.2rem; color: var(--body); }
+    .plain-list li { margin: .5rem 0; }
+    .codebox { overflow-x: auto; padding: 1rem; background: var(--code); color: #24262A; font: .82rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+    .citation-list { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem 2rem; padding: 0; list-style: none; }
+    .citation-list li { padding: .65rem 0; border-bottom: 1px solid var(--rule); }
+    .citation-list a { overflow-wrap: anywhere; }
+    footer { padding: 2rem 0 3rem; color: var(--muted); font-size: .86rem; }
+    .source { color: var(--muted); font-size: .68rem; letter-spacing: .06em; }
+    .placeholder { color: var(--body); background: #EDEEEA; padding: .08rem .28rem; border-radius: 2px; }
+    @media (max-width: 760px) {
+      .page { width: min(calc(100% - 2rem), var(--measure)); }
+      .section { grid-template-columns: 1fr; gap: .8rem; }
+      .section-label { margin: 0; }
+      .twocol, .citation-list { grid-template-columns: 1fr; }
+      .hero-meta { gap: .45rem 1rem; }
+      .hero-meta span { white-space: normal; }
+      td:first-child, th:first-child { position: static; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+    @media print {
+      body { background: #fff; }
+      .page { width: 100%; }
+      .chart-wrap, .table-wrap { overflow: visible; }
+      svg.chart { min-width: 0; }
+      details > * { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="kicker">White Circle Halo Competition · Post-training · ft-mistral</p>
+      <h1>Recovery decisions, grounded in physics.</h1>
+      <p class="dek">A Ministral 3 8B recovery policy trained from counterfactual MuJoCo outcomes with Tree-CGC-DAPO and Halo-DiLoCo.</p>
+      <div class="hero-meta" aria-label="Submission details">
+        <span><strong>Model</strong> mistralai/Ministral-3-8B-Instruct-2512-BF16</span>
+        <span><strong>Team lead</strong> @astherath</span>
+        <span><strong>Public branch</strong> work · Exowatt-Labs/halo</span>
+      </div>
+      <p class="thesis">The v2 R7 adapter reaches <strong>38.5%</strong> exact best-action accuracy on the combined held-out set, compared with <strong>8.5%</strong> for the base model. This is one greedy evaluation, not a repeated-seed result.</p>
+    </header>
+
+    <section class="section" aria-labelledby="method-title">
+      <p class="section-label eyebrow">Approach</p>
+      <div class="section-body">
+        <h2 id="method-title">Learn from alternatives the simulator can actually test.</h2>
+        <p class="lede">UnblockSim turns each recovery scenario into a structured choice among counterfactual actions. Training uses the measured reward and rollout outcome for each candidate rather than a single demonstration.</p>
+        <p>Tree packing shares the common prompt computation across candidate completions. Counterfactual Group-Contrast (CGC) adds best-versus-worst margin learning and best-only supervised signal to the DAPO policy objective. Halo-DiLoCo runs independent workers over IID family-balanced shards, anchors updates to the live adapter-off PEFT reference with KL, and merges through TIES-Nesterov.</p>
+        <p>The full-scale v2 job used four H100 workers. Its recipe sets <code>kl_beta: 0.04</code>, <code>cgc_sft_weight: 1.0</code> with best-only SFT, <code>cgc_margin_weight: 0.25</code>, <code>target_margin: 0.4</code>, <code>beta: 1.5</code> and <code>lr: 4e-5</code>. The run completed seven of eight planned rounds and stopped at step 362 of 400 under the $10 cost guard.</p>
+        <p class="source">Recipe: <code>examples/grpo/offline/ministral3/ministral3-8b-unblocksim-diloco-full.yaml</code> · DiLoCo launcher: <code>competition/modal/train_halo_modal.py</code></p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="throughput-title">
+      <p class="section-label eyebrow">Training mechanics</p>
+      <div class="section-body">
+        <h2 id="throughput-title">Tree-CGC reduces the step cost of scoring alternatives.</h2>
+        <p>The H100 POC compared flat GRPO, Tree-CGC-zero and Tree-CGC-DAPO on the same small training subset. Optimizer step time was 4.15698 seconds, 1.20533 seconds and 0.73776 seconds, respectively. The direct speedups were 3.4488314403524343× for Tree-CGC-zero and 5.634596616785947× for Tree-CGC-DAPO; the latter's reported shared-prompt compression summary is 4.62×. Tree-CGC-zero's held-out loss differed from flat by 0.000400856661144644, within the 0.005 tolerance. The full three-variant POC suite was estimated at $0.8526187232896667.</p>
+        <div class="legend-row" aria-label="POC chart legend">
+          <span class="legend"><span class="legend-mark gray" aria-hidden="true"></span>Flat GRPO baseline</span>
+          <span class="legend"><span class="legend-mark dark" aria-hidden="true"></span>Tree-CGC-zero</span>
+          <span class="legend"><span class="legend-mark blue" aria-hidden="true"></span>Tree-CGC-DAPO</span>
+        </div>
+        <figure aria-labelledby="step-caption">
+          <div class="chart-wrap">
+            <svg id="step-chart" class="chart" viewBox="0 0 820 196" role="img" aria-label="POC optimizer step time: flat baseline 4.15698 seconds; Tree-CGC-zero 1.20533 seconds; Tree-CGC-DAPO 0.73776 seconds."></svg>
+          </div>
+          <figcaption id="step-caption">Optimizer step time from the 10-step POC benchmark. Bars begin at zero; lower is faster. This is a mechanism benchmark, separate from the full-scale policy evaluation.</figcaption>
+        </figure>
+        <figure aria-labelledby="speedup-caption">
+          <h3>Step-time speedup over the flat baseline</h3>
+          <div class="chart-wrap"><svg id="speedup-chart" class="chart" viewBox="0 0 860 135" role="img" aria-label="Direct speedup over flat GRPO: Tree-CGC-zero 3.4488314403524343 times; Tree-CGC-DAPO 5.634596616785947 times."></svg></div>
+          <figcaption id="speedup-caption">Direct baseline-to-variant optimizer step-time ratios. The POC table below also reports the measured token throughput, memory, wall time, training time and cost for each run.</figcaption>
+        </figure>
+        <details>
+          <summary>POC measurements and per-step compression ratios</summary>
+          <div class="table-wrap">
+            <table>
+              <caption>Exact values recorded in <code>unblocksim/data_full/poc_tree_benchmark.json</code>.</caption>
+              <thead><tr><th scope="col">Measure</th><th scope="col">Flat</th><th scope="col">Tree-CGC-zero</th><th scope="col">Tree-CGC-DAPO</th><th scope="col">Unit / note</th></tr></thead>
+              <tbody>
+                <tr><td>Optimizer step time</td><td>4.15698</td><td>1.20533</td><td>0.73776</td><td>seconds</td></tr>
+                <tr><td>Token throughput</td><td>2210.7154713277428</td><td>1647.8474774543072</td><td>2692.2034265885923</td><td>tokens/second</td></tr>
+                <tr><td>Peak allocated VRAM</td><td>19.95127296447754</td><td>18.186428546905518</td><td>18.186428546905518</td><td>GiB</td></tr>
+                <tr><td>Peak reserved VRAM</td><td>20.2890625</td><td>18.484375</td><td>18.484375</td><td>GiB</td></tr>
+                <tr><td>Run wall time</td><td>272.045692345</td><td>209.194002275</td><td>195.589159805</td><td>seconds</td></tr>
+                <tr><td>Training runtime</td><td>41.5698</td><td>12.0533</td><td>7.3776</td><td>seconds</td></tr>
+                <tr><td>Estimated cost</td><td>0.3241877833777917</td><td>0.24928951937770835</td><td>0.23307708210095834</td><td>USD</td></tr>
+                <tr><td>Held-out evaluation loss</td><td>0.0008646083297207952</td><td>0.00046375166857615113</td><td>0.5047323703765869</td><td>loss; DAPO objective differs</td></tr>
+                <tr><td>Tokens seen</td><td>91899</td><td>19862</td><td>19862</td><td>tokens</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <caption>Observed Tree-CGC compression ratio at each measured POC step.</caption>
+              <thead><tr><th scope="col">Step</th><th scope="col">Compression ratio</th></tr></thead>
+              <tbody id="compression-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="convergence-title">
+      <p class="section-label eyebrow">Distributed training</p>
+      <div class="section-body">
+        <h2 id="convergence-title">IID shards and a live reference changed the convergence profile.</h2>
+        <p>The earlier r7 run used non-IID family assignment and no KL anchor. The v2 run used IID family-balanced sharding and <code>kl_beta: 0.04</code>. Both summaries record pairwise worker cosine and update-delta norms each round; the curves below show the stored round-level values, not a smoothed fit.</p>
+        <div class="legend-row" aria-label="Convergence chart legend">
+          <span class="legend"><span class="legend-mark gray" aria-hidden="true"></span>r7 · non-IID, KL = 0</span>
+          <span class="legend"><span class="legend-mark blue" aria-hidden="true"></span>v2 · IID, KL = 0.04</span>
+        </div>
+        <div class="twocol">
+          <figure aria-labelledby="cosine-caption">
+            <div class="chart-wrap">
+              <svg id="cosine-chart" class="chart" viewBox="0 0 600 260" role="img" aria-label="Pairwise worker cosine over DiLoCo rounds for non-IID unanchored r7 and IID KL-anchored v2."></svg>
+            </div>
+            <figcaption id="cosine-caption">Mean pairwise worker cosine by round. The v2 series ends at its saved R7 checkpoint.</figcaption>
+          </figure>
+          <figure aria-labelledby="norm-caption">
+            <div class="chart-wrap">
+              <svg id="norm-chart" class="chart" viewBox="0 0 600 260" role="img" aria-label="L2 update delta norm over DiLoCo rounds for non-IID unanchored r7 and IID KL-anchored v2."></svg>
+            </div>
+            <figcaption id="norm-caption">L2 update-delta norm by round; each panel has its own scale.</figcaption>
+          </figure>
+        </div>
+        <p class="note">The v2 run saved 97.33% of LoRA synchronization bytes per round. It stopped at seven of eight rounds within the $10 guard; R7 is the best saved adapter checkpoint.</p>
+        <details>
+          <summary>Round-level cosine and norm data</summary>
+          <div class="table-wrap">
+            <table>
+              <caption>Exact values from the r7 and v2 DiLoCo summaries.</caption>
+              <thead><tr><th scope="col">Run</th><th scope="col">Round</th><th scope="col">Pairwise cosine</th><th scope="col">L2 update delta norm</th></tr></thead>
+              <tbody id="rounds-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="eval-title">
+      <p class="section-label eyebrow">Physics evaluation</p>
+      <div class="section-body">
+        <h2 id="eval-title">The gain is strongest on familiar tasks; OOD reward remains a trade-off.</h2>
+        <p>The saved evaluation scores 200 ID and 200 sealed OOD scenarios. ID spans the training task families; OOD contains two unseen task families. Exact best-action accuracy asks whether the policy chose the simulator's best-scoring feasible action. Success, reward, safety, escalation and JSON validity are separate outcomes.</p>
+        <p>Against the base, v2 R7 raises exact best-action accuracy on both splits and lowers the safety-violation rate. OOD mean physics reward falls from -0.005843379758924218 to -0.08546074383396862; the observed trade-off is consistent with conservative OOD escalation. It should not be hidden by the headline metric.</p>
+        <figure aria-labelledby="id-chart-caption">
+          <h3>ID exact best-action accuracy</h3>
+          <div class="legend-row" aria-label="Evaluation chart legend">
+            <span class="legend"><span class="legend-mark blue" aria-hidden="true"></span>Halo-DiLoCo v2 R7</span>
+            <span class="legend"><span class="legend-mark gray" aria-hidden="true"></span>Base model and Nebius baselines</span>
+          </div>
+          <div class="chart-wrap"><svg id="id-chart" class="chart" viewBox="0 0 860 250" role="img" aria-label="ID exact best-action accuracy comparing the v2 R7 adapter with the base model and four Nebius baselines."></svg></div>
+          <figcaption id="id-chart-caption">Direct labels carry the exact scorecard percentages; gray bars are comparison models.</figcaption>
+        </figure>
+        <figure aria-labelledby="ood-chart-caption">
+          <h3>Sealed OOD exact best-action accuracy</h3>
+          <div class="chart-wrap"><svg id="ood-chart" class="chart" viewBox="0 0 860 250" role="img" aria-label="Sealed OOD exact best-action accuracy comparing the v2 R7 adapter with the base model and four Nebius baselines."></svg></div>
+          <figcaption id="ood-chart-caption">All bars use a shared zero-based scale. Scores are from one saved greedy evaluation per model.</figcaption>
+        </figure>
+
+        <p class="table-caption">Checkpoint path: every aggregate evaluation point in the saved scorecard</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Base, ablation and v2 checkpoints across ID, OOD and combined scenarios. Values are unrounded scorecard outputs.</caption>
+            <thead><tr><th scope="col">Checkpoint</th><th scope="col">Split</th><th scope="col">n</th><th scope="col">Exact best-action (%)</th><th scope="col">Success (%)</th><th scope="col">Mean physics reward</th><th scope="col">Escalation precision (%)</th><th scope="col">Escalation recall (%)</th><th scope="col">Escalation F1 (%)</th><th scope="col">Safety violation (%)</th><th scope="col">Valid JSON (%)</th></tr></thead>
+            <tbody id="evaluation-body"></tbody>
+          </table>
+        </div>
+
+        <details>
+          <summary>Nebius baseline leaderboard, with base and v2 reference rows</summary>
+          <div class="table-wrap">
+            <table>
+              <caption>The table includes the base and v2 rows plus four Nebius API baselines, evaluated on the same scenario set. The leaderboard does not report safety-violation rates for these API baselines.</caption>
+              <thead><tr><th scope="col">Model</th><th scope="col">ID exact best-action (%)</th><th scope="col">OOD exact best-action (%)</th><th scope="col">ID success (%)</th><th scope="col">OOD success (%)</th><th scope="col">ID mean reward</th><th scope="col">OOD mean reward</th><th scope="col">Combined escalation F1 (%)</th><th scope="col">Valid JSON (%)</th></tr></thead>
+              <tbody id="baseline-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="platforms-title">
+      <p class="section-label eyebrow">Platforms used</p>
+      <div class="section-body">
+        <h2 id="platforms-title">Modal trained and evaluated the policy; Nebius supplied the API baselines.</h2>
+        <h3>Modal</h3>
+        <p>The H100 POC suite measured flat GRPO, Tree-CGC-zero and Tree-CGC-DAPO; Modal also ran the smoke job, r1–r7, the v2 full-scale job and GPU evaluations. Across those stages, spend was <strong>$23.34</strong> from the <strong>$30</strong> Starter free credit, with <strong>$0</strong> out of pocket. The v2 job used four H100 workers and stayed within its $10 cost guard.</p>
+        <h3>Nebius Token Factory</h3>
+        <p>The free <strong>$100</strong> promo balance funded evaluation of four open-weight baselines across <strong>400</strong> scenarios each: Qwen/Qwen3-30B-A3B-Instruct-2507, google/gemma-3-27b-it, openai/gpt-oss-120b and deepseek-ai/DeepSeek-V4.1-Flash-1017. That is <strong>1,600</strong> API calls. All four scored <strong>0.0%</strong> escalation F1 in the saved leaderboard.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="reproduce-title">
+      <p class="section-label eyebrow">How to reproduce</p>
+      <div class="section-body">
+        <h2 id="reproduce-title">Run the same scorer on the base and the adapter.</h2>
+        <p>After the public model and dataset repositories exist, score the adapter with:</p>
+        <pre class="codebox"><code>python scripts/competition/eval_unblocksim.py \
+  --model mistralai/Ministral-3-8B-Instruct-2512-BF16 \
+  --adapter &lt;HF_ORG&gt;/ministral3-8b-unblocksim-tree-cgc-dapo \
+  --eval-dir hf://&lt;HF_ORG&gt;/unblocksim-counterfactual-grpo \
+  --expected-count 200 --temperature 0 --seed 17 \
+  --out-dir /tmp/unblocksim-eval</code></pre>
+        <p>Omit <code>--adapter</code> for the base model. The evaluator writes output outside the checkout and downloads only public Hub assets. The current result is one saved greedy seed, the original scorecard does not preserve its seed, and runtime has not been recorded. The evaluation script is absent at the stated base commit; its clean-checkout compatibility and seed correspondence must be verified before this becomes a final reproduce command. Replace the <code>&lt;HF_ORG&gt;</code> placeholders after authorized Hugging Face upload.</p>
+        <p>The full training recipe is <code>examples/grpo/offline/ministral3/ministral3-8b-unblocksim-diloco-full.yaml</code>; the Modal launcher is <code>competition/modal/train_halo_modal.py</code>; the dataset generator is <code>unblocksim/unblocksim/dataset_gen.py</code>.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="materials-title">
+      <p class="section-label eyebrow">Third-party materials</p>
+      <div class="section-body">
+        <h2 id="materials-title">Models, simulator and methods.</h2>
+        <ul class="citation-list">
+          <li>White Circle Halo training framework — <a href="https://github.com/whitecircle/halo">whitecircle/halo</a></li>
+          <li>Base model — <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16">Ministral-3-8B-Instruct-2512-BF16</a></li>
+          <li>MuJoCo physics simulator — <a href="https://github.com/google-deepmind/mujoco">DeepMind MuJoCo</a></li>
+          <li>DiLoCo — <a href="https://arxiv.org/abs/2311.08105">Distributed Low-Communication Training of Language Models</a></li>
+          <li>TIES-Merging — <a href="https://arxiv.org/abs/2306.01708">Resolving Interference When Merging Models</a></li>
+          <li>DAPO — <a href="https://arxiv.org/abs/2503.14476">An Open-Source LLM Reinforcement Learning System at Scale</a></li>
+        </ul>
+        <p class="fine">The result artifacts are the POC benchmark, baseline leaderboard, evaluation scorecard, DiLoCo summaries and dataset statistics under <code>unblocksim/data_full/</code> in the competition repository.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="limits-title">
+      <p class="section-label eyebrow">Limitations</p>
+      <div class="section-body">
+        <h2 id="limits-title">A simulator result is not a deployment claim.</h2>
+        <ul class="plain-list">
+          <li>OOD mean physics reward is -0.08546074383396862, below the base model's -0.005843379758924218, alongside conservative OOD escalation.</li>
+          <li>The v2 run stopped at round 7 of 8 under the cost guard. A non-IID, unanchored r7 ablation reached 74.0% combined valid JSON at its final checkpoint, versus 100.0% for v2 R7.</li>
+          <li>The evaluation is a clean-room tabletop MuJoCo benchmark, not physical-robot validation or transfer.</li>
+          <li>The saved accuracy result is from one greedy evaluation seed. The standard repeated-seed evaluation remains outstanding.</li>
+          <li>The adapter and dataset Hub IDs below are staging placeholders; publish only after the participant authorizes the upload.</li>
+        </ul>
+        <p><strong>Team lead: @astherath</strong></p>
+      </div>
+    </section>
+
+    <footer>
+      Prepared for the White Circle Halo Competition. The public writeup and Hugging Face cards remain drafts until their repository identifiers are replaced and the participant authorizes publication.
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    // Aggregate eval values copied from unblocksim/data_full/diloco_eval_scorecard.json.
+    const evaluationRows = [
+      {checkpoint:"Base Ministral-3-8B",split:"ID",n:"200",exact:"10.0",success:"21.0",reward:"-0.4151009018131816",precision:"0.0",recall:"0.0",f1:"0.0",safety:"60.5",valid:"100.0"},
+      {checkpoint:"Base Ministral-3-8B",split:"OOD",n:"200",exact:"7.0",success:"46.16666666666666",reward:"-0.005843379758924218",precision:"0.0",recall:"0.0",f1:"0.0",safety:"26.83333333333333",valid:"100.0"},
+      {checkpoint:"Base Ministral-3-8B",split:"ALL",n:"400",exact:"8.5",success:"33.583333333333336",reward:"-0.21047214078605292",precision:"0.0",recall:"0.0",f1:"0.0",safety:"43.66666666666666",valid:"100.0"},
+      {checkpoint:"Halo-DiLoCo r7 (non-IID, KL=0) R6",split:"ID",n:"200",exact:"44.0",success:"47.5",reward:"-0.041393499680167915",precision:"100.0",recall:"21.05263157894737",f1:"34.78260869565218",safety:"50.66666666666666",valid:"100.0"},
+      {checkpoint:"Halo-DiLoCo r7 (non-IID, KL=0) R6",split:"OOD",n:"200",exact:"6.565656565656566",success:"33.83838383838384",reward:"-0.3712527064561823",precision:"9.0",recall:"50.0",f1:"15.254237288135593",safety:"19.36026936026936",valid:"99.0"},
+      {checkpoint:"Halo-DiLoCo r7 (non-IID, KL=0) R6",split:"ALL",n:"400",exact:"25.376884422110553",success:"40.7035175879397",reward:"-0.20549431109135094",precision:"12.5",recall:"35.13513513513514",f1:"18.43971631205674",safety:"35.09212730318258",valid:"99.5"},
+      {checkpoint:"Halo-DiLoCo r7 (non-IID, KL=0) Final",split:"ID",n:"200",exact:"53.38345864661654",success:"48.87218045112782",reward:"0.014096932895403988",precision:"100.0",recall:"15.789473684210526",f1:"27.272727272727273",safety:"44.3609022556391",valid:"66.5"},
+      {checkpoint:"Halo-DiLoCo r7 (non-IID, KL=0) Final",split:"OOD",n:"200",exact:"12.883435582822086",success:"55.01022494887526",reward:"0.12142325186433067",precision:"50.0",recall:"16.666666666666668",f1:"25.0",safety:"28.220858895705522",valid:"81.5"},
+      {checkpoint:"Halo-DiLoCo r7 (non-IID, KL=0) Final",split:"ALL",n:"400",exact:"31.08108108108108",success:"52.25225225225225",reward:"0.07319892611140077",precision:"66.66666666666667",recall:"16.216216216216218",f1:"26.086956521739136",safety:"35.472972972972975",valid:"74.0"},
+      {checkpoint:"Halo-DiLoCo v2 (IID+KL=0.04) R4",split:"ID",n:"200",exact:"46.44808743169399",success:"49.908925318761376",reward:"-0.0038948293381950764",precision:"0.0",recall:"0.0",f1:"0.0",safety:"47.540983606557376",valid:"91.5"},
+      {checkpoint:"Halo-DiLoCo v2 (IID+KL=0.04) R4",split:"OOD",n:"200",exact:"4.3478260869565215",success:"63.04347826086956",reward:"0.1329031601099366",precision:"0.0",recall:"0.0",f1:"0.0",safety:"41.30434782608695",valid:"46.0"},
+      {checkpoint:"Halo-DiLoCo v2 (IID+KL=0.04) R4",split:"ALL",n:"400",exact:"32.36363636363637",success:"54.303030303030305",reward:"0.04187031622263443",precision:"0.0",recall:"0.0",f1:"0.0",safety:"45.45454545454545",valid:"68.75"},
+      {checkpoint:"Halo-DiLoCo v2 (IID+KL=0.04) R7",split:"ID",n:"200",exact:"55.5",success:"52.66666666666666",reward:"0.03655114864943475",precision:"100.0",recall:"36.8421052631579",f1:"53.84615384615385",safety:"47.66666666666666",valid:"100.0"},
+      {checkpoint:"Halo-DiLoCo v2 (IID+KL=0.04) R7",split:"OOD",n:"200",exact:"21.5",success:"48.5",reward:"-0.08546074383396862",precision:"17.5",recall:"77.77777777777777",f1:"28.571428571428573",safety:"18.833333333333332",valid:"100.0"},
+      {checkpoint:"Halo-DiLoCo v2 (IID+KL=0.04) R7",split:"ALL",n:"400",exact:"38.5",success:"50.58333333333334",reward:"-0.024454797592266937",precision:"24.137931034482758",recall:"56.75675675675676",f1:"33.87096774193548",safety:"33.25",valid:"100.0"}
+    ];
+
+    // Baseline leaderboard values copied from unblocksim/data_full/baselines_scorecard.json;
+    // Ministral values are the corresponding base/v2 rows from diloco_eval_scorecard.json.
+    const comparisonRows = [
+      {model:"Base Ministral-3-8B",label:"Base Ministral",id:"10.0",ood:"7.0",idSuccess:"21.0",oodSuccess:"46.16666666666666",idReward:"-0.4151009018131816",oodReward:"-0.005843379758924218",f1:"0.0",valid:"100.0",group:"baseline"},
+      {model:"Halo-DiLoCo v2 (IID+KL=0.04) R7",label:"Halo-DiLoCo v2 R7",id:"55.5",ood:"21.5",idSuccess:"52.66666666666666",oodSuccess:"48.5",idReward:"0.03655114864943475",oodReward:"-0.08546074383396862",f1:"33.87096774193548",valid:"100.0",group:"v2"},
+      {model:"Qwen/Qwen3-30B-A3B-Instruct-2507",label:"Qwen3-30B-A3B",id:"13.0",ood:"19.5",idSuccess:"22.83333333333333",oodSuccess:"59.33333333333334",idReward:"-0.37322985895910393",oodReward:"0.1782247291201966",f1:"0.0",valid:"100.0",group:"baseline"},
+      {model:"google/gemma-3-27b-it",label:"Gemma-3-27B",id:"15.0",ood:"42.5",idSuccess:"21.83333333333333",oodSuccess:"58.66666666666666",idReward:"-0.37498277074062936",oodReward:"0.17133465892295457",f1:"0.0",valid:"100.0",group:"baseline"},
+      {model:"openai/gpt-oss-120b",label:"gpt-oss-120b",id:"14.772727272727273",ood:"27.083333333333332",idSuccess:"23.106060606060606",oodSuccess:"61.458333333333336",idReward:"-0.3482101838718265",oodReward:"0.21879391862480704",f1:"0.0",valid:"92.0",group:"baseline"},
+      {model:"deepseek-ai/DeepSeek-V4.1-Flash-1017",label:"DeepSeek-V4.1-Flash",id:"25.824175824175825",ood:"34.5945945945946",idSuccess:"29.853479853479858",oodSuccess:"58.91891891891892",idReward:"-0.24585751125590866",oodReward:"0.18610634889249553",f1:"0.0",valid:"91.75",group:"baseline"}
+    ];
+
+    const roundSeries = {
+      r7: {
+        label: "r7 · non-IID, KL = 0",
+        cosine: [0.4860232796590311,0.14460010397346343,0.1328832892193967,0.14018146530206424,0.14131129105173232,0.11929767545909292,0.25126754082432734,0.28304217174052565,0.2568630423494429,0.19403102113950718,0.24272128965078887,0.30992189023234334],
+        norm: [4.959664277191338,4.723818455842119,4.384103951040247,4.2981939076112115,3.90073563830078,2.5467405949959305,2.2107211737947257,1.6019947663857044,1.2214728176340084,0.7037753330932357,0.45828989273409304,0.1781407461912285]
+      },
+      v2: {
+        label: "v2 · IID, KL = 0.04",
+        cosine: [0.7712410430934851,0.35671707390995483,0.32202521540123036,0.3188666048867894,0.3089268668664676,0.40174243260564824,0.443137777941015],
+        norm: [3.7224664610491702,2.3752137490214276,1.7877305415025966,1.7182762042860094,1.1392836307673628,0.6264644451742989,0.39680645185423014]
+      }
+    };
+
+    const compressionRatios = ["4.625","4.61225514816675","4.6396761133603235","4.643363728470112","4.641518987341772","4.610441767068273","4.62134944612286","4.625","4.567460317460317","4.625"];
+
+    const ns = "http://www.w3.org/2000/svg";
+    function svgNode(name, attributes = {}, parent) {
+      const node = document.createElementNS(ns, name);
+      for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+    function addSvgText(parent, x, y, text, className = "") {
+      const node = svgNode("text", {x, y, class: className}, parent);
+      node.textContent = text;
+      return node;
+    }
+    function clearChart(svg, title, description, viewBox) {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      svg.setAttribute("viewBox", viewBox);
+      const titleId = `${svg.id}-title`;
+      const descId = `${svg.id}-desc`;
+      svg.setAttribute("aria-labelledby", `${titleId} ${descId}`);
+      const titleNode = svgNode("title", {id: titleId}, svg);
+      titleNode.textContent = title;
+      const descNode = svgNode("desc", {id: descId}, svg);
+      descNode.textContent = description;
+    }
+    function drawStepChart() {
+      const svg = document.getElementById("step-chart");
+      clearChart(svg, "POC optimizer step time", "Flat baseline: 4.15698 seconds per optimizer step. Tree-CGC-zero: 1.20533 seconds. Tree-CGC-DAPO: 0.73776 seconds per step.", "0 0 820 196");
+      const left = 190, plotWidth = 500, max = 4.15698, rowY = [35, 88, 141], barHeight = 22;
+      svgNode("line", {x1:left,y1:18,x2:left,y2:172,class:"axis"}, svg);
+      const rows = [
+        {label:"Flat GRPO", value:"4.15698", css:"baseline-bar"},
+        {label:"Tree-CGC-zero", value:"1.20533", css:"zero-bar"},
+        {label:"Tree-CGC-DAPO", value:"0.73776", css:"primary-bar"}
+      ];
+      rows.forEach((row, index) => {
+        const y = rowY[index];
+        addSvgText(svg, left - 12, y + 15, row.label, "category-label").setAttribute("text-anchor", "end");
+        const width = parseFloat(row.value) / max * plotWidth;
+        const bar = svgNode("rect", {x:left,y,width,height:barHeight,class:row.css,tabindex:"0",role:"img","aria-label":`${row.label}: ${row.value} seconds per optimizer step`}, svg);
+        const title = svgNode("title", {}, bar);
+        title.textContent = `${row.label}: ${row.value} seconds`;
+        addSvgText(svg, Math.min(left + width + 10, 730), y + 16, `${row.value} s`, "data-label");
+      });
+    }
+    function drawSpeedupChart() {
+      const svg = document.getElementById("speedup-chart");
+      clearChart(svg, "Step-time speedup over flat GRPO", "Tree-CGC-zero measured 3.4488314403524343 times the baseline speed. Tree-CGC-DAPO measured 5.634596616785947 times the baseline speed.", "0 0 860 135");
+      const left = 220, plotWidth = 430, max = 6, rows = [
+        {label:"Tree-CGC-zero", value:"3.4488314403524343", css:"zero-bar", y:35},
+        {label:"Tree-CGC-DAPO", value:"5.634596616785947", css:"primary-bar", y:82}
+      ];
+      svgNode("line", {x1:left,y1:18,x2:left,y2:112,class:"axis"}, svg);
+      rows.forEach((row) => {
+        addSvgText(svg, left - 12, row.y + 14, row.label, "category-label").setAttribute("text-anchor", "end");
+        const width = Number(row.value) / max * plotWidth;
+        const bar = svgNode("rect", {x:left,y:row.y,width,height:19,class:row.css,tabindex:"0",role:"img","aria-label":`${row.label}: ${row.value} times the flat baseline step-time speed`}, svg);
+        const tooltip = svgNode("title", {}, bar);
+        tooltip.textContent = `${row.label}: ${row.value}×`;
+        addSvgText(svg, left + width + 9, row.y + 14, `${row.value}×`, "data-label");
+      });
+    }
+
+    function drawComparisonChart(svgId, field, titleText) {
+      const svg = document.getElementById(svgId);
+      clearChart(svg, titleText, "Zero-based horizontal bars compare the base model, four Nebius API baselines and Halo-DiLoCo v2 R7. Direct labels show scorecard values.", "0 0 860 250");
+      const left = 220, plotWidth = 430, max = 60, firstY = 28, rowGap = 35, barHeight = 17;
+      svgNode("line", {x1:left,y1:17,x2:left,y2:232,class:"axis"}, svg);
+      comparisonRows.forEach((row, index) => {
+        const y = firstY + index * rowGap;
+        addSvgText(svg, left - 12, y + 13, row.label, "category-label").setAttribute("text-anchor", "end");
+        const raw = row[field];
+        const value = Number(raw);
+        const width = value / max * plotWidth;
+        const className = row.group === "v2" ? "primary-bar" : "baseline-bar";
+        const bar = svgNode("rect", {x:left,y,width,height:barHeight,class:className,tabindex:"0",role:"img","aria-label":`${row.model}: ${raw}% ${field === "id" ? "ID" : "OOD"} exact best-action accuracy`}, svg);
+        const tooltip = svgNode("title", {}, bar);
+        tooltip.textContent = `${row.model}: ${raw}%`;
+        addSvgText(svg, Math.min(left + width + 9, 670), y + 13, `${raw}%`, "data-label");
+      });
+    }
+    function drawLineChart(svgId, metric, metricLabel, maxValue) {
+      const svg = document.getElementById(svgId);
+      clearChart(svg, `${metricLabel} by DiLoCo round`, `Two series show saved values for ${roundSeries.r7.label} and ${roundSeries.v2.label}.`, "0 0 720 260");
+      const left = 54, top = 18, plotWidth = 430, plotHeight = 186, maxRound = 12;
+      const bottom = top + plotHeight;
+      for (let i = 0; i <= 4; i += 1) {
+        const y = top + (plotHeight * i / 4);
+        svgNode("line", {x1:left,y1:y,x2:left+plotWidth,y2:y,class:i === 4 ? "axis" : "grid"}, svg);
+      }
+      const xTicks = [1,3,6,9,12];
+      xTicks.forEach((round) => {
+        const x = left + (round - 1) / (maxRound - 1) * plotWidth;
+        svgNode("line", {x1:x,y1:bottom,x2:x,y2:bottom+5,class:"axis"}, svg);
+        addSvgText(svg, x, bottom + 21, String(round), "category-label").setAttribute("text-anchor", "middle");
+      });
+      addSvgText(svg, left + plotWidth / 2, 250, "DiLoCo round", "category-label").setAttribute("text-anchor", "middle");
+      const values = [
+        {key:"r7", series:roundSeries.r7, colorClass:"series-r7", shape:"square"},
+        {key:"v2", series:roundSeries.v2, colorClass:"series-v2", shape:"circle"}
+      ];
+      values.forEach(({key, series, colorClass, shape}) => {
+        const data = series[metric];
+        const coordinates = data.map((value, index) => ({
+          round:index + 1,
+          value,
+          x:left + index / (maxRound - 1) * plotWidth,
+          y:top + (1 - value / maxValue) * plotHeight
+        }));
+        const path = coordinates.map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(" ");
+        svgNode("path", {d:path,fill:"none",class:colorClass,strokeWidth:2.4,"stroke-linecap":"round","stroke-linejoin":"round"}, svg);
+        coordinates.forEach((point) => {
+          const aria = `${series.label}; round ${point.round}; ${metricLabel}: ${String(point.value)}`;
+          const marker = shape === "circle"
+            ? svgNode("circle", {cx:point.x,cy:point.y,r:5,class:`marker ${colorClass}`,tabindex:"0",role:"img","aria-label":aria}, svg)
+            : svgNode("rect", {x:point.x-4,y:point.y-4,width:8,height:8,class:`marker ${colorClass}`,tabindex:"0",role:"img","aria-label":aria}, svg);
+          const title = svgNode("title", {}, marker);
+          title.textContent = aria;
+        });
+        const last = coordinates[coordinates.length - 1];
+        const endLabel = `${key === "v2" ? "v2 R7" : "r7 R12"} ${String(last.value)}`;
+        addSvgText(svg, Math.min(last.x + 9, 544), last.y - (key === "v2" ? 9 : -16), endLabel, "data-label");
+      });
+    }
+
+    function addCell(row, value, tag = "td") {
+      const cell = document.createElement(tag);
+      cell.textContent = String(value);
+      row.appendChild(cell);
+      return cell;
+    }
+    function appendRow(body, values) {
+      const row = document.createElement("tr");
+      values.forEach((value) => addCell(row, value));
+      body.appendChild(row);
+    }
+    function fillTables() {
+      const evalBody = document.getElementById("evaluation-body");
+      evaluationRows.forEach((row) => appendRow(evalBody, [row.checkpoint,row.split,row.n,row.exact,row.success,row.reward,row.precision,row.recall,row.f1,row.safety,row.valid]));
+
+      const baselineBody = document.getElementById("baseline-body");
+      comparisonRows.forEach((row) => appendRow(baselineBody, [row.model,row.id,row.ood,row.idSuccess,row.oodSuccess,row.idReward,row.oodReward,row.f1,row.valid]));
+
+      const roundsBody = document.getElementById("rounds-body");
+      ["r7","v2"].forEach((runKey) => {
+        const series = roundSeries[runKey];
+        series.cosine.forEach((cosine, index) => appendRow(roundsBody, [series.label,String(index+1),String(cosine),String(series.norm[index])]));
+      });
+
+      const compressionBody = document.getElementById("compression-body");
+      compressionRatios.forEach((ratio, index) => appendRow(compressionBody, [String(index+1),ratio]));
+    }
+
+    drawStepChart();
+    drawSpeedupChart();
+    drawLineChart("cosine-chart", "cosine", "Pairwise worker cosine", 0.85);
+    drawLineChart("norm-chart", "norm", "L2 update delta norm", 7.0);
+    drawComparisonChart("id-chart", "id", "ID exact best-action accuracy");
+    drawComparisonChart("ood-chart", "ood", "Sealed OOD exact best-action accuracy");
+    fillTables();
+  </script>
+</body>
+</html>

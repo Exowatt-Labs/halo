@@ -56,11 +56,11 @@ base_commit: "37fee13fca39a47b7ee4d3b357ec468f66b514ff"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
-  gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  command: "python scripts/competition/eval_unblocksim.py --model mistralai/Ministral-3-8B-Instruct-2512-BF16 --adapter <HF_ORG>/ministral3-8b-unblocksim-tree-cgc-dapo --eval-dir hf://<HF_ORG>/unblocksim-counterfactual-grpo --expected-count 200 --temperature 0 --seed 17 --out-dir /tmp/unblocksim-eval"
+  config: ""
+  gpus: 1
+  hardware: "H100"
+  minutes: null
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -70,18 +70,233 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
+  metric: "Exact Best-Action Accuracy (ID + OOD combined, 400 MuJoCo scenarios)"
+  unit: "%"
+  baseline: 8.5
+  value: 38.5
+  repeats: 1
   seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "Greedy decoding (temperature 0); 200 ID plus 200 sealed OOD scenarios, 400 combined. Training used four H100 workers with IID family-balanced shards. Best checkpoint is v2 R7; the run stopped at round 7/8, step 362/400, 1.81 epochs. The scorecard preserves one evaluation only; its RNG seed is not recorded. The reproduce command pins 17, the evaluator default, but correspondence with the saved score is unverified."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Exact best-action accuracy (%)","baseline":10.0,"value":44.0}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Success (%)","baseline":21.0,"value":47.5}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Mean physics reward","baseline":-0.4151009018131816,"value":-0.041393499680167915}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Escalation precision (%)","baseline":0.0,"value":100.0}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Escalation recall (%)","baseline":0.0,"value":21.05263157894737}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Escalation F1 (%)","baseline":0.0,"value":34.78260869565218}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Safety violation (%)","baseline":60.5,"value":50.66666666666666}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Valid JSON (%)","baseline":100.0,"value":100.0}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Exact best-action accuracy (%)","baseline":7.0,"value":6.565656565656566}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Success (%)","baseline":46.16666666666666,"value":33.83838383838384}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Mean physics reward","baseline":-0.005843379758924218,"value":-0.3712527064561823}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Escalation precision (%)","baseline":0.0,"value":9.0}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Escalation recall (%)","baseline":0.0,"value":50.0}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Escalation F1 (%)","baseline":0.0,"value":15.254237288135593}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Safety violation (%)","baseline":26.83333333333333,"value":19.36026936026936}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Valid JSON (%)","baseline":100.0,"value":99.0}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Exact best-action accuracy (%)","baseline":8.5,"value":25.376884422110553}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Success (%)","baseline":33.583333333333336,"value":40.7035175879397}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Mean physics reward","baseline":-0.21047214078605292,"value":-0.20549431109135094}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Escalation precision (%)","baseline":0.0,"value":12.5}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Escalation recall (%)","baseline":0.0,"value":35.13513513513514}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Escalation F1 (%)","baseline":0.0,"value":18.43971631205674}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Safety violation (%)","baseline":43.66666666666666,"value":35.09212730318258}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Valid JSON (%)","baseline":100.0,"value":99.5}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Exact best-action accuracy (%)","baseline":10.0,"value":53.38345864661654}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Success (%)","baseline":21.0,"value":48.87218045112782}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Mean physics reward","baseline":-0.4151009018131816,"value":0.014096932895403988}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Escalation precision (%)","baseline":0.0,"value":100.0}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Escalation recall (%)","baseline":0.0,"value":15.789473684210526}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Escalation F1 (%)","baseline":0.0,"value":27.272727272727273}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Safety violation (%)","baseline":60.5,"value":44.3609022556391}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Valid JSON (%)","baseline":100.0,"value":66.5}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Exact best-action accuracy (%)","baseline":7.0,"value":12.883435582822086}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Success (%)","baseline":46.16666666666666,"value":55.01022494887526}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Mean physics reward","baseline":-0.005843379758924218,"value":0.12142325186433067}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Escalation precision (%)","baseline":0.0,"value":50.0}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Escalation recall (%)","baseline":0.0,"value":16.666666666666668}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Escalation F1 (%)","baseline":0.0,"value":25.0}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Safety violation (%)","baseline":26.83333333333333,"value":28.220858895705522}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Valid JSON (%)","baseline":100.0,"value":81.5}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Exact best-action accuracy (%)","baseline":8.5,"value":31.08108108108108}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Success (%)","baseline":33.583333333333336,"value":52.25225225225225}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Mean physics reward","baseline":-0.21047214078605292,"value":0.07319892611140077}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Escalation precision (%)","baseline":0.0,"value":66.66666666666667}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Escalation recall (%)","baseline":0.0,"value":16.216216216216218}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Escalation F1 (%)","baseline":0.0,"value":26.086956521739136}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Safety violation (%)","baseline":43.66666666666666,"value":35.472972972972975}
+    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Valid JSON (%)","baseline":100.0,"value":74.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Exact best-action accuracy (%)","baseline":10.0,"value":46.44808743169399}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Success (%)","baseline":21.0,"value":49.908925318761376}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Mean physics reward","baseline":-0.4151009018131816,"value":-0.0038948293381950764}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Escalation precision (%)","baseline":0.0,"value":0.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Escalation recall (%)","baseline":0.0,"value":0.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Escalation F1 (%)","baseline":0.0,"value":0.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Safety violation (%)","baseline":60.5,"value":47.540983606557376}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Valid JSON (%)","baseline":100.0,"value":91.5}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Exact best-action accuracy (%)","baseline":7.0,"value":4.3478260869565215}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Success (%)","baseline":46.16666666666666,"value":63.04347826086956}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Mean physics reward","baseline":-0.005843379758924218,"value":0.1329031601099366}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Escalation precision (%)","baseline":0.0,"value":0.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Escalation recall (%)","baseline":0.0,"value":0.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Escalation F1 (%)","baseline":0.0,"value":0.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Safety violation (%)","baseline":26.83333333333333,"value":41.30434782608695}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Valid JSON (%)","baseline":100.0,"value":46.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Exact best-action accuracy (%)","baseline":8.5,"value":32.36363636363637}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Success (%)","baseline":33.583333333333336,"value":54.303030303030305}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Mean physics reward","baseline":-0.21047214078605292,"value":0.04187031622263443}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Escalation precision (%)","baseline":0.0,"value":0.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Escalation recall (%)","baseline":0.0,"value":0.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Escalation F1 (%)","baseline":0.0,"value":0.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Safety violation (%)","baseline":43.66666666666666,"value":45.45454545454545}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Valid JSON (%)","baseline":100.0,"value":68.75}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Exact best-action accuracy (%)","baseline":10.0,"value":55.5}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Success (%)","baseline":21.0,"value":52.66666666666666}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Mean physics reward","baseline":-0.4151009018131816,"value":0.03655114864943475}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Escalation precision (%)","baseline":0.0,"value":100.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Escalation recall (%)","baseline":0.0,"value":36.8421052631579}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Escalation F1 (%)","baseline":0.0,"value":53.84615384615385}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Safety violation (%)","baseline":60.5,"value":47.66666666666666}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Valid JSON (%)","baseline":100.0,"value":100.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Exact best-action accuracy (%)","baseline":7.0,"value":21.5}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Success (%)","baseline":46.16666666666666,"value":48.5}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Mean physics reward","baseline":-0.005843379758924218,"value":-0.08546074383396862}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Escalation precision (%)","baseline":0.0,"value":17.5}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Escalation recall (%)","baseline":0.0,"value":77.77777777777777}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Escalation F1 (%)","baseline":0.0,"value":28.571428571428573}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Safety violation (%)","baseline":26.83333333333333,"value":18.833333333333332}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Valid JSON (%)","baseline":100.0,"value":100.0}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Exact best-action accuracy (%)","baseline":8.5,"value":38.5}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Success (%)","baseline":33.583333333333336,"value":50.58333333333334}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Mean physics reward","baseline":-0.21047214078605292,"value":-0.024454797592266937}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Escalation precision (%)","baseline":0.0,"value":24.137931034482758}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Escalation recall (%)","baseline":0.0,"value":56.75675675675676}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Escalation F1 (%)","baseline":0.0,"value":33.87096774193548}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Safety violation (%)","baseline":43.66666666666666,"value":33.25}
+    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Valid JSON (%)","baseline":100.0,"value":100.0}
+    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; ID exact best-action accuracy (%)","baseline":10.0,"value":13.0}
+    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; ID success (%)","baseline":21.0,"value":22.83333333333333}
+    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; ID mean physics reward","baseline":-0.4151009018131816,"value":-0.37322985895910393}
+    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; OOD exact best-action accuracy (%)","baseline":7.0,"value":19.5}
+    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; OOD success (%)","baseline":46.16666666666666,"value":59.33333333333334}
+    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; OOD mean physics reward","baseline":-0.005843379758924218,"value":0.1782247291201966}
+    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; combined escalation F1 (%)","baseline":0.0,"value":0.0}
+    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; combined valid JSON (%)","baseline":100.0,"value":100.0}
+    - {"label":"google/gemma-3-27b-it; ID exact best-action accuracy (%)","baseline":10.0,"value":15.0}
+    - {"label":"google/gemma-3-27b-it; ID success (%)","baseline":21.0,"value":21.83333333333333}
+    - {"label":"google/gemma-3-27b-it; ID mean physics reward","baseline":-0.4151009018131816,"value":-0.37498277074062936}
+    - {"label":"google/gemma-3-27b-it; OOD exact best-action accuracy (%)","baseline":7.0,"value":42.5}
+    - {"label":"google/gemma-3-27b-it; OOD success (%)","baseline":46.16666666666666,"value":58.66666666666666}
+    - {"label":"google/gemma-3-27b-it; OOD mean physics reward","baseline":-0.005843379758924218,"value":0.17133465892295457}
+    - {"label":"google/gemma-3-27b-it; combined escalation F1 (%)","baseline":0.0,"value":0.0}
+    - {"label":"google/gemma-3-27b-it; combined valid JSON (%)","baseline":100.0,"value":100.0}
+    - {"label":"openai/gpt-oss-120b; ID exact best-action accuracy (%)","baseline":10.0,"value":14.772727272727273}
+    - {"label":"openai/gpt-oss-120b; ID success (%)","baseline":21.0,"value":23.106060606060606}
+    - {"label":"openai/gpt-oss-120b; ID mean physics reward","baseline":-0.4151009018131816,"value":-0.3482101838718265}
+    - {"label":"openai/gpt-oss-120b; OOD exact best-action accuracy (%)","baseline":7.0,"value":27.083333333333332}
+    - {"label":"openai/gpt-oss-120b; OOD success (%)","baseline":46.16666666666666,"value":61.458333333333336}
+    - {"label":"openai/gpt-oss-120b; OOD mean physics reward","baseline":-0.005843379758924218,"value":0.21879391862480704}
+    - {"label":"openai/gpt-oss-120b; combined escalation F1 (%)","baseline":0.0,"value":0.0}
+    - {"label":"openai/gpt-oss-120b; combined valid JSON (%)","baseline":100.0,"value":92.0}
+    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; ID exact best-action accuracy (%)","baseline":10.0,"value":25.824175824175825}
+    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; ID success (%)","baseline":21.0,"value":29.853479853479858}
+    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; ID mean physics reward","baseline":-0.4151009018131816,"value":-0.24585751125590866}
+    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; OOD exact best-action accuracy (%)","baseline":7.0,"value":34.5945945945946}
+    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; OOD success (%)","baseline":46.16666666666666,"value":58.91891891891892}
+    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; OOD mean physics reward","baseline":-0.005843379758924218,"value":0.18610634889249553}
+    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; combined escalation F1 (%)","baseline":0.0,"value":0.0}
+    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; combined valid JSON (%)","baseline":100.0,"value":91.75}
+    - {"label":"Flat vs Tree-CGC-DAPO; POC optimizer step time (s)","baseline":4.15698,"value":0.73776}
+    - {"label":"Flat vs Tree-CGC-DAPO; POC token throughput (tokens/s)","baseline":2210.7154713277428,"value":2692.2034265885923}
+    - {"label":"Flat vs Tree-CGC-DAPO; POC peak allocated VRAM (GiB)","baseline":19.95127296447754,"value":18.186428546905518}
+    - {"label":"Flat vs Tree-CGC-DAPO; POC peak reserved VRAM (GiB)","baseline":20.2890625,"value":18.484375}
+    - {"label":"Flat vs Tree-CGC-DAPO; POC total run wall time (s)","baseline":272.045692345,"value":195.589159805}
+    - {"label":"Flat vs Tree-CGC-DAPO; POC training runtime (s)","baseline":41.5698,"value":7.3776}
+    - {"label":"Flat vs Tree-CGC-DAPO; POC estimated cost (USD)","baseline":0.3241877833777917,"value":0.23307708210095834}
+    - {"label":"Flat vs Tree-CGC-DAPO; direct step-time speedup (x)","baseline":null,"value":5.634596616785947}
+    - {"label":"Flat vs Tree-CGC-zero; direct step-time speedup (x)","baseline":null,"value":3.4488314403524343}
+    - {"label":"Flat vs Tree-CGC-DAPO; peak allocated VRAM reduction fraction","baseline":null,"value":0.08845773503847387}
+    - {"label":"CGC-zero held-out evaluation loss absolute difference","baseline":null,"value":0.000400856661144644}
+    - {"label":"CGC-zero held-out evaluation loss equivalence tolerance","baseline":null,"value":0.005}
+    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 1 (x)","baseline":null,"value":4.625}
+    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 2 (x)","baseline":null,"value":4.61225514816675}
+    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 3 (x)","baseline":null,"value":4.6396761133603235}
+    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 4 (x)","baseline":null,"value":4.643363728470112}
+    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 5 (x)","baseline":null,"value":4.641518987341772}
+    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 6 (x)","baseline":null,"value":4.610441767068273}
+    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 7 (x)","baseline":null,"value":4.62134944612286}
+    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 8 (x)","baseline":null,"value":4.625}
+    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 9 (x)","baseline":null,"value":4.567460317460317}
+    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 10 (x)","baseline":null,"value":4.625}
+    - {"label":"r7 non-IID KL=0; round 1; pairwise worker cosine","baseline":null,"value":0.4860232796590311}
+    - {"label":"r7 non-IID KL=0; round 1; L2 update delta norm","baseline":null,"value":4.959664277191338}
+    - {"label":"r7 non-IID KL=0; round 2; pairwise worker cosine","baseline":null,"value":0.14460010397346343}
+    - {"label":"r7 non-IID KL=0; round 2; L2 update delta norm","baseline":null,"value":4.723818455842119}
+    - {"label":"r7 non-IID KL=0; round 3; pairwise worker cosine","baseline":null,"value":0.1328832892193967}
+    - {"label":"r7 non-IID KL=0; round 3; L2 update delta norm","baseline":null,"value":4.384103951040247}
+    - {"label":"r7 non-IID KL=0; round 4; pairwise worker cosine","baseline":null,"value":0.14018146530206424}
+    - {"label":"r7 non-IID KL=0; round 4; L2 update delta norm","baseline":null,"value":4.2981939076112115}
+    - {"label":"r7 non-IID KL=0; round 5; pairwise worker cosine","baseline":null,"value":0.14131129105173232}
+    - {"label":"r7 non-IID KL=0; round 5; L2 update delta norm","baseline":null,"value":3.90073563830078}
+    - {"label":"r7 non-IID KL=0; round 6; pairwise worker cosine","baseline":null,"value":0.11929767545909292}
+    - {"label":"r7 non-IID KL=0; round 6; L2 update delta norm","baseline":null,"value":2.5467405949959305}
+    - {"label":"r7 non-IID KL=0; round 7; pairwise worker cosine","baseline":null,"value":0.25126754082432734}
+    - {"label":"r7 non-IID KL=0; round 7; L2 update delta norm","baseline":null,"value":2.2107211737947257}
+    - {"label":"r7 non-IID KL=0; round 8; pairwise worker cosine","baseline":null,"value":0.28304217174052565}
+    - {"label":"r7 non-IID KL=0; round 8; L2 update delta norm","baseline":null,"value":1.6019947663857044}
+    - {"label":"r7 non-IID KL=0; round 9; pairwise worker cosine","baseline":null,"value":0.2568630423494429}
+    - {"label":"r7 non-IID KL=0; round 9; L2 update delta norm","baseline":null,"value":1.2214728176340084}
+    - {"label":"r7 non-IID KL=0; round 10; pairwise worker cosine","baseline":null,"value":0.19403102113950718}
+    - {"label":"r7 non-IID KL=0; round 10; L2 update delta norm","baseline":null,"value":0.7037753330932357}
+    - {"label":"r7 non-IID KL=0; round 11; pairwise worker cosine","baseline":null,"value":0.24272128965078887}
+    - {"label":"r7 non-IID KL=0; round 11; L2 update delta norm","baseline":null,"value":0.45828989273409304}
+    - {"label":"r7 non-IID KL=0; round 12; pairwise worker cosine","baseline":null,"value":0.30992189023234334}
+    - {"label":"r7 non-IID KL=0; round 12; L2 update delta norm","baseline":null,"value":0.1781407461912285}
+    - {"label":"v2 IID KL=0.04; round 1; pairwise worker cosine","baseline":null,"value":0.7712410430934851}
+    - {"label":"v2 IID KL=0.04; round 1; L2 update delta norm","baseline":null,"value":3.7224664610491702}
+    - {"label":"v2 IID KL=0.04; round 2; pairwise worker cosine","baseline":null,"value":0.35671707390995483}
+    - {"label":"v2 IID KL=0.04; round 2; L2 update delta norm","baseline":null,"value":2.3752137490214276}
+    - {"label":"v2 IID KL=0.04; round 3; pairwise worker cosine","baseline":null,"value":0.32202521540123036}
+    - {"label":"v2 IID KL=0.04; round 3; L2 update delta norm","baseline":null,"value":1.7877305415025966}
+    - {"label":"v2 IID KL=0.04; round 4; pairwise worker cosine","baseline":null,"value":0.3188666048867894}
+    - {"label":"v2 IID KL=0.04; round 4; L2 update delta norm","baseline":null,"value":1.7182762042860094}
+    - {"label":"v2 IID KL=0.04; round 5; pairwise worker cosine","baseline":null,"value":0.3089268668664676}
+    - {"label":"v2 IID KL=0.04; round 5; L2 update delta norm","baseline":null,"value":1.1392836307673628}
+    - {"label":"v2 IID KL=0.04; round 6; pairwise worker cosine","baseline":null,"value":0.40174243260564824}
+    - {"label":"v2 IID KL=0.04; round 6; L2 update delta norm","baseline":null,"value":0.6264644451742989}
+    - {"label":"v2 IID KL=0.04; round 7; pairwise worker cosine","baseline":null,"value":0.443137777941015}
+    - {"label":"v2 IID KL=0.04; round 7; L2 update delta norm","baseline":null,"value":0.39680645185423014}
+    - {"label":"r7 non-IID KL=0; communication savings per worker-round (%)","baseline":null,"value":97.33333333333334}
+    - {"label":"v2 IID KL=0.04; communication savings fraction per worker-round","baseline":null,"value":0.9733333333333334}
+    - {"label":"Tree-CGC-DAPO reported compression ratio (x; task-verified summary)","baseline":null,"value":4.62}
+    - {"label":"Halo-DiLoCo r7 non-IID KL=0; training duration (minutes)","baseline":null,"value":21.4}
+    - {"label":"Halo-DiLoCo r7 non-IID KL=0; run cost (USD)","baseline":null,"value":7.71}
+    - {"label":"Halo-DiLoCo v2 IID KL=0.04; rounds completed","baseline":null,"value":7}
+    - {"label":"Halo-DiLoCo v2 IID KL=0.04; rounds planned","baseline":null,"value":8}
+    - {"label":"Halo-DiLoCo v2 IID KL=0.04; global optimizer step","baseline":null,"value":362}
+    - {"label":"Halo-DiLoCo v2 IID KL=0.04; planned optimizer steps","baseline":null,"value":400}
+    - {"label":"Halo-DiLoCo v2 IID KL=0.04; epochs completed","baseline":null,"value":1.81}
+    - {"label":"Halo-DiLoCo v2 IID KL=0.04; reported LoRA sync bytes saved per round (%)","baseline":null,"value":97.33}
+    - {"label":"Flat vs Tree-CGC-zero; POC optimizer step time (s)","baseline":4.15698,"value":1.20533}
+    - {"label":"Flat vs Tree-CGC-zero; POC token throughput (tokens/s)","baseline":2210.7154713277428,"value":1647.8474774543072}
+    - {"label":"Flat vs Tree-CGC-zero; POC peak allocated VRAM (GiB)","baseline":19.95127296447754,"value":18.186428546905518}
+    - {"label":"Flat vs Tree-CGC-zero; POC peak reserved VRAM (GiB)","baseline":20.2890625,"value":18.484375}
+    - {"label":"Flat vs Tree-CGC-zero; POC total run wall time (s)","baseline":272.045692345,"value":209.194002275}
+    - {"label":"Flat vs Tree-CGC-zero; POC training runtime (s)","baseline":41.5698,"value":12.0533}
+    - {"label":"Flat vs Tree-CGC-zero; POC estimated cost (USD)","baseline":0.3241877833777917,"value":0.24928951937770835}
+    - {"label":"Flat vs Tree-CGC-zero; POC held-out evaluation loss","baseline":0.0008646083297207952,"value":0.00046375166857615113}
+    - {"label":"Flat vs Tree-CGC-zero; peak allocated VRAM reduction fraction","baseline":null,"value":0.08845773503847387}
+    - {"label":"Flat vs Tree-CGC-zero; peak reserved VRAM reduction fraction","baseline":null,"value":0.0889487870619946}
+    - {"label":"Tree-CGC-zero first-logged-loss absolute difference from flat","baseline":null,"value":0.12875378504395485}
+    - {"label":"Three-variant H100 POC suite estimated cost (USD)","baseline":null,"value":0.8526187232896667}
+    - {"label":"Three-variant H100 POC suite GPU-seconds","baseline":null,"value":715.48424332}
+    - {"label":"Flat vs Tree-CGC-zero; POC tokens seen","baseline":91899,"value":19862}
+    - {"label":"Flat vs Tree-CGC-DAPO; POC held-out evaluation loss","baseline":0.0008646083297207952,"value":0.5047323703765869}
+    - {"label":"Flat vs Tree-CGC-DAPO; POC tokens seen","baseline":91899,"value":19862}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -104,15 +319,14 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
-                        # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
+  checkpoint: "<HF_ORG>/ministral3-8b-unblocksim-tree-cgc-dapo" # replace <HF_ORG> after Hugging Face access is available
+  recipe: "examples/grpo/offline/ministral3/ministral3-8b-unblocksim-diloco-full.yaml; DiLoCo runtime settings in competition/modal/train_halo_modal.py"
+  command: "modal run competition/modal/train_halo_modal.py --mode diloco --run-id unblocksim-diloco-v2-iid-kl --max-total-cost-usd 10.00 --estimated-worker-usd-per-hour 7.50"
+  dataset: "<HF_ORG>/unblocksim-counterfactual-grpo" # replace <HF_ORG> after Hugging Face access is available
+  dataset_code: "unblocksim/unblocksim/dataset_gen.py"
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_command: "python scripts/competition/eval_unblocksim.py --model mistralai/Ministral-3-8B-Instruct-2512-BF16 --adapter <HF_ORG>/ministral3-8b-unblocksim-tree-cgc-dapo --eval-dir hf://<HF_ORG>/unblocksim-counterfactual-grpo --expected-count 200 --temperature 0 --seed 17 --out-dir /tmp/unblocksim-eval"
+  eval_data: "hf://<HF_ORG>/unblocksim-counterfactual-grpo" # public repo placeholder
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -122,7 +336,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
+  used: "Modal: one H100 POC suite (flat, Tree-CGC-zero and Tree-CGC-DAPO variants), one smoke, seven r1-r7 training runs, one v2 full-scale run, and five GPU-evaluation checkpoints (base, r7 R6, r7 final, v2 R4, v2 R7); total spend across these stages was $23.34 from the $30 Starter free credit, with $0 out-of-pocket. Nebius Token Factory: four open-weight baselines across 400 scenarios each (1,600 API calls: Qwen/Qwen3-30B-A3B-Instruct-2507, google/gemma-3-27b-it, openai/gpt-oss-120b, deepseek-ai/DeepSeek-V4.1-Flash-1017), funded by the free $100 promo balance."
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -151,16 +365,31 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on:
+  - "whitecircle/halo"
+  - "mistralai/Ministral-3-8B-Instruct-2512-BF16"
+  - "MuJoCo (DeepMind)"
+  - "DiLoCo: Distributed Low-Communication Training of Language Models (arXiv:2311.08105)"
+  - "TIES-Merging: Resolving Interference When Merging Models (arXiv:2306.01708)"
+  - "DAPO: An Open-Source LLM Reinforcement Learning System at Scale (arXiv:2503.14476)"
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts:
+  - "unblocksim/data_full/poc_tree_benchmark.json"
+  - "unblocksim/data_full/baselines_scorecard.json"
+  - "unblocksim/data_full/diloco_eval_scorecard.json"
+  - "unblocksim/data_full/diloco_r7_summary.json"
+  - "unblocksim/data_full/diloco_v2_summary.json"
+  - "unblocksim/data_full/dataset_stats.json"
+agents:
+  - {name: "phi", model: "exowatt/gemini-4-neon"}
+  - {name: "phi", model: "exowatt/luna:max"}
+  - {name: "phi", model: "anthropic/claude-opus-5-5"}
+notes: "Draft only: replace <HF_ORG> with public Hugging Face repositories after the participant authorizes upload. run.minutes is null because no evaluation runtime is recorded. The eval scorecard omits its generation seed; the command pins the script/config default 17, but correspondence with the saved score is not independently verified. repeats is 1, below the ordinary three-repeat final expectation. The eval script is absent at base_commit 37fee13fca39a47b7ee4d3b357ec468f66b514ff, so the final clean-checkout command still needs a base-compatible path and timed base/adapter reruns. finetune.command is reconstructed from the Modal launcher and run ID; confirm against operator launch records before finalizing. No HF repository or Space has been published."
+limitations: "OOD mean physics reward regressed to -0.08546074383396862 from -0.005843379758924218 on the base, attributed to conservative OOD escalation behavior; v2 stopped at round 7/8 under the $10 run-cost guard; only one greedy evaluation seed is available; the evaluation is a clean-room tabletop MuJoCo simulation, not physical-robot transfer."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
