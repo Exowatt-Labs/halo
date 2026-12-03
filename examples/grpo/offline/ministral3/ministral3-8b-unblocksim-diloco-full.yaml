@@ -21,7 +21,7 @@ gradient_checkpointing_kwargs:
 learning_rate: 8.0e-5
 weight_decay: 0.01
 lr_scheduler_type: cosine
-warmup_ratio: 0.05
+warmup_steps: 30
 max_prompt_length: null
 max_completion_length: 512
 bf16: true
