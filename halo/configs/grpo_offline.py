@@ -42,6 +42,14 @@ class OfflineGRPOConfig(
             "cap, which loss_type='dr_grpo' (its normalizer) and pipeline parallelism refuse."
         },
     )
+    system_prompt: str | None = field(
+        default=None,
+        metadata={"help": "Optional system message prepended to offline GRPO prompt messages before chat templating."},
+    )
+    prompt_suffix: str = field(
+        default="",
+        metadata={"help": "Optional text appended to the last user message before chat templating."},
+    )
     # Not a key: the trainer writes pipeline parallelism's fixed row length here, and the attribute's presence is how a
     # config declares rows to the EP capacity gate.
     max_length: int | None = field(default=None, init=False)
@@ -124,6 +132,10 @@ class OfflineGRPOConfig(
     cgc_margin_beta: float = field(default=2.0, metadata={"help": "Temperature of the smooth CGC margin lower bound."})
     cgc_target_margin: float = field(default=0.5, metadata={"help": "Target mean-log-prob gap for the CGC margin."})
     cgc_sft_weight: float = field(default=0.0, metadata={"help": "Weight of the positive-advantage SFT anchor."})
+    cgc_sft_best_only: bool = field(
+        default=False,
+        metadata={"help": "Restrict the CGC SFT anchor to maximal-reward branches in non-degenerate groups."},
+    )
     cgc_sft_advantage_floor: float = field(
         default=0.0, metadata={"help": "Only SFT-anchor branches with advantage strictly above this floor."}
     )
@@ -142,6 +154,12 @@ class OfflineGRPOConfig(
     def _validate_fields(self) -> None:
         super()._validate_fields()
         owner = type(self).__name__
+        if self.system_prompt is not None and (not isinstance(self.system_prompt, str) or not self.system_prompt.strip()):
+            raise ValueError("system_prompt must be a non-empty string when set.")
+        if not isinstance(self.prompt_suffix, str):
+            raise TypeError("prompt_suffix must be a string.")
+        if not isinstance(self.cgc_sft_best_only, bool):
+            raise TypeError("cgc_sft_best_only must be a boolean.")
         # The ``float | str`` union bypasses the Literal gate: a misspelled sentinel fails only in ``datasets.map``.
         emphasis = self.best_completion_emphasis
         if isinstance(emphasis, str):
@@ -189,6 +207,7 @@ class OfflineGRPOConfig(
             "cgc_margin_beta": (self.cgc_margin_beta, 2.0),
             "cgc_target_margin": (self.cgc_target_margin, 0.5),
             "cgc_sft_weight": (self.cgc_sft_weight, 0.0),
+            "cgc_sft_best_only": (self.cgc_sft_best_only, False),
             "cgc_sft_advantage_floor": (self.cgc_sft_advantage_floor, 0.0),
             "cgc_hard_negative_mode": (self.cgc_hard_negative_mode, "worst"),
             "predictor_gather_lm_head": (self.predictor_gather_lm_head, True),

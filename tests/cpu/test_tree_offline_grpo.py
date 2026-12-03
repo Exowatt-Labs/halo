@@ -1,6 +1,11 @@
 """CPU coverage for tree attention, packed Offline GRPO, and input-schema normalization."""
 
 import copy
+import importlib.util
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 import torch
@@ -10,7 +15,7 @@ from transformers import PretrainedConfig
 
 from halo.configs.grpo_offline import OfflineGRPOConfig
 from halo.data.collators.tree_offline_grpo import DataCollatorForTreeOfflineGRPO
-from halo.data.conversation import as_assistant_completion
+from halo.data.conversation import as_assistant_completion, as_conversation, prepare_prompt_messages
 from halo.models.attention import tree as tree_attention
 from halo.models.attention.tree import TREE_FAMILIES, TreeAttentionRegistry, install_tree_attention
 from halo.models.attention.tree_plan import build_node_table
@@ -20,14 +25,31 @@ from halo.trainers.grpo.offline.group_sampler import TreeGroupBatchSampler
 from halo.trainers.grpo.offline.trainer import predictor_gather_logprobs, tree_logits_logprobs
 from scripts.training.grpo import offline as offline_script
 
+_PROMPTING_PATH = Path(__file__).resolve().parents[2] / "unblocksim/unblocksim/prompting.py"
+_PROMPTING_SPEC = importlib.util.spec_from_file_location("unblocksim_prompting", _PROMPTING_PATH)
+assert _PROMPTING_SPEC is not None and _PROMPTING_SPEC.loader is not None
+_prompting = importlib.util.module_from_spec(_PROMPTING_SPEC)
+_PROMPTING_SPEC.loader.exec_module(_prompting)
+PROMPT_SUFFIX = _prompting.PROMPT_SUFFIX
+SYSTEM_PROMPT = _prompting.SYSTEM_PROMPT
+chat_messages_for_user_prompt = _prompting.chat_messages_for_user_prompt
+complete_user_prompt = _prompting.complete_user_prompt
+
 
 def test_tree_options_are_opt_in_and_peft_reference_precompute_is_gated(tmp_path):
     defaults = OfflineGRPOConfig(output_dir=str(tmp_path), use_cpu=True, bf16=False, report_to="none")
     assert defaults.tree_packing is False
     assert defaults.predictor_gather_lm_head is True
+    assert defaults.cgc_sft_best_only is False
+    assert defaults.system_prompt is None
+    assert defaults.prompt_suffix == ""
 
     with pytest.raises(ValueError, match="cgc_margin_weight.*tree_packing"):
         OfflineGRPOConfig(output_dir=str(tmp_path), use_cpu=True, bf16=False, report_to="none", cgc_margin_weight=0.5)
+    with pytest.raises(ValueError, match="cgc_sft_best_only.*tree_packing"):
+        OfflineGRPOConfig(
+            output_dir=str(tmp_path), use_cpu=True, bf16=False, report_to="none", cgc_sft_best_only=True
+        )
     with pytest.raises(ValueError, match="precompute_peft_ref_logps requires kl_beta > 0"):
         OfflineGRPOConfig(
             output_dir=str(tmp_path),
@@ -76,6 +98,46 @@ def _expanded_features():
             "group_size": 2,
         },
     ]
+
+
+def test_unblocksim_prompting_package_import_does_not_load_mujoco():
+    package_root = Path(__file__).resolve().parents[2] / "unblocksim"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; import unblocksim.prompting; assert 'mujoco' not in sys.modules",
+        ],
+        cwd=package_root.parent,
+        env={**os.environ, "PYTHONPATH": str(package_root)},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_offline_training_prompt_matches_unblocksim_evaluation_messages(monkeypatch):
+    def render(_tokenizer, messages, **_kwargs):
+        return "\n".join(f"{message['role']}:{message['content']}" for message in messages)
+
+    monkeypatch.setattr(offline_script, "render_chat_template", render)
+    raw_prompt = "Raw telemetry and recovery instructions."
+    row = {"prompt": raw_prompt, "completions": ['{"action":"wait_for_clear"}'], "rewards": [1.0]}
+    rendered = offline_script.render_offline_grpo_row(
+        row,
+        tokenizer=object(),
+        tools_field=None,
+        reasoning_effort_field=None,
+        system_prompt=SYSTEM_PROMPT,
+        prompt_suffix=PROMPT_SUFFIX,
+    )
+    training_messages = prepare_prompt_messages(
+        as_conversation(raw_prompt), system_prompt=SYSTEM_PROMPT, prompt_suffix=PROMPT_SUFFIX
+    )
+    evaluation_messages = chat_messages_for_user_prompt(complete_user_prompt(raw_prompt))
+    assert training_messages == evaluation_messages
+    assert rendered["prompt"].encode("utf-8") == render(object(), evaluation_messages).encode("utf-8")
 
 
 def test_string_offline_completions_render_as_assistant_messages(monkeypatch):
@@ -254,6 +316,27 @@ def test_flat_and_tree_logps_loss_and_parameter_gradients_match():
         for tree_param, flat_param in zip(tree_model.parameters(), flat_model.parameters(), strict=True)
     ]
     assert max(grad_diffs) < 1e-6
+
+
+def test_best_only_sft_anchor_selects_max_reward_only_in_non_degenerate_groups():
+    logps = torch.tensor(
+        [[-0.2, -0.4], [-0.5, -0.6], [-0.7, -0.8], [-0.9, -1.0], [-1.1, -1.2]],
+        requires_grad=True,
+    )
+    mask = torch.ones_like(logps, dtype=torch.bool)
+    advantages = torch.ones(5)
+    rewards = torch.tensor([0.9, 0.4, -0.2, 0.5, 0.5])
+    groups = torch.tensor([0, 0, 0, 1, 1])
+    sizes = torch.tensor([3, 3, 3, 2, 2])
+
+    all_positive = TreeCGCDAPOLoss(cgc_sft_weight=1.0)
+    best_only = TreeCGCDAPOLoss(cgc_sft_weight=1.0, cgc_sft_best_only=True)
+    _, all_metrics = all_positive(logps, mask, advantages, rewards, groups, sizes)
+    _, best_metrics = best_only(logps, mask, advantages, rewards, groups, sizes)
+
+    assert all_metrics["sft_token_count"].item() == 10
+    assert best_metrics["sft_token_count"].item() == 2
+    assert best_metrics["cgc_sft_loss"].item() == pytest.approx(-logps[0].mean().item())
 
 
 def test_margin_sft_kl_and_degenerate_group_metrics():

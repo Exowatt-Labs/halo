@@ -313,6 +313,7 @@ class OfflineGRPOTrainer(
             cgc_margin_beta=args.cgc_margin_beta,
             cgc_target_margin=args.cgc_target_margin,
             cgc_sft_weight=args.cgc_sft_weight,
+            cgc_sft_best_only=args.cgc_sft_best_only,
             cgc_sft_advantage_floor=args.cgc_sft_advantage_floor,
             cgc_hard_negative_mode=args.cgc_hard_negative_mode,
         )
@@ -530,13 +531,7 @@ class OfflineGRPOTrainer(
 
         margin_count = torch.stack([self._tree_margin_group_count(batch).to(device) for batch in batch_samples]).sum()
         sft_count = torch.stack(
-            [
-                (
-                    batch["completion_mask"].bool()
-                    & (batch["advantage"] > self.args.cgc_sft_advantage_floor).unsqueeze(1)
-                ).sum(dtype=torch.float32).to(device)
-                for batch in batch_samples
-            ]
+            [self._tree_sft_token_mask(batch).sum(dtype=torch.float32).to(device) for batch in batch_samples]
         ).sum()
         reduced = self._replica_mean_across_ranks(torch.stack((step_normalizer, margin_count, sft_count))) / len(
             batch_samples
@@ -544,6 +539,20 @@ class OfflineGRPOTrainer(
         self._tree_step_normalizers = {"margin": reduced[1], "sft": reduced[2], "microbatches": len(batch_samples)}
         self._tree_step_normalizer_cursor = 0
         return reduced[0]
+
+    def _tree_sft_token_mask(self, batch: dict[str, Any]) -> torch.Tensor:
+        """The SFT token mask shared with TreeCGCDAPOLoss, including best-only group selection when requested."""
+        rewards = batch["reward"].float()
+        groups = batch["branch_group_index"]
+        selected = batch["advantage"] > self.args.cgc_sft_advantage_floor
+        if self.args.cgc_sft_best_only and groups.numel():
+            group_count = int(batch["tree_group_count"])
+            maximum = torch.full((group_count,), -torch.inf, dtype=torch.float32, device=rewards.device)
+            minimum = torch.full((group_count,), torch.inf, dtype=torch.float32, device=rewards.device)
+            maximum.scatter_reduce_(0, groups, rewards, reduce="amax", include_self=True)
+            minimum.scatter_reduce_(0, groups, rewards, reduce="amin", include_self=True)
+            selected = selected & (rewards == maximum[groups]) & (maximum[groups] > minimum[groups])
+        return batch["completion_mask"].bool() & selected.unsqueeze(1)
 
     @staticmethod
     def _tree_margin_group_count(batch: dict[str, Any]) -> torch.Tensor:

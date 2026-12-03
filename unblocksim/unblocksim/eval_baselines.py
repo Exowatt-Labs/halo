@@ -13,6 +13,7 @@ import json
 import math
 import os
 import random
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -22,6 +23,7 @@ from typing import Any
 
 from .actions import ACTION_NAMES, action_parameters
 from .eval_harness import load_decisions, parse_response, score_responses
+from .prompting import chat_messages_for_user_prompt, complete_user_prompt
 
 API_BASE = "https://api.tokenfactory.nebius.com/v1"
 LIVE_MODELS = (
@@ -63,9 +65,9 @@ def load_api_key(env_file: Path) -> str:
 
 
 def _completion_prompt(decision: dict[str, Any]) -> str:
-    from .sim import build_prompt
+    from .sim import build_prompt  # noqa: PLC0415 -- defer the simulator import until a prompt is built.
 
-    return build_prompt(decision) + "\nReturn only the required JSON object. Do not include analysis or markdown."
+    return complete_user_prompt(build_prompt(decision))
 
 
 def _http_json(url: str, payload: dict[str, Any], api_key: str, timeout: float) -> dict[str, Any]:
@@ -112,10 +114,7 @@ def _one_live_request(
 ) -> dict[str, Any]:
     payload = {
         "model": model,
-        "messages": [
-            {"role": "system", "content": "You choose a bounded robotic recovery action from measured telemetry. Return exactly one JSON object with action, params, and reason. No markdown or outside text."},
-            {"role": "user", "content": _completion_prompt(decision)},
-        ],
+        "messages": chat_messages_for_user_prompt(_completion_prompt(decision)),
         "temperature": 0,
         "max_tokens": MAX_TOKENS[model],
     }
@@ -416,7 +415,10 @@ def main() -> None:
         random_seed=args.random_seed,
         live=not args.no_live,
     )
-    print(json.dumps({"leaderboard": result["leaderboard"], "live_api": result["live_api"]}, indent=2, sort_keys=True))
+    rendered = json.dumps(
+        {"leaderboard": result["leaderboard"], "live_api": result["live_api"]}, indent=2, sort_keys=True
+    )
+    sys.stdout.write(rendered + "\n")
 
 
 if __name__ == "__main__":

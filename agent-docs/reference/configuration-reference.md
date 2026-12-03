@@ -364,6 +364,8 @@ Five knobs are implemented inside the mixin's own FSDP2 wrap, so `accelerate lau
 |-----------|------|---------|-------------|
 | `max_prompt_length` | `int \| None` | `512` | Prompt budget; a longer prompt is **left**-truncated (the tokens nearest the completion are kept). `null` = no cap, which pipeline parallelism refuses. |
 | `max_completion_length` | `int \| None` | `None` | Completion budget; a longer stored completion is truncated from the end. `null` (default) = no cap. Also the `loss_type='dr_grpo'` loss normalizer, which rejects `null` rather than normalize by a default nobody chose; pipeline parallelism rejects `null` too. |
+| `system_prompt` | `str \| None` | `None` | Optional leading system message applied to the raw prompt before chat templating. If a row already has a system message, it must match this value exactly. |
+| `prompt_suffix` | `str` | `""` | Optional text appended to the last user message before chat templating; empty by default. |
 | `kl_beta` | `float` | `0.0` | Coefficient of the KL penalty to the reference policy; `0` = no KL term. Full fine-tuning scores the reference once at run start and persists it in `reference_logps.pt`; PEFT scores its base with adapters disabled; native expert LoRA needs an explicit frozen base ([Reference model](../training-methods/grpo/offline.md#reference-model)). |
 | `disable_dropout` | `bool` | `True` | Disable dropouts. |
 | `model_init_kwargs` | `dict \| None` | `None` | On every entry-script path these are **model-config overrides**, written onto the loaded config's fields before the load: a key that config does not declare **raises**, and so does `dtype`/`torch_dtype` (the run's precision comes from `bf16` / `fp32_*`). They are model-loading kwargs only where a trainer is constructed programmatically with the model as a path string; beside an already-built model, a non-`null` value raises. |
@@ -381,7 +383,8 @@ Five knobs are implemented inside the mixin's own FSDP2 wrap, so `accelerate lau
 | `cgc_margin_beta` | `float` | `2.0` | Positive inverse temperature for the CGC softplus margin. |
 | `cgc_target_margin` | `float` | `0.5` | Target gap between selected completion mean log-probabilities. |
 | `cgc_sft_weight` | `float` | `0.0` | Weight of positive-advantage token NLL, normalized by the number of selected tokens; zero disables it. |
-| `cgc_sft_advantage_floor` | `float` | `0.0` | Include only branches with advantage strictly above this floor in the SFT anchor. |
+| `cgc_sft_best_only` | `bool` | `False` | Tree mode only: additionally restrict the SFT anchor to branches whose reward is the group maximum in a non-degenerate group; tied maxima are all selected. |
+| `cgc_sft_advantage_floor` | `float` | `0.0` | Include only branches with advantage strictly above this floor in the SFT anchor; combined with the best-only reward mask when enabled. |
 | `cgc_hard_negative_mode` | `"worst" \| "hard_neg"` | `"worst"` | CGC negative branch: lowest reward (`worst`) or the highest mean-log-prob branch below the best reward (`hard_neg`). |
 | `predictor_gather_lm_head` | `bool` | `True` | Tree mode: gather unique predecessor hidden states before the LM head and chunked CE. If the wrapper lacks a supported backbone/head, use the full-logits fallback. |
 | `drop_degenerate_groups` | `bool` | `False` | Drop groups whose completions all scored **exactly** the same reward (or with < 2 completions) at tokenization: their advantages are all 0, so they spend forward compute only to dilute the loss normalizer. Near-ties are kept (the rank methods train them at full scale). Applies to the train and eval splits alike; raises if the whole dataset would be dropped. |

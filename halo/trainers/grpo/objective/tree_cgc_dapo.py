@@ -25,6 +25,7 @@ class TreeCGCDAPOLoss:
     cgc_margin_beta: float = 2.0
     cgc_target_margin: float = 0.5
     cgc_sft_weight: float = 0.0
+    cgc_sft_best_only: bool = False
     cgc_sft_advantage_floor: float = 0.0
     cgc_hard_negative_mode: str = "worst"
 
@@ -109,10 +110,11 @@ class TreeCGCDAPOLoss:
             group_count=group_count,
             normalizer=margin_normalizer,
         )
+        sft_rows = self._sft_row_mask(advantages, rewards, groups, group_count=group_count)
         sft_loss = self._sft_term(
             raw_logps,
             completion_mask,
-            advantages,
+            sft_rows,
             normalizer=sft_normalizer,
         )
         loss = (
@@ -129,8 +131,7 @@ class TreeCGCDAPOLoss:
             "kl_loss": kl_loss,
             "margin_gap": margin_gap,
             "margin_group_count": valid_margin_groups,
-            "sft_token_count": ((advantages > self.cgc_sft_advantage_floor).unsqueeze(1) & completion_mask)
-            .sum(dtype=torch.float32),
+            "sft_token_count": (sft_rows.unsqueeze(1) & completion_mask).sum(dtype=torch.float32),
             "tree_compression_ratio": ratio,
         }
 
@@ -236,18 +237,41 @@ class TreeCGCDAPOLoss:
         mean_gap = selected_gap.sum() / count.clamp(min=1.0)
         return loss, mean_gap, count
 
-    def _sft_term(
+    def _sft_row_mask(
         self,
+        advantages: torch.Tensor,
+        rewards: torch.Tensor,
+        groups: torch.Tensor,
+        *,
+        group_count: int | None,
+    ) -> torch.Tensor:
+        selected = advantages > self.cgc_sft_advantage_floor
+        if not self.cgc_sft_best_only or not groups.numel():
+            return selected
+        num_groups = group_count if group_count is not None else int(groups.max().item()) + 1
+        if num_groups < 1:
+            return torch.zeros_like(selected)
+        group_reward_max = torch.full((num_groups,), -torch.inf, device=rewards.device)
+        group_reward_min = torch.full((num_groups,), torch.inf, device=rewards.device)
+        group_reward_max.scatter_reduce_(0, groups, rewards, reduce="amax", include_self=True)
+        group_reward_min.scatter_reduce_(0, groups, rewards, reduce="amin", include_self=True)
+        best_in_non_degenerate_group = (rewards == group_reward_max[groups]) & (
+            group_reward_max[groups] > group_reward_min[groups]
+        )
+        return selected & best_in_non_degenerate_group
+
+    @staticmethod
+    def _sft_term(
         logps: torch.Tensor,
         mask: torch.Tensor,
-        advantages: torch.Tensor,
+        selected_rows: torch.Tensor,
         *,
         normalizer: torch.Tensor | None,
     ) -> torch.Tensor:
-        positive = (advantages > self.cgc_sft_advantage_floor).unsqueeze(1) & mask
-        count = positive.sum(dtype=torch.float32)
+        selected = selected_rows.unsqueeze(1) & mask
+        count = selected.sum(dtype=torch.float32)
         divisor = count if normalizer is None else normalizer.to(device=logps.device, dtype=torch.float32)
-        numerator = -(logps * positive).sum(dtype=torch.float32)
+        numerator = -(logps * selected).sum(dtype=torch.float32)
         return numerator / divisor.clamp(min=1.0)
 
     @staticmethod

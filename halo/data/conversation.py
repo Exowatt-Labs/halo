@@ -38,6 +38,45 @@ def as_conversation(prompt: Any) -> Any:
     return prompt
 
 
+def prepare_prompt_messages(
+    prompt: Any, *, system_prompt: str | None = None, prompt_suffix: str = ""
+) -> Any:
+    """Apply optional Offline GRPO prompt fields before the chat template sees the messages.
+
+    The configured system prompt is inserted once, or checked against an existing leading system turn. A suffix is
+    appended to the last user message. Rows with no configured fields pass through unchanged.
+    """
+    if system_prompt is None and not prompt_suffix:
+        return prompt
+    if not isinstance(system_prompt, (str, type(None))) or not isinstance(prompt_suffix, str):
+        raise TypeError("system_prompt must be a string or None and prompt_suffix must be a string.")
+    if system_prompt is not None and not system_prompt.strip():
+        raise ValueError("system_prompt must be non-empty when set.")
+    if not isinstance(prompt, list) or any(not isinstance(message, dict) for message in prompt):
+        raise TypeError("system_prompt and prompt_suffix require a prompt that is a list of chat-message mappings.")
+
+    messages = [dict(message) for message in prompt]
+    system_positions = [index for index, message in enumerate(messages) if message.get("role") == "system"]
+    if system_prompt is not None:
+        expected = {"role": "system", "content": system_prompt}
+        if system_positions:
+            if system_positions != [0] or messages[0].get("content") != system_prompt:
+                raise ValueError("Configured system_prompt conflicts with or duplicates the prompt's system message.")
+        else:
+            messages.insert(0, expected)
+
+    if prompt_suffix:
+        user_positions = [index for index, message in enumerate(messages) if message.get("role") == "user"]
+        if not user_positions:
+            raise ValueError("prompt_suffix requires at least one user message.")
+        last_user = user_positions[-1]
+        content = messages[last_user].get("content")
+        if not isinstance(content, str):
+            raise TypeError("prompt_suffix can only be appended to a string-valued user message.")
+        messages[last_user]["content"] = content + prompt_suffix
+    return messages
+
+
 def as_assistant_completion(completion: Any) -> list[dict[str, Any]]:
     """A plain completion string as one assistant turn; structured message lists pass through unchanged."""
     if isinstance(completion, str):

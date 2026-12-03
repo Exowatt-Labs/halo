@@ -14,6 +14,7 @@ from halo.data.conversation import (
     as_assistant_completion,
     as_conversation,
     chat_template_kwargs,
+    prepare_prompt_messages,
     reject_image_content,
     template_column_kwargs,
 )
@@ -47,8 +48,16 @@ from halo.trainers.grpo.offline.offline_rules import reject_tree_offline_options
 from halo.trainers.grpo.offline.trainer import OfflineGRPOTrainer
 
 
-def render_offline_grpo_row(row, tokenizer, tools_field: str | None, reasoning_effort_field: str | None):
+def render_offline_grpo_row(
+    row,
+    tokenizer,
+    tools_field: str | None,
+    reasoning_effort_field: str | None,
+    system_prompt: str | None = None,
+    prompt_suffix: str = "",
+):
     prompt = as_conversation(row["prompt"])
+    prompt = prepare_prompt_messages(prompt, system_prompt=system_prompt, prompt_suffix=prompt_suffix)
     reject_image_content(prompt, "offline GRPO field 'prompt'")
     completions = [as_assistant_completion(completion) for completion in row["completions"]]
     for completion in completions:
@@ -171,7 +180,13 @@ def main(extra_callbacks: list[TrainerCallback] | None = None):
 
     ds_processed = coordinated_map(
         ds,
-        partial(render_offline_grpo_row, tokenizer=tokenizer, **template_column_kwargs(args)),
+        partial(
+            render_offline_grpo_row,
+            tokenizer=tokenizer,
+            system_prompt=offline_grpo_config.system_prompt,
+            prompt_suffix=offline_grpo_config.prompt_suffix,
+            **template_column_kwargs(args),
+        ),
         desc="Applying chat templates",
         **map_kwargs,
     )

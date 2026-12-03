@@ -491,7 +491,12 @@ def test_callback_initializes_synchronizes_decays_adam_momentum_and_saves_adapte
 ) -> None:
     monkeypatch.setattr(diloco, "get_peft_model_state_dict", None)
     monkeypatch.setattr(diloco, "set_peft_model_state_dict", None)
-    config = _config(tmp_path, sync_every_steps=1, inner_opt_momentum_decay=0.5)
+    config = _config(
+        tmp_path,
+        sync_every_steps=1,
+        inner_opt_momentum_decay=0.5,
+        intermediate_checkpoint_round=1,
+    )
     model = _ToyPeftModel()
     model.lora_A.data.zero_()
     optimizer = torch.optim.Adam([model.lora_A])
@@ -516,7 +521,16 @@ def test_callback_initializes_synchronizes_decays_adam_momentum_and_saves_adapte
         optimizer=optimizer,
     )
     assert model.lora_A.item() == pytest.approx(1.33, abs=1e-3)
-    assert callback.metrics_history[-1]["final_noop"] is True
+    assert len(callback.metrics_history) == 1
+    metrics = callback.metrics_history[0]
+    assert metrics["round"] == 1
+    assert metrics["quorum"] == 1
+    assert metrics["delta_norm"] >= 0
+    assert metrics["pairwise_cosine"] == pytest.approx(0.0)
+    assert metrics["comm_savings_pct"] == pytest.approx(0.0)
+    assert metrics["sync_seconds"] >= 0
+    assert metrics["final_noop"] is False
+    assert (tmp_path / "round_0001/merged_adapter/adapter.txt").read_text(encoding="utf-8") == "saved"
     assert (tmp_path / "final_adapter/adapter.txt").read_text(encoding="utf-8") == "saved"
 
 

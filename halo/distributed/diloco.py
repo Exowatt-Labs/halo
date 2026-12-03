@@ -50,6 +50,7 @@ class DiLoCoConfig:
     inner_opt_momentum_decay: float = 0.5
     is_modal_volume: bool = False
     eval_score_temperature: float = 1.0
+    intermediate_checkpoint_round: int | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.enabled, bool) or not isinstance(self.is_modal_volume, bool):
@@ -64,6 +65,13 @@ class DiLoCoConfig:
                 raise TypeError(f"{name} must be an integer, got {value!r}.")
         if self.min_quorum is not None and (isinstance(self.min_quorum, bool) or not isinstance(self.min_quorum, int)):
             raise TypeError(f"min_quorum must be an integer or None, got {self.min_quorum!r}.")
+        if self.intermediate_checkpoint_round is not None and (
+            isinstance(self.intermediate_checkpoint_round, bool)
+            or not isinstance(self.intermediate_checkpoint_round, int)
+        ):
+            raise TypeError("intermediate_checkpoint_round must be an integer or None.")
+        if self.intermediate_checkpoint_round is not None and self.intermediate_checkpoint_round < 1:
+            raise ValueError("intermediate_checkpoint_round must be positive when set.")
         if (
             not isinstance(self.run_id, str)
             or not self.run_id
@@ -605,16 +613,28 @@ def _initial_state(
     return state
 
 
-def _save_final_adapter(model: torch.nn.Module, config: DiLoCoConfig, store: RoundStore) -> None:
-    if config.worker_id != 0:
-        return
+def _save_adapter(model: torch.nn.Module, output_dir: Path, store: RoundStore) -> None:
     save_pretrained = getattr(model, "save_pretrained", None)
     if not callable(save_pretrained):
         raise TypeError(f"{type(model).__name__} cannot save a PEFT adapter with save_pretrained().")
-    output_dir = Path(config.sync_dir) / "final_adapter"
     output_dir.mkdir(parents=True, exist_ok=True)
     save_pretrained(output_dir)
     store.commit()
+
+
+def _save_intermediate_adapter(
+    model: torch.nn.Module, config: DiLoCoConfig, store: RoundStore, round_number: int
+) -> None:
+    if config.worker_id != 0:
+        return
+    output_dir = Path(config.sync_dir) / f"round_{round_number:04d}" / "merged_adapter"
+    _save_adapter(model, output_dir, store)
+
+
+def _save_final_adapter(model: torch.nn.Module, config: DiLoCoConfig, store: RoundStore) -> None:
+    if config.worker_id != 0:
+        return
+    _save_adapter(model, Path(config.sync_dir) / "final_adapter", store)
 
 
 def _decay_inner_momentum(
@@ -692,13 +712,16 @@ class DiLoCoTrainerCallback(TrainerCallback):
         if model is None or self._round_start_state is None or self.store is None:
             raise RuntimeError("DiLoCo callback did not complete on_train_begin before on_train_end.")
         step = int(getattr(state, "global_step", 0) or 0)
-        self._synchronize(model, state, optimizer, step, final_round=True)
+        if step > self._last_sync_step or not self.metrics_history:
+            self._synchronize(model, state, optimizer, step, final_round=True)
         _save_final_adapter(model, self.config, self.store)
         return control
 
     def _synchronize(self, model, state, optimizer, step: int, *, final_round: bool = False) -> None:
         if self.config.aggregation == "eval_weighted" and self.score_provider is None:
             raise ValueError("eval_weighted aggregation requires a score_provider returning a higher-is-better score.")
+        sync_started = time.monotonic()
+        round_number = self._round_number
         worker_state = extract_lora_state_dict(model)
         score = self.score_provider(model, state) if self.score_provider is not None else None
         assert self._round_start_state is not None
@@ -709,7 +732,7 @@ class DiLoCoTrainerCallback(TrainerCallback):
             self._outer_velocity,
             self.config,
             self.store,
-            self._round_number,
+            round_number,
             worker_score=score,
             local_step=step,
             final_round=final_round,
@@ -721,15 +744,39 @@ class DiLoCoTrainerCallback(TrainerCallback):
         self._round_start_state = extract_lora_state_dict(model)
         self._outer_velocity = velocity
         self._last_sync_step = step
+        metrics.update(
+            {
+                "round": round_number,
+                "worker_id": self.config.worker_id,
+                "quorum": int(metrics.get("participating_quorum", 0)),
+                "delta_norm": float(metrics.get("l2_delta_norm", 0.0)),
+                "pairwise_cosine": float(metrics.get("pairwise_cosine_mean", 0.0)),
+                "comm_savings_pct": 100.0 * float(metrics.get("communication_savings_fraction", 0.0)),
+                "sync_seconds": time.monotonic() - sync_started,
+            }
+        )
+        if self.config.intermediate_checkpoint_round == round_number:
+            _save_intermediate_adapter(model, self.config, self.store, round_number)
         self._round_number += 1
         self.metrics_history.append(dict(metrics))
-        if self.config.worker_id == 0:
-            logger.info(
-                "DiLoCo round %s applied at step %s: %s",
-                self._round_number - 1,
-                step,
-                metrics,
-            )
+        logger.info(
+            "DiLoCo worker round metrics: %s",
+            json.dumps(
+                {
+                    key: metrics[key]
+                    for key in (
+                        "worker_id",
+                        "round",
+                        "quorum",
+                        "delta_norm",
+                        "pairwise_cosine",
+                        "comm_savings_pct",
+                        "sync_seconds",
+                    )
+                },
+                sort_keys=True,
+            ),
+        )
 
 
 def _cpu_float32_state(state: Mapping[str, torch.Tensor]) -> dict[str, torch.Tensor]:
