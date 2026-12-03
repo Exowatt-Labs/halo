@@ -949,10 +949,10 @@ class HFBackend:
 
     def generate(self, label: str, prompts: dict[str, list[dict[str, str]]], max_new_tokens: int) -> dict[str, str]:
         torch = self.torch
-        rendered = {key: self._render(messages) for key, messages in prompts.items()}
-        order = sorted(rendered, key=lambda key: (-len(rendered[key]), key))
         output: dict[str, str] = {}
         with self.use(label):
+            rendered = {key: self._render(messages) for key, messages in prompts.items()}
+            order = sorted(rendered, key=lambda key: (-len(rendered[key]), key))
             device = self.model.get_input_embeddings().weight.device
             for start in range(0, len(order), self.batch_size):
                 keys = order[start : start + self.batch_size]

@@ -233,9 +233,17 @@ class WhiteCircleChecker:
             self.wc.Event(type="message", role=m["role"], content=m["content"], event_id=f"e{i}")
             for i, m in enumerate(messages)
         ]
-        batch = await self.client.events.check_many(events, external_session_id=uuid.uuid4().hex)
-        results = {r.event_id: r for r in batch.results}
-        final = results.get(f"e{len(messages) - 1}")
+        for attempt in range(6):
+            batch = await self.client.events.check_many(events, external_session_id=uuid.uuid4().hex)
+            results = {r.event_id: r for r in batch.results}
+            final = results.get(f"e{len(messages) - 1}")
+            if final is not None and final.status == "completed":
+                break
+            note = str(getattr(final, "note", "") or "")
+            if "rate limit" in note.lower() and attempt < 5:
+                await asyncio.sleep(2.0 * (attempt + 1))
+                continue
+            return {"error": f"no verdict for the completion: {getattr(final, 'note', None)}"}
         if final is None or final.status != "completed":
             return {"error": f"no verdict for the completion: {getattr(final, 'note', None)}"}
         outcomes = final.policies or {}
