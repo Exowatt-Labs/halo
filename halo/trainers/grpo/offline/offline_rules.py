@@ -57,6 +57,22 @@ def reject_offline_pp_options(args, parallelism_config, peft_config, compute_met
         )
 
 
+def reject_tree_offline_options(args, parallelism_config) -> None:
+    """Tree batches are one forest row, so the flat-row CP and PP contracts do not apply."""
+    if not args.tree_packing:
+        return
+    if parallelism_config is not None and (parallelism_config.is_cp_mode or parallelism_config.is_pp_mode):
+        raise ValueError(
+            "Offline GRPO tree_packing currently supports data/model parallel forwards, not context or pipeline "
+            "parallelism; drop context_parallel_size and pipeline_parallel_size."
+        )
+    if not args.disable_dropout:
+        raise ValueError(
+            "Offline GRPO tree_packing shares prefix states across branches and therefore requires disable_dropout: "
+            "true for the tree and flat paths to use the same deterministic token states."
+        )
+
+
 def forwards_rows_alone(args, parallelism_config, config) -> bool:
     """Whether this run must score each row through the per-row path: a left-padded row's columns are not the positions
     a family's attention reads (:func:`~halo.models.moe.family_specs.attention_reads_row_positions`). Under PP the
@@ -138,7 +154,7 @@ def reject_unsupported_reference_input(
         if split is not None
     ):
         reason = (
-            "Supplied ref_per_token_logps are not supported by offline GRPO full-finetuning KL; load an "
-            "unsharded dataset and let the trainer prepare its checkpointed run-start reference."
+            "Supplied ref_per_token_logps are not supported by an offline GRPO run-start KL sweep; load an "
+            "unsharded dataset and let the trainer prepare its cached reference scores."
         )
     reject_across_ranks(reason, "Validating offline GRPO reference inputs", exc_type=ValueError)

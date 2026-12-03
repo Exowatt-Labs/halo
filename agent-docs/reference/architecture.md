@@ -149,6 +149,10 @@ never re-derives them.
 What each mode shards and its backend: [Parallelism → Parallelism modes](../parallelism/README.md#parallelism-modes);
 its data-parallel size: [Supported combinations](../parallelism/README.md#supported-combinations).
 
+`halo/distributed/diloco.py` owns the independent-worker optimizer callback and round aggregation;
+`diloco_local.py` launches workers and imports that lower-level protocol, so it sits above `diloco.py`
+in the package member order.
+
 Four subpackages own the mechanics: `expert_parallel/` (DeepEP dispatch/combine, per-family EP
 layers, grouped-GEMM expert compute, gradient-sync hooks, expert gather), `context_parallel/`
 (`UlyssesModel`, sequence splitting), `tensor_parallel/` (DTensor weight sharding), and

@@ -38,6 +38,15 @@ def as_conversation(prompt: Any) -> Any:
     return prompt
 
 
+def as_assistant_completion(completion: Any) -> list[dict[str, Any]]:
+    """A plain completion string as one assistant turn; structured message lists pass through unchanged."""
+    if isinstance(completion, str):
+        return [{"role": "assistant", "content": completion}]
+    if isinstance(completion, list) and all(isinstance(message, dict) for message in completion):
+        return completion
+    raise TypeError("Offline GRPO completions must be strings or lists of chat-message mappings.")
+
+
 def _call_function(call: Any) -> Any:
     """What holds a call's name and arguments: its ``function``, or the call itself in the flat form."""
     function = call.get("function") if isinstance(call, dict) else None

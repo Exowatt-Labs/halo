@@ -187,7 +187,7 @@ def build_tree_attention_plan(
     sparse_attention: bool = False,
 ) -> dict:
     """Always ``cu_seqlens_q``, ``max_seqlen_q`` and ``leaf_count``, per token the number of examples its node belongs
-    to. Softmax attention, only where the row holds a branch: ``sliding`` and ``full``. A stateful linear-attention
+    to. Softmax attention, where the row holds branches or separate roots: ``sliding`` and ``full``. A stateful linear-attention
     family, on every row: ``conv``, ``levels``, ``depth_order``, ``restore``. A sparse family, in place of the softmax
     parts: ``sparse``. Maxima are python ints, the bound the FA4 warm-up compiles its varlen kernels for."""
     runs = list(zip(table.starts.tolist(), table.lengths.tolist(), strict=True))
@@ -208,10 +208,11 @@ def build_tree_attention_plan(
     }
     if sparse_attention:
         plan["sparse"] = _path_links(table, parents)
-    elif table.has_branches:
+    elif table.has_branches or int(np.count_nonzero(table.parents == -1)) > 1:
         if sliding_window is not None:
             plan["sliding"] = _with_call_chunks(_behind_tail(ancestors, runs, sliding_window - 1), table.lengths)
-        if full_form == "gather":
+        if not table.has_branches or full_form == "gather":
+            # A forest with independent roots still needs varlen attention to keep one group from seeing another.
             plan["full"] = _with_call_chunks(_behind_tail(ancestors, runs, None), table.lengths)
         else:
             children: dict[int, list[tuple[int, int]]] = {}

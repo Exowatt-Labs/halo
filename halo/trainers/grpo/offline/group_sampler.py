@@ -58,6 +58,48 @@ class MultiGroupSampler(Sampler):
         return len(self.indices_sequence)
 
 
+class TreeGroupBatchSampler(Sampler):
+    """Shard and batch group IDs atomically, yielding every completion row of each selected group together."""
+
+    def __init__(self, group_ids, rank, world_size, groups_per_batch, shuffle=True, seed=0):
+        if groups_per_batch < 1:
+            raise ValueError(f"groups_per_batch must be positive, got {groups_per_batch}")
+        self.shuffle = shuffle
+        self.seed = seed
+        self._epoch = 0
+        self.groups_per_batch = groups_per_batch
+        groups = defaultdict(list)
+        for index, group_id in enumerate(group_ids):
+            groups[group_id].append(index)
+        whole_groups = list(groups.values())
+        if world_size > 1:
+            per_rank, remainder = divmod(len(whole_groups), world_size)
+            start = rank * per_rank + min(rank, remainder)
+            whole_groups = whole_groups[start : start + per_rank + (rank < remainder)]
+        self.groups_sequence = whole_groups
+        if is_global_main_process():
+            logger.info(
+                f"TreeGroupBatchSampler (rank {rank}): {len(self.groups_sequence)} whole groups, "
+                f"{sum(map(len, self.groups_sequence))} completion rows"
+            )
+
+    def set_epoch(self, epoch: int) -> None:
+        self._epoch = epoch
+
+    def truncate_batches(self, batch_count: int) -> None:
+        self.groups_sequence = self.groups_sequence[: batch_count * self.groups_per_batch]
+
+    def __iter__(self):
+        groups = self.groups_sequence.copy()
+        if self.shuffle:
+            random.Random(self.seed + self._epoch + 1).shuffle(groups)
+        for start in range(0, len(groups) - self.groups_per_batch + 1, self.groups_per_batch):
+            yield [index for group in groups[start : start + self.groups_per_batch] for index in group]
+
+    def __len__(self):
+        return len(self.groups_sequence) // self.groups_per_batch
+
+
 class GroupedLoaderMixin:
     """Mixed in ahead of the spine's DP loader mixin, whose loaders these replace."""
 
@@ -119,28 +161,51 @@ class GroupedLoaderMixin:
         """COLLECTIVE when the world has peers. Batch count equalized to the world minimum, else faster ranks exit and
         block the next all-reduce. The sampler already shards, so accelerate places devices only."""
         dp_size, dp_rank = self.dp_shard_geometry()
-        sampler = MultiGroupSampler(
-            group_ids=group_ids,
-            rank=dp_rank,
-            world_size=dp_size,
-            shuffle=shuffle,
-            seed=resolve_data_seed(self.args) if shuffle else 0,
-        )
-        if get_global_world_size() > 1:
-            # compute_loss gathers every batch: a rank with an extra batch blocks its peers.
-            (min_batches,) = rank_min([len(sampler) // batch_size])
-            if min_batches == 0:
-                raise ValueError(
-                    f"Batch-count equalization left 0 full batches on the smallest rank "
-                    f"(batch_size={batch_size}, world min over ranks) — the dataset split is too "
-                    f"small for this world size; eval/training would silently run on nothing."
-                )
-            if min_batches * batch_size < len(sampler.indices_sequence):
-                sampler.indices_sequence = sampler.indices_sequence[: min_batches * batch_size]
+        if getattr(self.args, "tree_packing", False):
+            sampler = TreeGroupBatchSampler(
+                group_ids=group_ids,
+                rank=dp_rank,
+                world_size=dp_size,
+                groups_per_batch=batch_size,
+                shuffle=shuffle,
+                seed=resolve_data_seed(self.args) if shuffle else 0,
+            )
+            if get_global_world_size() > 1:
+                # Equal optimizer-step counts while keeping each complete group on one rank and microbatch.
+                (min_batches,) = rank_min([len(sampler)])
+                if min_batches == 0:
+                    raise ValueError(
+                        f"Tree-group batch-count equalization left 0 full batches on the smallest rank "
+                        f"(groups_per_batch={batch_size}, world min over ranks); the split is too small."
+                    )
+                sampler.truncate_batches(min_batches)
+        else:
+            sampler = MultiGroupSampler(
+                group_ids=group_ids,
+                rank=dp_rank,
+                world_size=dp_size,
+                shuffle=shuffle,
+                seed=resolve_data_seed(self.args) if shuffle else 0,
+            )
+            if get_global_world_size() > 1:
+                # compute_loss gathers every batch: a rank with an extra batch blocks its peers.
+                (min_batches,) = rank_min([len(sampler) // batch_size])
+                if min_batches == 0:
+                    raise ValueError(
+                        f"Batch-count equalization left 0 full batches on the smallest rank "
+                        f"(batch_size={batch_size}, world min over ranks) — the dataset split is too "
+                        f"small for this world size; eval/training would silently run on nothing."
+                    )
+                if min_batches * batch_size < len(sampler.indices_sequence):
+                    sampler.indices_sequence = sampler.indices_sequence[: min_batches * batch_size]
 
         dataset, params = self._loader_params(dataset, batch_size, "grouped")
         del params["batch_size"]
-        params["batch_sampler"] = BatchSampler(sampler=sampler, batch_size=batch_size, drop_last=True)
+        params["batch_sampler"] = (
+            sampler
+            if getattr(self.args, "tree_packing", False)
+            else BatchSampler(sampler=sampler, batch_size=batch_size, drop_last=True)
+        )
         if self.args.dataloader_num_workers > 0:
             params["worker_init_fn"] = partial(seed_worker, num_workers=self.args.dataloader_num_workers, rank=dp_rank)
         return DataLoader(dataset, **params)

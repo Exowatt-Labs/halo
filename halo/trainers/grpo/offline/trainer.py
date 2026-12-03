@@ -13,6 +13,7 @@
 checkpoints them; CP owns token shards of the same rows, and every micro-batch divides by its share of the optimizer
 step's denominator."""
 
+import copy
 import logging
 from collections.abc import Callable
 from typing import Any, Union
@@ -42,18 +43,29 @@ from halo.data.collators.offline_grpo import (
     OfflineGRPOCPDataCollatorWithPadding,
     OfflineGRPODataCollatorWithPadding,
 )
+from halo.data.collators.tree_offline_grpo import DataCollatorForTreeOfflineGRPO
 from halo.distributed.context_parallel.sequence_chunks import cp_chunk_bounds, cp_sum_rows
+from halo.distributed.expert_parallel.deepep.capacity import bump_forward_generation
 from halo.distributed.parallelism_config import ParallelismConfig
-from halo.kernels.logprobs import LABEL_IGNORE_INDEX, loss_token_counts_per_row
+from halo.kernels.logprobs import LABEL_IGNORE_INDEX, logit_chunk_rows, loss_token_counts_per_row
 from halo.model_loading.parallel.frozen_models import place_and_freeze
 from halo.model_loading.parallel.peft_setup import peft_bf16_autocast, prepare_policy_model
-from halo.model_loading.parallel.whole_model import resolve_trainer_model
+from halo.model_loading.parallel.whole_model import resolve_trainer_model, warm_tree_attention_kernels
+from halo.models.attention.selection import effective_attn_implementation
+from halo.models.attention.tree import (
+    install_tree_attention,
+    reject_unsupported_tree_attention,
+    resolve_tree_full_form,
+    resolve_tree_plan_options,
+)
+from halo.models.attention.tree_plan import TREE_ATTENTION_KEY
 from halo.models.introspection.context_window import is_bounded_length
+from halo.models.introspection.module_tree import hidden_state_backbone
 from halo.runtime.collectives import all_gather_cat
 from halo.runtime.ranks import is_global_main_process
-from halo.trainers.construction.training_args_overrides import keep_all_dataset_columns
+from halo.trainers.construction.training_args_overrides import keep_all_dataset_columns, uses_evaluation
 from halo.trainers.distributed_trainer import DistributedTrainerMixin
-from halo.trainers.full_logits_memory import LogitsWidth
+from halo.trainers.full_logits_memory import LogitsWidth, verify_full_logits_fit
 from halo.trainers.grpo.logprob_scoring import LogprobScoringMixin
 from halo.trainers.grpo.objective.advantages import GROUP_ADVANTAGE_METHODS
 from halo.trainers.grpo.objective.offline_loss import (
@@ -64,6 +76,7 @@ from halo.trainers.grpo.objective.offline_loss import (
     offline_loss_normalizer,
     offline_token_objective,
 )
+from halo.trainers.grpo.objective.tree_cgc_dapo import TreeCGCDAPOLoss
 from halo.trainers.grpo.offline.group_rows import tokenize_offline_splits
 from halo.trainers.grpo.offline.group_sampler import GroupedLoaderMixin
 from halo.trainers.grpo.offline.offline_rules import (
@@ -71,15 +84,100 @@ from halo.trainers.grpo.offline.offline_rules import (
     reject_encoder_decoder,
     reject_offline_cp_options,
     reject_offline_pp_options,
+    reject_tree_offline_options,
     reject_unsupported_reference_input,
     require_tokenizer,
     resolve_pp_max_length,
 )
 from halo.trainers.grpo.offline.pipeline_loss import OfflineGRPOPipelineMixin
-from halo.trainers.grpo.offline.reference import OfflineGRPOReferenceMixin
+from halo.trainers.grpo.offline.reference import OfflineGRPOReferenceMixin, ReferenceMode
 from halo.trainers.metrics.world_metrics import WorldMetrics
 
 logger = logging.getLogger(__name__)
+
+
+def _tree_packing_enabled(trainer) -> bool:
+    """Tree packing is opt-in and absent on legacy duck-typed trainer test fixtures."""
+    return bool(getattr(getattr(trainer, "args", None), "tree_packing", False))
+
+
+def _tree_prediction_layout(input_ids, target_index, predictor_index, completion_mask):
+    mask = completion_mask.bool()
+    if not mask.numel():
+        return None
+    predictors = predictor_index[mask].long()
+    targets = input_ids.reshape(-1)[target_index[mask].long()].long()
+    pairs = torch.stack((predictors, targets), dim=1)
+    unique_pairs, inverse = torch.unique(pairs, dim=0, sorted=True, return_inverse=True)
+    unique_predictors = torch.unique(predictors, sorted=True)
+    pair_rows = torch.searchsorted(unique_predictors, unique_pairs[:, 0].contiguous())
+    pair_count = unique_pairs.size(0)
+    order = torch.argsort(pair_rows * pair_count + torch.arange(pair_count, device=pairs.device))
+    ordered_rows = pair_rows[order]
+    counts = torch.bincount(ordered_rows, minlength=unique_predictors.numel())
+    offsets = counts.cumsum(0) - counts
+    ordered_slots = torch.arange(pair_count, device=pairs.device) - torch.repeat_interleave(offsets, counts)
+    slots = torch.empty_like(ordered_slots)
+    slots[order] = ordered_slots
+    target_grid = torch.full(
+        (unique_predictors.numel(), int(counts.max().item())), -1, dtype=input_ids.dtype, device=input_ids.device
+    )
+    target_grid[pair_rows, slots] = unique_pairs[:, 1].to(input_ids.dtype)
+    return mask, predictors, unique_predictors, target_grid, pair_rows, slots, inverse
+
+
+def predictor_gather_logprobs(
+    hidden_states: torch.Tensor,
+    input_ids: torch.Tensor,
+    target_index: torch.Tensor,
+    predictor_index: torch.Tensor,
+    completion_mask: torch.Tensor,
+    score_targets: Callable[[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor],
+) -> torch.Tensor:
+    """Score branch targets from only their unique predecessor hidden states.
+
+    ``score_targets`` receives ``(unique_hidden, unique_predictor_indices, target_candidates)`` and returns a
+    ``[unique_predictors, candidates_per_predictor]`` log-probability grid.
+    """
+    layout = _tree_prediction_layout(input_ids, target_index, predictor_index, completion_mask)
+    if layout is None:
+        return hidden_states.new_zeros(completion_mask.shape, dtype=torch.float32) + hidden_states.float().sum() * 0.0
+    mask, _predictors, unique_predictors, target_grid, pair_rows, slots, inverse = layout
+    unique_hidden = hidden_states.reshape(-1, hidden_states.size(-1)).index_select(0, unique_predictors)
+    candidate_logps = score_targets(unique_hidden, unique_predictors, target_grid)
+    pair_logps = candidate_logps[pair_rows, slots]
+    branch_logps = pair_logps[inverse]
+    output = torch.zeros(completion_mask.shape, dtype=branch_logps.dtype, device=branch_logps.device)
+    return output.masked_scatter(mask, branch_logps) + hidden_states.float().sum() * 0.0
+
+
+def tree_logits_logprobs(
+    logits: torch.Tensor,
+    input_ids: torch.Tensor,
+    target_index: torch.Tensor,
+    predictor_index: torch.Tensor,
+    completion_mask: torch.Tensor,
+) -> torch.Tensor:
+    """Full-logits fallback: select only unique predictor rows and compute their targets in bounded row chunks."""
+    layout = _tree_prediction_layout(input_ids, target_index, predictor_index, completion_mask)
+    if layout is None:
+        return logits.new_zeros(completion_mask.shape, dtype=torch.float32) + logits.float().sum() * 0.0
+    mask, _predictors, unique_predictors, target_grid, pair_rows, slots, inverse = layout
+    flat_logits = logits.reshape(-1, logits.size(-1)).index_select(0, unique_predictors)
+    vocab_size = flat_logits.size(-1)
+    rows_per_chunk = logit_chunk_rows(vocab_size)
+    grids = []
+    for start in range(0, flat_logits.size(0), rows_per_chunk):
+        rows = flat_logits[start : start + rows_per_chunk].float()
+        targets = target_grid[start : start + rows_per_chunk]
+        selected = rows.gather(1, targets.clamp_min(0))
+        values = selected - torch.logsumexp(rows, dim=1, keepdim=True)
+        grids.append(values.masked_fill(targets < 0, 0.0))
+    candidate_logps = torch.cat(grids, dim=0)
+    pair_logps = candidate_logps[pair_rows, slots]
+    branch_logps = pair_logps[inverse]
+    output = torch.zeros(completion_mask.shape, dtype=branch_logps.dtype, device=branch_logps.device)
+    return output.masked_scatter(mask, branch_logps)
 
 
 class OfflineGRPOTrainer(
@@ -135,21 +233,27 @@ class OfflineGRPOTrainer(
         ref_model: PreTrainedModel | nn.Module | None = None,
         parallelism_config: "ParallelismConfig" = None,
         save_sharded_ep: bool = False,
+        extra_callbacks: list[TrainerCallback] | None = None,
         **kwargs,
     ):
         resume_context_given = "resume_checkpoint" in kwargs
         self._init_reference_logps(
             resume_checkpoint=kwargs.pop("resume_checkpoint", None), resume_context_given=resume_context_given
         )
-        reject_offline_cp_options(
-            parallelism_config, ref_model, self._reference_mode(model, parallelism_config, peft_config)
-        )
+        reference_mode = self._reference_mode(model, parallelism_config, peft_config)
+        reject_offline_cp_options(parallelism_config, ref_model, reference_mode)
         self._sign_metrics = {"train": WorldMetrics(), "eval": WorldMetrics()}
+        self._tree_step_normalizers = None
+        self._tree_step_normalizer_cursor = 0
 
         self._configure_objective(args, require_tokenizer(processing_class))
+        if args.tree_packing:
+            reject_tree_offline_options(args, parallelism_config)
+        if args.precompute_peft_ref_logps and reference_mode is not ReferenceMode.ADAPTERS_OFF:
+            raise ValueError("precompute_peft_ref_logps requires a PEFT-wrapped policy with adapters to disable")
         self._precompute_reference = self.sweeps_run_start_reference(
-            model, self.beta, parallelism_config, peft=peft_config is not None
-        )
+            model, self.beta, parallelism_config, peft=reference_mode is ReferenceMode.ADAPTERS_OFF
+        ) or args.precompute_peft_ref_logps
         reject_unsupported_reference_input(
             train_dataset,
             eval_dataset,
@@ -174,6 +278,44 @@ class OfflineGRPOTrainer(
         model, self._peft_has_been_casted_to_bf16 = prepare_policy_model(
             model, peft_config, args, disable_dropout=args.disable_dropout
         )
+        self._tree_full_form = None
+        self._tree_predictor_gather = False
+        if args.tree_packing:
+            requested_form = None if args.tree_full_form == "auto" else args.tree_full_form
+            attn_implementation = effective_attn_implementation(model.config)
+            self._tree_full_form = resolve_tree_full_form(model.config, attn_implementation, requested_form)
+            reject_unsupported_tree_attention(model.config, attn_implementation, self._tree_full_form)
+            install_tree_attention(model, self._tree_full_form)
+            warm_tree_attention_kernels(
+                model, dtype=next(model.parameters()).dtype, full_form=self._tree_full_form
+            )
+            if args.predictor_gather_lm_head:
+                try:
+                    if hidden_state_backbone(model) is None:
+                        raise ValueError("the model exposes no hidden-state backbone")
+                    self._resolve_output_embedding(model)
+                    self._tree_predictor_gather = True
+                except (AttributeError, TypeError, ValueError, RuntimeError) as exc:
+                    logger.warning(
+                        "Predictor-gather LM head is unavailable for %s (%s: %s); using chunked full-logits "
+                        "selection instead.",
+                        type(model).__name__,
+                        type(exc).__name__,
+                        exc,
+                    )
+        self._tree_objective = TreeCGCDAPOLoss(
+            loss_type=args.loss_type,
+            policy_gradient_formulation=args.policy_gradient_formulation,
+            max_completion_length=args.max_completion_length,
+            min_log_prob=args.min_log_prob,
+            kl_beta=args.kl_beta,
+            cgc_margin_weight=args.cgc_margin_weight,
+            cgc_margin_beta=args.cgc_margin_beta,
+            cgc_target_margin=args.cgc_target_margin,
+            cgc_sft_weight=args.cgc_sft_weight,
+            cgc_sft_advantage_floor=args.cgc_sft_advantage_floor,
+            cgc_hard_negative_mode=args.cgc_hard_negative_mode,
+        )
         dist_kwargs = self._init_distributed_config(
             kwargs,
             training_args=args,
@@ -182,11 +324,18 @@ class OfflineGRPOTrainer(
             model=model,
         )
         model = dist_kwargs.pop("model")
-        data_collator = (
-            OfflineGRPOCPDataCollatorWithPadding(pad_token_id=self.padding_value, cp_size=parallelism_config.cp_size)
-            if parallelism_config.is_cp_mode
-            else OfflineGRPODataCollatorWithPadding(pad_token_id=self.padding_value)
-        )
+        if args.tree_packing:
+            data_collator = DataCollatorForTreeOfflineGRPO(
+                processing_class,
+                full_form=self._tree_full_form,
+                **resolve_tree_plan_options(model.config),
+            )
+        else:
+            data_collator = (
+                OfflineGRPOCPDataCollatorWithPadding(pad_token_id=self.padding_value, cp_size=parallelism_config.cp_size)
+                if parallelism_config.is_cp_mode
+                else OfflineGRPODataCollatorWithPadding(pad_token_id=self.padding_value)
+            )
         keep_all_dataset_columns(
             args,
             "OfflineGRPODataCollatorWithPadding requires remove_unused_columns=False (it reads "
@@ -205,6 +354,8 @@ class OfflineGRPOTrainer(
         self.ref_model = self._kl_reference(model, ref_model, self.beta, self.parallelism_config, peft_config)
         if self.ref_model is not None and args.disable_dropout:
             disable_dropout_in_model(self.ref_model)
+        callbacks = list(callbacks or [])
+        callbacks.extend(extra_callbacks or [])
         callbacks = self._with_min_log_prob_scheduler(args, model, callbacks)
 
         super().__init__(
@@ -289,7 +440,11 @@ class OfflineGRPOTrainer(
         self._cache_group_ids(train_dataset, eval_dataset)
         self._configure_distributed_modes()
         self._reject_unreproducible_chunked_head()
-        self._verify_full_logits_fit(self._loss_logits_width())
+        if _tree_packing_enabled(self):
+            if not self._tree_predictor_gather:
+                self._verify_tree_full_logits_fit()
+        else:
+            self._verify_full_logits_fit(self._loss_logits_width())
         if self._precompute_reference:
             self.train_dataset = self._precompute_reference_logps(self.train_dataset, "training")
             if self.eval_dataset is not None:
@@ -299,11 +454,63 @@ class OfflineGRPOTrainer(
                 self.ref_model = None
 
     def _loss_logits_width(self) -> LogitsWidth | None:
-        """One logit past the completion is kept for the next-token shift. ``None`` under PP, where the last stage's
-        plane is the pipeline's, and with max_completion_length unset."""
+        """One logit past the completion is kept for the next-token shift; ``None`` under PP or without a cap."""
         if self._pp_runner is not None or not is_bounded_length(self.max_completion_length):
             return None
         return LogitsWidth(self.max_completion_length + 1, "max_completion_length")
+
+    def _verify_tree_full_logits_fit(self) -> None:
+        """The tree forward has one row whose width bounds all groups in the larger train/eval group batch."""
+        if not torch.cuda.is_available():
+            return
+        model = self.accelerator.unwrap_model(self.model)
+        output_embeddings = getattr(model, "get_output_embeddings", None)
+        head = output_embeddings() if callable(output_embeddings) else None
+        text_model_config = getattr(model.config, "text_config", model.config)
+        head_weight = getattr(head, "weight", None)
+        vocab_size = head_weight.shape[0] if head_weight is not None else getattr(text_model_config, "vocab_size", None)
+        if vocab_size is None:
+            raise ValueError(
+                f"Tree Offline GRPO full-logits fallback cannot verify its memory bound: "
+                f"{type(model).__name__} exposes neither an output-head weight nor config.vocab_size."
+            )
+        datasets_to_bound = [self.train_dataset]
+        if uses_evaluation(self.args) and self.eval_dataset is not None:
+            datasets_to_bound.append(self.eval_dataset)
+        max_group_size = max((max(dataset["group_size"], default=1) for dataset in datasets_to_bound), default=1)
+        max_prompt = self.args.max_prompt_length
+        max_completion = self.args.max_completion_length
+        if not is_bounded_length(max_prompt):
+            max_prompt = max(
+                (len(row) for dataset in datasets_to_bound for row in dataset["prompt_input_ids"]), default=0
+            )
+        if not is_bounded_length(max_completion):
+            max_completion = max(
+                (len(row) for dataset in datasets_to_bound for row in dataset["completion_input_ids"]), default=0
+            )
+        groups_per_batch = max(
+            self.args.per_device_train_batch_size,
+            self.args.per_device_eval_batch_size if uses_evaluation(self.args) else 0,
+        )
+        width = LogitsWidth(groups_per_batch * max_group_size * (max_prompt + max_completion), "tree_batch_tokens")
+        one_row_args = copy.copy(self.args)
+        one_row_args.per_device_train_batch_size = 1
+        one_row_args.per_device_eval_batch_size = 1
+        verify_full_logits_fit(
+            one_row_args,
+            width,
+            vocab_size,
+            self.accelerator.device,
+            bytes_per_logit=self._full_logits_bytes_per_logit,
+            loss="Tree Offline GRPO",
+            remedy="Set predictor_gather_lm_head: true to score only unique predecessor states",
+        )
+
+    def _reject_unreproducible_chunked_head(self) -> None:
+        """Tree mode has its own predictor-head probe and a full-logits fallback."""
+        if _tree_packing_enabled(self):
+            return
+        super()._reject_unreproducible_chunked_head()
 
     def _get_num_items_in_batch(self, batch_samples: list, device: torch.device) -> torch.Tensor | None:
         """COLLECTIVE over the ranks the step averages gradients across. Each micro-batch's share of the loss
@@ -318,13 +525,43 @@ class OfflineGRPOTrainer(
             loss_type=self.loss_type,
             max_completion_length=self.max_completion_length,
         )
-        return self._replica_mean_across_ranks(step_normalizer) / len(batch_samples)
+        if not _tree_packing_enabled(self):
+            return self._replica_mean_across_ranks(step_normalizer) / len(batch_samples)
+
+        margin_count = torch.stack([self._tree_margin_group_count(batch).to(device) for batch in batch_samples]).sum()
+        sft_count = torch.stack(
+            [
+                (
+                    batch["completion_mask"].bool()
+                    & (batch["advantage"] > self.args.cgc_sft_advantage_floor).unsqueeze(1)
+                ).sum(dtype=torch.float32).to(device)
+                for batch in batch_samples
+            ]
+        ).sum()
+        reduced = self._replica_mean_across_ranks(torch.stack((step_normalizer, margin_count, sft_count))) / len(
+            batch_samples
+        )
+        self._tree_step_normalizers = {"margin": reduced[1], "sft": reduced[2], "microbatches": len(batch_samples)}
+        self._tree_step_normalizer_cursor = 0
+        return reduced[0]
+
+    @staticmethod
+    def _tree_margin_group_count(batch: dict[str, Any]) -> torch.Tensor:
+        """Number of non-degenerate reward groups in this already-grouped tree microbatch."""
+        group_count = int(batch["tree_group_count"])
+        group_ids, rewards = batch["branch_group_index"], batch["reward"]
+        maximum = torch.full((group_count,), -torch.inf, dtype=torch.float32, device=rewards.device)
+        minimum = torch.full((group_count,), torch.inf, dtype=torch.float32, device=rewards.device)
+        maximum.scatter_reduce_(0, group_ids, rewards.float(), reduce="amax", include_self=True)
+        minimum.scatter_reduce_(0, group_ids, rewards.float(), reduce="amin", include_self=True)
+        return (maximum > minimum).sum(dtype=torch.float32)
 
     def _row_loss_token_counts(self, batch: dict[str, torch.Tensor]) -> torch.Tensor:
         """Each row's supervised-token count, as the loss counts it: from the full-row labels every CP rank holds."""
         if self.parallelism_config.is_cp_mode:
             return loss_token_counts_per_row(batch["labels"]).float()
-        return batch["completion_attention_mask"].sum(dim=1, dtype=torch.float32)
+        mask = batch["completion_mask"] if _tree_packing_enabled(self) else batch["completion_attention_mask"]
+        return mask.sum(dim=1, dtype=torch.float32)
 
     def training_step(self, model, inputs, num_items_in_batch=None):
         """Refuses a micro-batch the train loop hands no step share, which would normalize over its own rows alone."""
@@ -347,6 +584,8 @@ class OfflineGRPOTrainer(
         """``normalizer`` is the train loop's share of the step's denominator; evaluation batches normalize alone."""
         if self.parallelism_config.is_cp_mode:
             return self._compute_cp_loss_inner(model, inputs, normalizer)
+        if _tree_packing_enabled(self):
+            return self._compute_tree_loss_inner(model, inputs, normalizer)
         input_ids, attention_mask, logits_to_keep = self._joined_rows(inputs)
         completion_mask = inputs["completion_attention_mask"]
         advantages = inputs["advantage"]  # [B], pre-computed at tokenization (no gather needed)
@@ -376,6 +615,101 @@ class OfflineGRPOTrainer(
 
         self._record_sign_metrics(sample_values, advantages, completion_mask)
         return loss
+
+    def _compute_tree_loss_inner(self, model, inputs, normalizer=None):
+        logps = self._tree_per_token_logps(model, inputs)
+        ref_logps = inputs.get(REF_PER_TOKEN_LOGPS_COLUMN) if self.beta != 0.0 else None
+        if self.beta != 0.0 and ref_logps is None:
+            if self._precompute_reference:
+                raise RuntimeError("Tree Offline GRPO needs cached run-start reference log-probs on every branch")
+            with torch.no_grad(), self._reference_policy() as reference:
+                ref_logps = self._tree_per_token_logps(reference, inputs)
+
+        margin_normalizer, sft_normalizer = self._take_tree_aux_normalizers(normalizer)
+        loss, values = self._tree_objective(
+            logps,
+            inputs["completion_mask"],
+            inputs["advantage"],
+            inputs["reward"],
+            inputs["branch_group_index"],
+            inputs["group_size"],
+            ref_logps,
+            normalizer=normalizer,
+            margin_normalizer=margin_normalizer,
+            sft_normalizer=sft_normalizer,
+            group_count=inputs["tree_group_count"],
+            flat_token_count=inputs["flat_token_count"],
+            tree_token_count=inputs["tree_token_count"],
+        )
+        self._record_tree_metrics(values, inputs)
+        return loss
+
+    def _take_tree_aux_normalizers(self, normalizer):
+        pending = self._tree_step_normalizers
+        if normalizer is None or pending is None:
+            return None, None
+        margin, sft = pending["margin"], pending["sft"]
+        self._tree_step_normalizer_cursor += 1
+        if self._tree_step_normalizer_cursor >= pending["microbatches"]:
+            self._tree_step_normalizers = None
+            self._tree_step_normalizer_cursor = 0
+        return margin, sft
+
+    def _tree_per_token_logps(self, model, inputs):
+        if self._tree_predictor_gather:
+            unwrapped = self.accelerator.unwrap_model(model)
+            return self._chunked_forward_redirection(
+                model, unwrapped, self._tree_predictor_logps_impl, unwrapped, inputs
+            )
+        output = model(
+            input_ids=inputs["input_ids"],
+            position_ids=inputs["position_ids"],
+            use_cache=False,
+            **{TREE_ATTENTION_KEY: inputs[TREE_ATTENTION_KEY]},
+        )
+        return tree_logits_logprobs(
+            output.logits,
+            inputs["input_ids"],
+            inputs["target_index"],
+            inputs["predictor_index"],
+            inputs["completion_mask"],
+        )
+
+    def _tree_predictor_logps_impl(self, unwrapped_model, inputs):
+        bump_forward_generation()
+        backbone = hidden_state_backbone(unwrapped_model)
+        if backbone is None:
+            raise ValueError(f"{type(unwrapped_model).__name__} exposes no hidden-state backbone")
+        hidden = backbone(
+            input_ids=inputs["input_ids"],
+            attention_mask=None,
+            position_ids=inputs["position_ids"],
+            use_cache=False,
+            **{TREE_ATTENTION_KEY: inputs[TREE_ATTENTION_KEY]},
+        ).last_hidden_state
+        head = self._head_projector(unwrapped_model)
+
+        def score_targets(_unique_hidden, unique_predictors, target_candidates):
+            head_inputs = head.head_inputs_at(hidden, unique_predictors)
+            return head.logprobs(head_inputs, target_candidates, self.temperature)[0]
+
+        return predictor_gather_logprobs(
+            hidden,
+            inputs["input_ids"],
+            inputs["target_index"],
+            inputs["predictor_index"],
+            inputs["completion_mask"],
+            score_targets,
+        )
+
+    def _record_tree_metrics(self, values, inputs) -> None:
+        metrics = self._sign_metrics["train" if self.model.training else "eval"]
+        metrics.mean("dapo_loss", values["dapo_loss"])
+        metrics.mean("cgc_margin_loss", values["cgc_margin_loss"])
+        metrics.mean("cgc_sft_loss", values["cgc_sft_loss"])
+        metrics.mean("kl_loss", values["kl_loss"])
+        metrics.mean("margin_gap", values["margin_gap"], weight=values["margin_group_count"])
+        metrics.fraction("tree_compression_ratio", inputs["flat_token_count"], inputs["tree_token_count"])
 
     def _compute_cp_loss_inner(self, model, inputs, normalizer=None):
         """Reduce only each logical row's token sums. The scorer shifts the target at every shard boundary; reference
@@ -442,7 +776,7 @@ class OfflineGRPOTrainer(
     def _scores_full_logits(self) -> bool:
         """TRL's ``selective_log_softmax`` keeps the logits' compute dtype; the chunked kernel (always on under CP) and
         the pipeline's last-stage loss score in fp32."""
-        return not self._use_chunked_grpo_logprobs and self._pp_runner is None
+        return not self._use_chunked_grpo_logprobs and self._pp_runner is None and not _tree_packing_enabled(self)
 
     @property
     def _live_min_log_prob(self) -> float | None:
@@ -490,6 +824,18 @@ class OfflineGRPOTrainer(
                 metrics.moments(f"{sign}/{key}", totals[index] / counts, signs[sign])
 
     def _score_reference_batch(self, batch) -> list[torch.Tensor]:
+        if getattr(self.args, "tree_packing", False):
+            if self.ref_model is not None:
+                logps = self._tree_per_token_logps(self.ref_model, batch)
+            elif self._reference_mode(self.model, self.parallelism_config, None) is ReferenceMode.ADAPTERS_OFF:
+                with self._reference_policy() as reference:
+                    logps = self._tree_per_token_logps(reference, batch)
+            else:
+                logps = self._tree_per_token_logps(self.model, batch)
+            return [
+                values[valid.bool()].float().cpu()
+                for values, valid in zip(logps, batch["completion_mask"], strict=True)
+            ]
         if self.parallelism_config.is_cp_mode:
             return self._cp_score_reference_batch(batch)
         if self._pp_runner is not None:

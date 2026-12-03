@@ -132,8 +132,16 @@ class EPRoutingMixin:
         :meth:`_gate_weights_at` on the live logits, which keeps the router's gradient live."""
         if self._forced_topk_indices is None:
             return indices, weights
-        indices = self._apply_routing_replay(indices.long())
-        return indices, self._gate_weights_at(router_logits, indices)
+        natural_indices = indices.long()
+        replayed_indices = self._apply_routing_replay(natural_indices)
+        same_routes = (natural_indices.sort(dim=-1).values == replayed_indices.sort(dim=-1).values).all(
+            dim=-1, keepdim=True
+        )
+        replayed_weights = self._gate_weights_at(router_logits, replayed_indices)
+        return (
+            torch.where(same_routes, natural_indices, replayed_indices),
+            torch.where(same_routes, weights, replayed_weights),
+        )
 
     def _select_topk_on_scores(self, scores: torch.Tensor) -> torch.Tensor:
         """Top-k indices on :meth:`_selection_scores`, the biased copy of ``scores``; the replay is the caller's."""

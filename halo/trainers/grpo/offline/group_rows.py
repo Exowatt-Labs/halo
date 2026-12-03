@@ -25,11 +25,13 @@ def tokenize_offline_grpo_rows(
     best_completion_emphasis: float | str,
     eos_token_ids: frozenset[int] = frozenset(),
     drop_degenerate_groups: bool = False,
+    include_rewards: bool = False,
 ) -> dict[str, list]:
     tokenizer = resolve_tokenizer(processing_class)
-    columns = {
-        name: [] for name in ("prompt_input_ids", "completion_input_ids", "group_id", "group_size", "advantage")
-    }
+    column_names = ["prompt_input_ids", "completion_input_ids", "group_id", "group_size", "advantage"]
+    if include_rewards:
+        column_names.append("reward")
+    columns = {name: [] for name in column_names}
     for prompt, completions_list, rewards_list, idx in zip(
         batch["prompt"], batch["completions"], batch["rewards"], indices, strict=True
     ):
@@ -63,12 +65,16 @@ def tokenize_offline_grpo_rows(
                 f"Offline GRPO row {idx}: the prompt tokenizes to no tokens, so its completions "
                 f"would train against no context. Fix or drop the row."
             )
-        for completion_ids, advantage in zip(completion_ids_list, advantages_list, strict=True):
+        for completion_ids, advantage, reward in zip(
+            completion_ids_list, advantages_list, rewards_list, strict=True
+        ):
             columns["prompt_input_ids"].append(prompt_ids)
             columns["completion_input_ids"].append(completion_ids)
             columns["group_id"].append(idx)
             columns["group_size"].append(len(completions_list))
             columns["advantage"].append(advantage)
+            if include_rewards:
+                columns["reward"].append(float(reward))
     return columns
 
 
@@ -83,6 +89,7 @@ def tokenize_offline_splits(train_dataset, eval_dataset, args, processing_class,
         "best_completion_emphasis": args.best_completion_emphasis,
         "eos_token_ids": resolve_eos_token_ids(resolve_tokenizer(processing_class), model_config, generation_config),
         "drop_degenerate_groups": args.drop_degenerate_groups,
+        "include_rewards": getattr(args, "tree_packing", False),
     }
 
     def tokenize_split(dataset, split: str):

@@ -73,6 +73,8 @@ _MEMBER_ORDERS = {
         ("parallelism_rules",),
         ("parallelism_config",),
         ("pipeline_parallel",),
+        ("diloco",),
+        ("diloco_local",),
     ),
     "distributed.expert_parallel": (
         ("config",),

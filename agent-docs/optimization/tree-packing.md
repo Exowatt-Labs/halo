@@ -7,9 +7,11 @@ logits, language-model loss and gradients it gets when packed flat, at fewer tok
 
 ![Three rows that share a prefix, packed flat with the prefix repeated per row and packed as a tree with the prefix once and one branch per row, each branch continuing the prefix's positions; in the tree row a token attends the prefix and its own branch, never a sibling](../assets/diagrams/tree_packing_layout.png)
 
-SFT only (`scripts/training/sft.py`), raw (not pre-processed) text datasets: GPT-OSS, Qwen3 and
-Qwen3.5/3.6 (dense and MoE) on `flash_attention_4` or `flash_attention_2`, and GLM-5 Next on its SDPA
-backend.
+SFT (`scripts/training/sft.py`) uses raw (not pre-processed) text datasets: GPT-OSS, Qwen3 and Qwen3.5/3.6
+(dense and MoE) on `flash_attention_4` or `flash_attention_2`, and GLM-5 Next on its SDPA backend. Offline GRPO has
+its own opt-in path in [`OfflineGRPOTrainer`](../training-methods/grpo/offline.md#tree-packed-offline-grpo): it packs
+complete completion groups into one prefix-sharing forest and currently admits the registered `TREE_FAMILIES`, including
+the `ministral3` text tower, on tree-supported attention backends.
 
 ```yaml
 packing: true
@@ -23,7 +25,7 @@ tree_share_requires: "\nDocument:\n"
 one of its strings are examined together. `tree_share_requires` shares a row only if its text occurs before
 the marker, which leaves rows that put the long part after the marker alone instead of sharing a short
 header. [SFTScriptArguments](../reference/configuration-reference.md#sftscriptarguments) tables the type and default
-of every `tree_*` option.
+of every SFT `tree_*` option. Offline GRPO uses `tree_packing: true`; it does not require those SFT marker fields.
 
 ## What is shared
 
@@ -156,6 +158,29 @@ logits and gradients of the run without it.
 `tests/gpu/data/test_tree_packing_e2e.py` trains Qwen3-0.6B both ways through `scripts/training/sft.py` under
 FSDP2 on two ranks, each step one whole epoch, and holds the tree run's per-step loss and gradient norm to the flat
 run's.
+
+## Offline GRPO tree batches
+
+Set `tree_packing: true` in `OfflineGRPOConfig` to enable tree attention and predictor-gather scoring; without it, the
+standard flat Offline GRPO loader, collator, loss and reference path are unchanged. The tokenizer expands each stored
+group to completion rows, then the tree collator regroups by `group_id`. The sampler shards and batches whole groups, so
+a group never crosses a data-parallel rank or micro-batch. Here `per_device_train_batch_size` and
+`per_device_eval_batch_size` count prompt groups, not completions. Incomplete groups are refused. The input remains
+text-only, and context- and pipeline-parallel layouts are refused in tree mode.
+
+One trie forest is forwarded per micro-batch. `target_index` maps each completion token to its token position in the
+forest; `predictor_index` maps it to the exact preceding token on that branch, including the final shared prompt token.
+The default `predictor_gather_lm_head: true` selects unique predecessor hidden states before applying the LM head and
+computes target log-probabilities in vocabulary chunks. A model wrapper without the supported backbone/head interface
+uses the full-logits selection fallback, subject to the logit-memory guard. The batch reports the flat and stored token
+counts for its exact compression ratio.
+
+`TreeCGCDAPOLoss` reuses the Offline GRPO DAPO policy-gradient reduction. `cgc_margin_weight` optionally adds a
+reference-free best-vs-negative SMPO margin (`cgc_hard_negative_mode: worst` or `hard_neg`), while
+`cgc_sft_weight` optionally adds token-normalized NLL for branches above `cgc_sft_advantage_floor`. Both weights default
+to zero. At `kl_beta > 0`, PEFT normally scores the adapter-disabled policy live. Set
+`precompute_peft_ref_logps: true` with tree packing to sweep that reference once before training and cache its branch
+scores. All these settings are opt-in; the default `tree_packing: false` preserves the established flat path.
 
 ## What differs from flat packing
 

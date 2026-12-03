@@ -102,6 +102,42 @@ class OfflineGRPOConfig(
             "or 'reinforce' (L = -log π·A, unscaled, more aggressive and less stable offline)."
         },
     )
+    tree_packing: bool = field(
+        default=False,
+        metadata={
+            "help": "Offline GRPO only: combine complete groups into one prefix-sharing tree forward. "
+            "Requires a verified tree-attention family; per-device batch size counts groups."
+        },
+    )
+    tree_full_form: Literal["auto", "split", "gather"] = field(
+        default="auto",
+        metadata={"help": "Offline tree GRPO full attention form: auto, split, or gather."},
+    )
+    precompute_peft_ref_logps: bool = field(
+        default=False,
+        metadata={
+            "help": "Tree Offline GRPO with PEFT and kl_beta > 0: score the adapter-disabled reference once "
+            "before training and cache its per-token log-probs."
+        },
+    )
+    cgc_margin_weight: float = field(default=0.0, metadata={"help": "Weight of the tree counterfactual margin term."})
+    cgc_margin_beta: float = field(default=2.0, metadata={"help": "Temperature of the smooth CGC margin lower bound."})
+    cgc_target_margin: float = field(default=0.5, metadata={"help": "Target mean-log-prob gap for the CGC margin."})
+    cgc_sft_weight: float = field(default=0.0, metadata={"help": "Weight of the positive-advantage SFT anchor."})
+    cgc_sft_advantage_floor: float = field(
+        default=0.0, metadata={"help": "Only SFT-anchor branches with advantage strictly above this floor."}
+    )
+    cgc_hard_negative_mode: Literal["worst", "hard_neg"] = field(
+        default="worst",
+        metadata={"help": "CGC negative selection: the lowest-reward branch, or highest-log-prob branch below best."},
+    )
+    predictor_gather_lm_head: bool = field(
+        default=True,
+        metadata={
+            "help": "Tree Offline GRPO: gather unique predecessor hidden states before the LM head; fall back to "
+            "chunked full-logits selection for wrappers without a supported hidden-state head."
+        },
+    )
 
     def _validate_fields(self) -> None:
         super()._validate_fields()
@@ -123,6 +159,43 @@ class OfflineGRPOConfig(
                     f"and negative values are silent no-ops."
                 )
         require_finite(owner, ge=0, why=" (0 = no KL term)", kl_beta=self.kl_beta)
+        require_finite(
+            owner,
+            ge=0,
+            cgc_margin_weight=self.cgc_margin_weight,
+            cgc_sft_weight=self.cgc_sft_weight,
+        )
+        require_finite(
+            owner,
+            gt=0,
+            why=" (the smooth margin loss requires a positive beta)",
+            cgc_margin_beta=self.cgc_margin_beta,
+        )
+        require_finite(
+            owner,
+            cgc_target_margin=self.cgc_target_margin,
+            cgc_sft_advantage_floor=self.cgc_sft_advantage_floor,
+        )
+        if self.tree_full_form not in ("auto", "split", "gather"):
+            raise ValueError("tree_full_form must be 'auto', 'split', or 'gather'")
+        if self.precompute_peft_ref_logps:
+            if not self.tree_packing:
+                raise ValueError("precompute_peft_ref_logps requires tree_packing: true")
+            if self.kl_beta <= 0:
+                raise ValueError("precompute_peft_ref_logps requires kl_beta > 0")
+        tree_only_options = {
+            "tree_full_form": (self.tree_full_form, "auto"),
+            "cgc_margin_weight": (self.cgc_margin_weight, 0.0),
+            "cgc_margin_beta": (self.cgc_margin_beta, 2.0),
+            "cgc_target_margin": (self.cgc_target_margin, 0.5),
+            "cgc_sft_weight": (self.cgc_sft_weight, 0.0),
+            "cgc_sft_advantage_floor": (self.cgc_sft_advantage_floor, 0.0),
+            "cgc_hard_negative_mode": (self.cgc_hard_negative_mode, "worst"),
+            "predictor_gather_lm_head": (self.predictor_gather_lm_head, True),
+        }
+        changed_tree_options = [name for name, (value, default) in tree_only_options.items() if value != default]
+        if not self.tree_packing and changed_tree_options:
+            raise ValueError(f"{', '.join(changed_tree_options)} require tree_packing: true")
         # A floor at or above 0 clamps every negative-advantage token to that constant, zeroing their gradient.
         require_finite(
             owner,

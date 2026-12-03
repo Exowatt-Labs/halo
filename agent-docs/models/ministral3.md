@@ -27,6 +27,16 @@ Online and environmental GRPO take a full-weight sync of these releases on both 
 | `examples/preference/ministral3/dpo-ministral3-8b-tulu3-prefmix.yaml` | DPO | `mistralai/Ministral-3-8B-Instruct-2512-BF16` |
 | `examples/grpo/offline/ministral3/offline-grpo-ministral3-8b-gsm8k.yaml` | Offline GRPO | `mistralai/Ministral-3-8B-Instruct-2512-BF16` |
 
+## Tree-packed Offline GRPO
+
+The native `ministral3` text-tower attention module is registered for tree plans. `OfflineGRPOConfig.tree_packing: true`
+keeps whole completion groups together, builds one shared-prefix forest for each micro-batch, and scores each completion
+from its exact predecessor positions. The model remains the full `Mistral3ForConditionalGeneration` composite, but this
+Offline GRPO path is text-only and rejects image columns. It uses the same native text-tower path whether the composite
+is raw or PEFT-wrapped. See [Offline GRPO → Tree-packed Offline GRPO](../training-methods/grpo/offline.md#tree-packed-offline-grpo)
+for backend, batch-size and auxiliary-loss details. This documents the implementation, not a benchmark of the release
+model; measure on the target GPU before reporting a speed or memory result.
+
 ## Status
 
 On 8× H200 (the 1.3.0rc2 Hopper image), the SFT, SMPO and DPO recipes each ran 20 steps under FSDP2. SFT resolves to FA3, and the preference scripts to SDPA, where cuDNN SDPA is off on this cuDNN and no step was skipped. The SFT runs read the first 4,000 UltraChat rows, and SMPO and DPO the first 2,048 Tulu-3 rows less the 7 with an empty reply. Peak allocated and reserved are rank 0's (`enable_efficiency_metrics`), and the last column is what `nvidia-smi` showed in use across the eight GPUs:

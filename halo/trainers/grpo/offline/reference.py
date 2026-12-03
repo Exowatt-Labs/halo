@@ -32,6 +32,7 @@ from halo.runtime.consensus import (
 )
 from halo.runtime.filesystem import is_fs_save_rank
 from halo.runtime.ranks import get_global_rank, is_global_main_process
+from halo.trainers.grpo.offline.group_sampler import TreeGroupBatchSampler
 from halo.trainers.grpo.offline.reference_cache import (
     REFERENCE_BUFFER_VALUES,
     MappedReferenceScores,
@@ -202,11 +203,18 @@ class OfflineGRPOReferenceMixin(ReferenceLogpsMixin):
     def _reference_settings(self) -> dict:
         """Values that affect run-start raw reference scores, excluding the live KL clamp."""
         precision = resolve_training_dtype(self.args) if self._scores_full_logits else torch.float32
-        return {
+        settings = {
             "model_type": self.model.config.model_type,
             "temperature": self.temperature,
             LOGPROB_PRECISION_KEY: str(precision).removeprefix("torch."),
         }
+        if getattr(getattr(self, "args", None), "tree_packing", False):
+            settings.update(
+                tree_packing=True,
+                tree_full_form=self._tree_full_form,
+                predictor_gather_lm_head=self._tree_predictor_gather,
+            )
+        return settings
 
     def _restore_reference_logps_or_none(self, dataset: Dataset, split: str, *, identity: Mapping) -> Dataset | None:
         self._verify_reference_resume_context()
@@ -255,6 +263,32 @@ class OfflineGRPOReferenceMixin(ReferenceLogpsMixin):
         rows = len(dataset)
         batch_size = self.args.per_device_train_batch_size
         collator = self._loader_collate_fn(self.data_collator)
+        if getattr(getattr(self, "args", None), "tree_packing", False):
+            sampler = TreeGroupBatchSampler(
+                group_ids=list(dataset["group_id"]),
+                rank=dp_rank,
+                world_size=dp_size,
+                groups_per_batch=batch_size,
+                shuffle=False,
+            )
+
+            def collate_tree(batch):
+                return collator(batch), len(batch)
+
+            guard = DeferredRankFailure(f"Preparing the '{split}' tree-reference loader", exc_type=ValueError)
+            loader = guard.run(
+                lambda: DataLoader(dataset, batch_sampler=sampler, collate_fn=collate_tree)
+            )
+            guard.reject()
+            reject_across_ranks(
+                None
+                if len(loader)
+                else f"the '{split}' dataset leaves data-parallel rank {dp_rank} no whole tree groups to score "
+                f"the KL reference over ({rows} completion rows across {dp_size} replicas)",
+                f"Preparing the '{split}' tree-reference sweep",
+                exc_type=ValueError,
+            )
+            return loader
 
         def collate(batch):
             # Padded to a full batch so FSDP/EP per-row forward counts stay equal; only the real rows are cached.

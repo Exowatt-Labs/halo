@@ -3,12 +3,20 @@
 
 from functools import partial
 
+from transformers import TrainerCallback
+
 from halo.callbacks.generate_examples import GenerateExamplesCallback
 from halo.configs.grpo_offline import OfflineGRPOConfig, OfflineGRPOScriptArguments
 from halo.configs.parallelism_arguments import ParallelismArguments
 from halo.configs.script_arguments import ModelArguments
 from halo.data.chat_render import render_chat_template
-from halo.data.conversation import chat_template_kwargs, reject_image_content, template_column_kwargs
+from halo.data.conversation import (
+    as_assistant_completion,
+    as_conversation,
+    chat_template_kwargs,
+    reject_image_content,
+    template_column_kwargs,
+)
 from halo.data.pipeline.coordinated_map import coordinated_map, resolve_map_num_proc
 from halo.data.pipeline.prompt_completion import render_prompt_completions
 from halo.data.pipeline.text_rows import prepare_generative_row
@@ -33,22 +41,25 @@ from halo.entrypoints.script import (
 )
 from halo.model_loading.parallel.frozen_models import load_frozen_reference_model
 from halo.model_loading.parallel.peft_setup import configure_adapter_training, wraps_in_peft_model
+from halo.models.attention.tree import default_tree_attention_implementation
 from halo.runtime.collectives import barrier
-from halo.trainers.grpo.offline.offline_rules import reject_unsupported_reference_input
+from halo.trainers.grpo.offline.offline_rules import reject_tree_offline_options, reject_unsupported_reference_input
 from halo.trainers.grpo.offline.trainer import OfflineGRPOTrainer
 
 
 def render_offline_grpo_row(row, tokenizer, tools_field: str | None, reasoning_effort_field: str | None):
-    reject_image_content(row["prompt"], "offline GRPO field 'prompt'")
-    for completion in row["completions"]:
+    prompt = as_conversation(row["prompt"])
+    reject_image_content(prompt, "offline GRPO field 'prompt'")
+    completions = [as_assistant_completion(completion) for completion in row["completions"]]
+    for completion in completions:
         reject_image_content(completion, "offline GRPO field 'completions'")
     template_kwargs = chat_template_kwargs(
         row, interleaved_thinking=False, tools_field=tools_field, reasoning_effort_field=reasoning_effort_field
     )
     row["prompt"], row["completions"] = render_prompt_completions(
         partial(render_chat_template, tokenizer, **template_kwargs),
-        row["prompt"],
-        [("completions", completion) for completion in row["completions"]],
+        prompt,
+        [("completions", completion) for completion in completions],
     )
     return row
 
@@ -81,7 +92,7 @@ def _load_kl_reference(
     )
 
 
-def main():
+def main(extra_callbacks: list[TrainerCallback] | None = None):
     args, offline_grpo_config, model_config, dist_args = parse_script_args(
         OfflineGRPOScriptArguments, OfflineGRPOConfig, ModelArguments, ParallelismArguments
     )
@@ -95,6 +106,7 @@ def main():
         trainer_cls=OfflineGRPOTrainer,
     )
     parallelism_config = context.parallelism_config
+    reject_tree_offline_options(offline_grpo_config, parallelism_config)
 
     ds, dataset_presharded = load_script_datasets(
         args,
@@ -112,14 +124,20 @@ def main():
             offline_grpo_config.kl_beta,
             parallelism_config,
             peft=wraps_in_peft_model(model_config),
-        ),
+        )
+        or offline_grpo_config.precompute_peft_ref_logps,
         presharded=dataset_presharded,
     )
 
-    # Padded batches: the CP collator right-pads full rows, the non-CP layout left-pads prompts.
-    requested_attn = default_padded_attn_implementation(
-        model_config, sinks_reset=args.reset_sinks, context_parallel=parallelism_config.is_cp_mode
-    )
+    # Tree rows need a varlen FlashAttention backend: FA2 on Hopper, or FA4 on Blackwell, not the padded-batch
+    # SDPA/FA3 default. Respect an explicit model-config override so the tree preflight can reject unsupported choices.
+    if offline_grpo_config.tree_packing:
+        requested_attn = model_config.attn_implementation or default_tree_attention_implementation()
+    else:
+        # Padded batches: the CP collator right-pads full rows, the non-CP layout left-pads prompts.
+        requested_attn = default_padded_attn_implementation(
+            model_config, sinks_reset=args.reset_sinks, context_parallel=parallelism_config.is_cp_mode
+        )
     model, tokenizer = load_model_and_tokenizer(
         context, offline_grpo_config, model_config, args, attn_default=requested_attn
     )
@@ -205,6 +223,7 @@ def main():
         peft_config=peft_config,
         ref_model=ref_model,
         callbacks=callbacks,
+        extra_callbacks=extra_callbacks,
         resume_checkpoint=context.resume_checkpoint,
         **distributed_trainer_kwargs(args, parallelism_config, dataset_presharded=dataset_presharded),
     )

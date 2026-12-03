@@ -1,0 +1,68 @@
+# Tree-packed Offline GRPO — Ministral 3 8B, LoRA, Tree-CGC-DAPO.
+# The dataset is JSONL with prompt, completions, rewards, and optional metadata. A string prompt becomes one user turn;
+# each string completion becomes one assistant turn. The Modal POC overrides dataset/output paths on the Volume.
+# H100/H200: pin FA2 (tree gather form). On B200/B300, use attn_implementation=flash_attention_4 for the FA4 path.
+# See agent-docs/models/ministral3.md and agent-docs/training-methods/grpo/offline.md.
+
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+use_liger_kernel: false
+
+# Replace with the prepared training JSONL outside a Modal run (Modal overrides this path).
+dataset:
+  - path/to/train_offline_grpo.jsonl
+test_size: 0.05
+
+# Same optimizer and sequence budgets as the flat baseline. For eight completions per group (checked by the POC),
+# one tree batch holds one prompt group and matches eight flat completion rows.
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 1
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-06
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 10
+max_prompt_length: 1024
+max_completion_length: 512
+bf16: true
+disable_dropout: true
+attn_implementation: flash_attention_2
+
+# Ministral 3 adapters must be scoped to the text tower; a bare list of projection names also hits the vision tower.
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+loss_type: dapo
+policy_gradient_formulation: prob_weighted
+kl_beta: 0.0
+tree_packing: true
+tree_full_form: auto
+predictor_gather_lm_head: true
+cgc_margin_weight: 0.25
+cgc_margin_beta: 2.0
+cgc_target_margin: 0.6
+cgc_sft_weight: 0.15
+cgc_sft_advantage_floor: 0.0
+cgc_hard_negative_mode: hard_neg
+
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 100
+save_total_limit: 2
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_drop_last: false
+dataloader_num_workers: 2
+output_dir: checkpoints/offline-grpo-ministral3-8b-unblocksim-tree-cgc-dapo
+seed: 17
+data_seed: 17

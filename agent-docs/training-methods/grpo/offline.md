@@ -90,6 +90,26 @@ DeepSeek-V4 and the towers that scale queries by position (Mistral 4, Ministral 
 
 The default path materializes `[B, T_completion, vocab]` logits, the memory peak on wide vocabularies with long completions (twice per micro-batch where the reference is scored live). `use_chunked_grpo_logprobs: true` computes the same log-probs from `last_hidden_state` with a vocab-chunked softmax. CP always takes this path, as do the [row-position families](#row-positions). Limits: [Chunked log-probs](../async-grpo/performance.md#chunked-log-probs).
 
+### Tree-packed Offline GRPO
+
+`tree_packing: true` enables the separate trie-forest path; it defaults to `false`, so the established flat path is unchanged. It accepts complete prompt groups only, regroups expanded examples by `group_id`, and refuses an incomplete group rather than splitting it. The sampler assigns whole groups to one rank and one micro-batch. In tree mode `per_device_train_batch_size` and `per_device_eval_batch_size` count prompt groups, not completion rows. Context and pipeline parallelism are refused, and `disable_dropout` must remain `true` so the shared prefix has deterministic token states. Supported attention families are those registered in [`TREE_FAMILIES`](../../optimization/tree-packing.md#attention), including the native Ministral 3 text tower (`mistral3` composite with `text_config.model_type == "ministral3"`). Offline GRPO remains text-only; the script rejects image columns.
+
+```yaml
+tree_packing: true
+tree_full_form: auto
+predictor_gather_lm_head: true
+cgc_margin_weight: 0.0
+cgc_sft_weight: 0.0
+```
+
+Offline GRPO tree mode selects FA2 on Hopper (H100/H200), using the `gather` form, and FA4 on Blackwell (B200/B300), using `split` unless the model's FA4 head-dimension-256 kernel requires `gather`. Explicit FA3, `flex_attention`, SDPA and eager labels are refused for full-attention tree layers; Halo does not use FlexAttention as a Hopper tree fallback. This tree path's GPU suite is Blackwell-only, so Hopper kernel runtime still needs a targeted smoke test even though the Halo Hopper image includes FA2.
+
+`tree_full_form: auto` selects the verified full-attention form for the resolved backend. The default predictor-gather scorer gathers unique `predictor_index` hidden states before the LM head and chunked vocabulary sweep, then maps each `target_index` back to every completion. That predecessor map includes the last shared prompt token for the first completion token. A model wrapper without the supported hidden-state backbone/head takes the full-logits selection fallback. The collator reports `flat_token_count` and `tree_token_count`; `tree_compression_ratio` is their exact ratio, aggregated across logged batches.
+
+`TreeCGCDAPOLoss`'s DAPO term uses the same per-token PG objective and group-weighted `offline_loss` denominator as the flat path. `cgc_margin_weight > 0` adds a reference-free smooth margin between the highest-reward branch and either the lowest-reward branch (`cgc_hard_negative_mode: worst`) or the most likely lower-reward branch (`hard_neg`); groups with tied rewards are skipped. `cgc_sft_weight > 0` adds unweighted NLL over tokens of branches whose advantage is strictly above `cgc_sft_advantage_floor`, normalized by the number of those tokens. Both weights default to zero. At `kl_beta > 0`, the optional k3 term uses the cached `ref_per_token_logps` or scores a live reference. For PEFT, `precompute_peft_ref_logps: true` (requires `tree_packing: true` and `kl_beta > 0`) runs one adapter-disabled tree sweep before training and saves its per-token reference scores, avoiding a reference forward on every training step.
+
+`OfflineGRPOTrainer` also accepts `extra_callbacks=[...]`; the offline script's `main(extra_callbacks=...)` exposes the same injection point for callbacks such as DiLoCo.
+
 ### MoE balancing
 
 `moe_balancing: aux_loss` warns and does nothing (a policy-gradient loss adds no router aux term), or raises at construction with `output_router_logits` on and a positive `router_aux_loss_coef`. `bias_update` works on a family whose bias exports ([Callbacks](../callbacks.md#balancingbiascallback)). The recipes set `none`.
@@ -102,7 +122,7 @@ At `kl_beta > 0` the loss adds a k3 KL to a reference policy (log-ratio capped a
 |---|---|
 | Full fine-tuning | One sweep of the run-start policy over the train and evaluation splits before the first update; no second resident model. Same lifecycle under CP |
 | Full fine-tuning with a frozen `ref_model` (outside CP) | That model is swept once and released |
-| PEFT (outside CP) | Live at every step with the adapters disabled; no sweep, no sidecar |
+| PEFT (outside CP) | Live at every step with the adapters disabled; no sweep, no sidecar by default. In tree mode, `precompute_peft_ref_logps: true` opts into a single adapter-disabled sweep and cached per-token scores |
 | Native expert-only LoRA | Live at every step against a required frozen base `ref_model`, which the script loads from `model_name_or_path` (never the resume checkpoint) with the policy's revision, attention and sinks settings |
 
 A supplied reference is moved to the policy's device and frozen in eval mode. A run without KL rejects an unused `ref_model`.

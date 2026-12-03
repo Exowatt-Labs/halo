@@ -13,6 +13,7 @@ from transformers import modeling_flash_attention_utils as flash_utils
 from transformers.integrations.flash_attention import get_target_dtype
 from transformers.models.glm5_next import modeling_glm5_next
 from transformers.models.gpt_oss import modeling_gpt_oss
+from transformers.models.ministral3 import modeling_ministral3
 from transformers.models.qwen3 import modeling_qwen3
 from transformers.models.qwen3_5 import modeling_qwen3_5
 from transformers.models.qwen3_5_moe import modeling_qwen3_5_moe
@@ -25,6 +26,7 @@ from halo.models.attention.packed_position_ids import FlashInterfaceViewBase
 from halo.models.attention.selection import (
     FA4_DEDICATED_HEAD_DIM,
     effective_attn_implementation,
+    preferred_flash_impl,
     uses_fa4_dedicated_head_dim,
 )
 from halo.models.attention.tree_plan import (
@@ -49,6 +51,12 @@ _SPLIT_FORM_IMPLEMENTATION = "flash_attention_4"
 
 # Their varlen kernels take more keys than queries per sequence and align the causal mask and the window bottom-right.
 TREE_ATTN_IMPLEMENTATIONS = (_SPLIT_FORM_IMPLEMENTATION, "flash_attention_2")
+
+
+def default_tree_attention_implementation() -> str:
+    """FA4 on Blackwell; use the tree-compatible FA2 path everywhere else, including Hopper instead of FA3."""
+    return _SPLIT_FORM_IMPLEMENTATION if preferred_flash_impl() == _SPLIT_FORM_IMPLEMENTATION else "flash_attention_2"
+
 
 _RECURRENCE_STATE_ARGS = ("initial_state", "output_final_state", "cu_seqlens", "cu_seqlens_cpu")
 _RECURRENCE_L2NORM_FLAG = "use_qk_l2norm_in_kernel"
@@ -98,6 +106,7 @@ _KIMI_DELTA_ATTENTION = _StatefulMixer(
 
 # Verified against every example run alone; the CPU tree-attention oracle and the sparse-attention test sweep it.
 TREE_FAMILIES = {
+    "ministral3": TreeFamily(modeling_ministral3),
     "glm5_next_text": TreeFamily(
         modeling_glm5_next, _KIMI_DELTA_ATTENTION, sparse=modeling_glm5_next.Glm5NextTextAttention
     ),

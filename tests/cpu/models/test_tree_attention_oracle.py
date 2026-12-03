@@ -65,9 +65,12 @@ CHECKPOINTED_CELLS = [
 ]
 
 
-def test_every_admitted_family_is_swept():
-    """The key-selecting families are swept by test_tree_sparse_attention.py."""
-    assert set(FAMILIES) == {name for name, family in TREE_FAMILIES.items() if family.sparse is None}
+def test_every_admitted_family_has_cpu_tree_coverage():
+    """Mistral3's composite install/PEFT smoke test lives with Offline GRPO; key-selecting families have their own test."""
+    separately_covered = {"ministral3"}
+    assert set(FAMILIES) | separately_covered == {
+        name for name, family in TREE_FAMILIES.items() if family.sparse is None
+    }
 
 
 def _paths() -> tuple[list[list[int]], list[list[int]]]:
