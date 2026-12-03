@@ -23,18 +23,20 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-mistral"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks:
+  - modal
+  - nebius
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Tree-CGC-DAPO + Halo-DiLoCo: Physics-Verified Robotic Recovery Post-Training on Ministral 3 8B"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Post-trains Ministral 3 8B for physics-verified robotic recovery and unblocking (UnblockSim, clean-room MuJoCo) using three Halo compute-squeezing extensions: (1) Tree-Packed Offline GRPO with predictor-gather LM head scoring (computing shared state prompts once across 8 counterfactual recovery candidates), (2) single-forward Counterfactual Group-Contrast DAPO (Tree-CGC-DAPO combining DAPO, reference-free SMPO best-vs-worst margin, and positive-advantage SFT), and (3) Halo-DiLoCo low-communication distributed LoRA with Nesterov outer momentum across parallel independent GPU workers."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -162,4 +164,5 @@ limitations: ""     # free form: where it does not help, what it costs, what you
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra:
+  model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"
