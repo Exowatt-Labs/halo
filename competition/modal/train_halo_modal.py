@@ -32,7 +32,8 @@ import modal
 
 HALO_VERSION = "1.3.0"
 VOLUME_PATH = "/mnt/halo"
-RUNS_PATH = f"{VOLUME_PATH}/runs/diloco"
+SYNC_VOLUME_PATH = "/mnt/diloco-sync"
+RUNS_PATH = f"{SYNC_VOLUME_PATH}/runs/diloco"
 _THIS_FILE = Path(__file__).resolve()
 REPO_ROOT = _THIS_FILE.parents[2] if len(_THIS_FILE.parents) > 2 else Path("/opt/halo-src")
 TRAIN_CONFIG = REPO_ROOT / "examples/grpo/offline/ministral3/ministral3-8b-unblocksim-diloco-full.yaml"
@@ -54,6 +55,7 @@ BUDGET_RESERVE_FRACTION = 0.10
 
 app = modal.App("halo-unblocksim")
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
+sync_volume = modal.Volume.from_name("halo-diloco-sync", create_if_missing=True, version=2)
 
 
 def halo_image(arch: str) -> modal.Image:
@@ -263,7 +265,7 @@ def _install_worker_budget_alarm(seconds: int):
     gpu="H100",
     cpu=8,
     memory=32768,
-    volumes={VOLUME_PATH: volume},
+    volumes={VOLUME_PATH: volume, SYNC_VOLUME_PATH: sync_volume},
     timeout=WORKER_FUNCTION_TIMEOUT_SECONDS,
 )
 def diloco_worker(run_id: str, worker_id: int, worker_runtime_seconds: int) -> dict[str, Any]:
@@ -319,7 +321,7 @@ def diloco_worker(run_id: str, worker_id: int, worker_runtime_seconds: int) -> d
     )
     callback = DiLoCoTrainerCallback(
         sync_config,
-        store=ModalVolumeRoundStore(str(run_root), volume),
+        store=ModalVolumeRoundStore(str(run_root), sync_volume),
     )
 
     script_path = Path("/opt/halo-src/scripts/training/grpo/offline.py")
@@ -356,7 +358,7 @@ def diloco_worker(run_id: str, worker_id: int, worker_runtime_seconds: int) -> d
             f"Worker {worker_id} completed {len(callback.metrics_history)} DiLoCo rounds; expected {EXPECTED_ROUNDS}."
         )
     _write_json(run_root / f"worker_{worker_id:02d}_metrics.json", worker_summary)
-    volume.commit()
+    sync_volume.commit()
     return {"worker_id": worker_id, "status": "completed", "global_step": worker_summary["global_step"]}
 
 
@@ -364,13 +366,15 @@ def diloco_worker(run_id: str, worker_id: int, worker_runtime_seconds: int) -> d
     image=full_scale_image(),
     cpu=1,
     memory=2048,
-    volumes={VOLUME_PATH: volume},
+    volumes={VOLUME_PATH: volume, SYNC_VOLUME_PATH: sync_volume},
     timeout=300,
 )
 def finalize_diloco(run_id: str) -> dict[str, Any]:
     """Combine each worker's round timings and merged-optimizer metrics into the run summary on the Volume."""
+    import shutil  # noqa: PLC0415
+
     run_root = Path(RUNS_PATH) / run_id
-    volume.reload()
+    sync_volume.reload()
     worker_summaries = []
     for worker_id in range(WORKER_COUNT):
         path = run_root / f"worker_{worker_id:02d}_metrics.json"
@@ -417,6 +421,18 @@ def finalize_diloco(run_id: str) -> dict[str, Any]:
         "final_adapter": str(run_root / "final_adapter"),
     }
     _write_json(run_root / "diloco_summary.json", summary)
+    sync_volume.commit()
+    # Mirror final adapter, round-10 checkpoint, and summary into halo-runs for unified eval/storage.
+    dest_root = Path(VOLUME_PATH) / "runs" / "diloco" / run_id
+    dest_root.mkdir(parents=True, exist_ok=True)
+    for rel in ("final_adapter", "round_0010/merged_adapter"):
+        src = run_root / rel
+        if src.is_dir():
+            dst = dest_root / rel
+            if dst.exists():
+                shutil.rmtree(dst)
+            shutil.copytree(src, dst)
+    _write_json(dest_root / "diloco_summary.json", summary)
     volume.commit()
     return summary
 
