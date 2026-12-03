@@ -14,6 +14,7 @@ from halo.data.chat_render import (
 )
 from halo.data.conversation import (
     TEMPLATE_COLUMN_KNOBS,
+    as_conversation,
     chat_template_kwargs,
     reject_image_content,
     resolve_json_value,
@@ -86,11 +87,12 @@ def tokenize_training_row(
 
 
 def prepare_generative_row(row, tokenizer, max_length, tools_field=None, reasoning_effort_field=None):
-    """``row["prompt"]`` messages to a tokenized, padded generation prompt, capped at a bounded ``max_length``."""
-    reject_image_content(row["prompt"], "prompt field 'prompt'")
+    """``row["prompt"]`` messages or a plain string to a tokenized, padded generation prompt."""
+    prompt = as_conversation(row["prompt"])
+    reject_image_content(prompt, "prompt field 'prompt'")
     constructed_prompt = render_chat_template(
         tokenizer,
-        row["prompt"],
+        prompt,
         add_generation_prompt=True,
         **chat_template_kwargs(
             row, interleaved_thinking=False, tools_field=tools_field, reasoning_effort_field=reasoning_effort_field

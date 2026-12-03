@@ -300,6 +300,12 @@ def test_prepare_generative_row_threads_tools():
     assert tokenizer.calls and tokenizer.calls[-1].get("tools") == tools
 
 
+def test_prepare_generative_row_normalizes_string_prompt():
+    tokenizer = _RecordingTokenizer()
+    prepare_generative_row({"prompt": "hi"}, tokenizer, max_length=128)
+    assert tokenizer.calls[0]["messages"] == [{"role": "user", "content": "hi"}]
+
+
 _EFFORT_ROW = {"messages": [{"role": "user", "content": "hi"}], "effort": "high"}
 
 
