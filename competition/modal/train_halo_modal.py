@@ -293,7 +293,8 @@ def diloco_worker(run_id: str, worker_id: int, worker_runtime_seconds: int) -> d
     group_count = _write_worker_shard(
         Path("/opt/halo-src/unblocksim/data_full/train_offline_grpo.jsonl"), shard_path, worker_id
     )
-    worker_output = run_root / "workers" / f"worker_{worker_id:02d}" / "trainer"
+    worker_output = Path("/tmp") / f"unblocksim-{run_id}-worker-{worker_id:02d}-trainer"
+    worker_output.mkdir(parents=True, exist_ok=True)
     config_path = Path("/tmp") / f"unblocksim-{run_id}-worker-{worker_id:02d}.yaml"
     training_config = _load_training_config(shard_path, worker_output)
     config_path.write_text(yaml.safe_dump(training_config, sort_keys=False), encoding="utf-8")
