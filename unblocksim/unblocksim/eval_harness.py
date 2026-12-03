@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from .actions import ACTION_NAMES
+from .action_spec import ACTION_NAMES
 
 FENCE_PATTERN = re.compile(r"\A```(?:json)?\s*(.*?)\s*```\s*\Z", re.DOTALL | re.IGNORECASE)
 
@@ -138,7 +138,7 @@ def main() -> None:
     rendered = json.dumps(report, indent=2, sort_keys=True, allow_nan=False)
     if args.out:
         args.out.write_text(rendered + "\n", encoding="utf-8")
-    print(rendered)
+    print(rendered)  # noqa: T201 -- this CLI emits the JSON score report.
 
 
 if __name__ == "__main__":

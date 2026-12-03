@@ -8,18 +8,9 @@ from typing import Any
 import mujoco
 import numpy as np
 
+from .action_spec import ACTION_NAMES
 from .mjcf_builder import Scenario
 
-ACTION_NAMES = (
-    "retry",
-    "regrasp_offset",
-    "re_approach_high",
-    "push_clear_obstacle",
-    "reduce_speed_compliant",
-    "re_plan_alternate",
-    "wait_for_clear",
-    "give_up_escalate",
-)
 ARM_JOINTS = ("j1", "j2", "j3", "j4", "j5", "j6")
 ARM_KP = (150.0, 150.0, 125.0, 72.0, 62.0, 48.0)
 ActionCallback = Callable[[mujoco.MjModel, mujoco.MjData], None] | None

@@ -1,0 +1,233 @@
+{
+  "run_id": "unblocksim-diloco-v2-iid-kl",
+  "status": "completed_7_of_8_rounds_cost_guard",
+  "rounds_completed": 7,
+  "rounds": [
+    {
+      "merged_at": 1796296616.7484305,
+      "metrics": {
+        "aggregation": "ties_nesterov",
+        "communication_bytes_saved_per_worker_round": 26025656320,
+        "communication_savings_fraction": 0.9733333333333334,
+        "ddp_bytes_per_worker_round": 26738688000,
+        "diloco_bytes_per_worker_round": 713031680,
+        "final_noop": false,
+        "l2_delta_norm": 3.7224664610491702,
+        "outer_update_l2_norm": 4.950880253967304,
+        "pairwise_cosine_mean": 0.7712410430934851,
+        "pairwise_cosine_min": 0.7643480399401409,
+        "participating_quorum": 3,
+        "participating_worker_ids": [
+          0,
+          2,
+          3
+        ],
+        "required_quorum": 3,
+        "round": 1,
+        "round_timeout_seconds": 180.0
+      },
+      "participant_ids": [
+        0,
+        2,
+        3
+      ],
+      "round": 1,
+      "run_id": "unblocksim-diloco-v2-iid-kl",
+      "sha256": "886feed2bc8c23183bcea85feb934bcd1adaf5a08ea215553bbc506654030182"
+    },
+    {
+      "merged_at": 1796296765.8173223,
+      "metrics": {
+        "aggregation": "ties_nesterov",
+        "communication_bytes_saved_per_worker_round": 26025656320,
+        "communication_savings_fraction": 0.9733333333333334,
+        "ddp_bytes_per_worker_round": 26738688000,
+        "diloco_bytes_per_worker_round": 713031680,
+        "final_noop": false,
+        "l2_delta_norm": 2.3752137490214276,
+        "outer_update_l2_norm": 3.724859503447248,
+        "pairwise_cosine_mean": 0.35671707390995483,
+        "pairwise_cosine_min": 0.3089792514727169,
+        "participating_quorum": 3,
+        "participating_worker_ids": [
+          0,
+          1,
+          2
+        ],
+        "required_quorum": 3,
+        "round": 2,
+        "round_timeout_seconds": 180.0
+      },
+      "participant_ids": [
+        0,
+        1,
+        2
+      ],
+      "round": 2,
+      "run_id": "unblocksim-diloco-v2-iid-kl",
+      "sha256": "d9251a1e43fc67955878868a2d42c50b230afab1d0c943389f3669d0a11db5b9"
+    },
+    {
+      "merged_at": 1796296906.4045413,
+      "metrics": {
+        "aggregation": "ties_nesterov",
+        "communication_bytes_saved_per_worker_round": 26025656320,
+        "communication_savings_fraction": 0.9733333333333334,
+        "ddp_bytes_per_worker_round": 26738688000,
+        "diloco_bytes_per_worker_round": 713031680,
+        "final_noop": false,
+        "l2_delta_norm": 1.7877305415025966,
+        "outer_update_l2_norm": 3.310624618306664,
+        "pairwise_cosine_mean": 0.32202521540123036,
+        "pairwise_cosine_min": 0.2785815041521247,
+        "participating_quorum": 3,
+        "participating_worker_ids": [
+          0,
+          1,
+          2
+        ],
+        "required_quorum": 3,
+        "round": 3,
+        "round_timeout_seconds": 180.0
+      },
+      "participant_ids": [
+        0,
+        1,
+        2
+      ],
+      "round": 3,
+      "run_id": "unblocksim-diloco-v2-iid-kl",
+      "sha256": "27b920e8289bcc952374b577ffade67fbb430ec391de7f587f606af9c49b5245"
+    },
+    {
+      "merged_at": 1796297038.9765563,
+      "metrics": {
+        "aggregation": "ties_nesterov",
+        "communication_bytes_saved_per_worker_round": 26025656320,
+        "communication_savings_fraction": 0.9733333333333334,
+        "ddp_bytes_per_worker_round": 26738688000,
+        "diloco_bytes_per_worker_round": 713031680,
+        "final_noop": false,
+        "l2_delta_norm": 1.7182762042860094,
+        "outer_update_l2_norm": 3.259873705803402,
+        "pairwise_cosine_mean": 0.3188666048867894,
+        "pairwise_cosine_min": 0.3107132555892833,
+        "participating_quorum": 3,
+        "participating_worker_ids": [
+          0,
+          1,
+          2
+        ],
+        "required_quorum": 3,
+        "round": 4,
+        "round_timeout_seconds": 180.0
+      },
+      "participant_ids": [
+        0,
+        1,
+        2
+      ],
+      "round": 4,
+      "run_id": "unblocksim-diloco-v2-iid-kl",
+      "sha256": "dde5e8296f09936083c8dd6062e5a471e7d50db6b9e5f43584c05ee34b2ef929"
+    },
+    {
+      "merged_at": 1796297181.1302192,
+      "metrics": {
+        "aggregation": "ties_nesterov",
+        "communication_bytes_saved_per_worker_round": 26025656320,
+        "communication_savings_fraction": 0.9733333333333334,
+        "ddp_bytes_per_worker_round": 26738688000,
+        "diloco_bytes_per_worker_round": 713031680,
+        "final_noop": false,
+        "l2_delta_norm": 1.1392836307673628,
+        "outer_update_l2_norm": 2.7373945088863167,
+        "pairwise_cosine_mean": 0.3089268668664676,
+        "pairwise_cosine_min": 0.2475748433249591,
+        "participating_quorum": 3,
+        "participating_worker_ids": [
+          0,
+          1,
+          2
+        ],
+        "required_quorum": 3,
+        "round": 5,
+        "round_timeout_seconds": 180.0
+      },
+      "participant_ids": [
+        0,
+        1,
+        2
+      ],
+      "round": 5,
+      "run_id": "unblocksim-diloco-v2-iid-kl",
+      "sha256": "a2c5097898a89864f4abae9ec779bcf4d4035830d2427a0d1f9098208b4a53c0"
+    },
+    {
+      "merged_at": 1796297334.706466,
+      "metrics": {
+        "aggregation": "ties_nesterov",
+        "communication_bytes_saved_per_worker_round": 26025656320,
+        "communication_savings_fraction": 0.9733333333333334,
+        "ddp_bytes_per_worker_round": 26738688000,
+        "diloco_bytes_per_worker_round": 713031680,
+        "final_noop": false,
+        "l2_delta_norm": 0.6264644451742989,
+        "outer_update_l2_norm": 2.2959092835675574,
+        "pairwise_cosine_mean": 0.40174243260564824,
+        "pairwise_cosine_min": 0.35866225079149244,
+        "participating_quorum": 3,
+        "participating_worker_ids": [
+          0,
+          1,
+          2
+        ],
+        "required_quorum": 3,
+        "round": 6,
+        "round_timeout_seconds": 180.0
+      },
+      "participant_ids": [
+        0,
+        1,
+        2
+      ],
+      "round": 6,
+      "run_id": "unblocksim-diloco-v2-iid-kl",
+      "sha256": "9e6cf31c336f9f78527dfd779f5f668464c62ecd362fcd9a312fda0f5b7f2dd4"
+    },
+    {
+      "merged_at": 1796297462.5106752,
+      "metrics": {
+        "aggregation": "ties_nesterov",
+        "communication_bytes_saved_per_worker_round": 26025656320,
+        "communication_savings_fraction": 0.9733333333333334,
+        "ddp_bytes_per_worker_round": 26738688000,
+        "diloco_bytes_per_worker_round": 713031680,
+        "final_noop": false,
+        "l2_delta_norm": 0.39680645185423014,
+        "outer_update_l2_norm": 2.025140943054013,
+        "pairwise_cosine_mean": 0.443137777941015,
+        "pairwise_cosine_min": 0.4057363667916081,
+        "participating_quorum": 3,
+        "participating_worker_ids": [
+          0,
+          1,
+          2
+        ],
+        "required_quorum": 3,
+        "round": 7,
+        "round_timeout_seconds": 180.0
+      },
+      "participant_ids": [
+        0,
+        1,
+        2
+      ],
+      "round": 7,
+      "run_id": "unblocksim-diloco-v2-iid-kl",
+      "sha256": "0466841f014e5dfdfc6a550ebb669040d4012dfe47121168551382f64f72b36d"
+    }
+  ],
+  "final_adapter": "/mnt/halo/runs/diloco/unblocksim-diloco-v2-iid-kl/final_adapter",
+  "round_0004_adapter": "/mnt/halo/runs/diloco/unblocksim-diloco-v2-iid-kl/round_0004/merged_adapter"
+}
