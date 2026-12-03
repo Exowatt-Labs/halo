@@ -193,8 +193,15 @@ class RoundStore:
         metadata_path: str,
         *,
         reload: bool = True,
+        allow_transient_incomplete: bool = False,
     ) -> tuple[Any, dict[str, Any]] | None:
-        """Read and verify a committed torch payload; incomplete state-only writes are not records."""
+        """Read and verify a committed torch payload; incomplete state-only writes are not records.
+
+        When ``allow_transient_incomplete=True`` (used during polling on distributed stores like Modal Volume v2,
+        where concurrent multi-container commits can briefly expose an in-flight or empty file between reloads),
+        empty/corrupt reads or transient missing payloads return ``None`` so the polling barrier cleanly retries
+        on the next ``reload()`` instead of aborting the round.
+        """
         if reload:
             self.reload()
         state_file = self._path(state_path)
@@ -204,17 +211,40 @@ class RoundStore:
         if state_file.exists() and not metadata_file.exists():
             return None
         if not state_file.exists():
+            if allow_transient_incomplete:
+                return None
             raise ValueError(f"Round metadata {metadata_path!r} exists without its payload {state_path!r}.")
-        with metadata_file.open(encoding="utf-8") as handle:
-            metadata = json.load(handle)
+        try:
+            raw_meta = metadata_file.read_text(encoding="utf-8")
+            if not raw_meta.strip():
+                if allow_transient_incomplete:
+                    return None
+                raise json.JSONDecodeError("Empty metadata file", raw_meta, 0)
+            metadata = json.loads(raw_meta)
+        except (OSError, json.JSONDecodeError):
+            if allow_transient_incomplete:
+                return None
+            raise
         expected_checksum = metadata.get("sha256")
-        actual_checksum = _sha256_file(state_file)
+        try:
+            actual_checksum = _sha256_file(state_file)
+        except OSError:
+            if allow_transient_incomplete:
+                return None
+            raise
         if not isinstance(expected_checksum, str) or actual_checksum != expected_checksum:
+            if allow_transient_incomplete:
+                return None
             raise ValueError(
                 f"Checksum mismatch for {state_path!r}: metadata has {expected_checksum!r}, "
                 f"payload has {actual_checksum}."
             )
-        payload = torch.load(state_file, map_location="cpu", weights_only=True)
+        try:
+            payload = torch.load(state_file, map_location="cpu", weights_only=True)
+        except (OSError, EOFError, RuntimeError, ValueError):
+            if allow_transient_incomplete:
+                return None
+            raise
         return payload, metadata
 
 
@@ -518,6 +548,7 @@ def _read_merged(
         f"{relative}/merged.pt",
         f"{relative}/merged_meta.json",
         reload=reload,
+        allow_transient_incomplete=config.is_modal_volume,
     )
     if record is None:
         return None
@@ -544,6 +575,7 @@ def _read_workers(
             f"{relative}/worker_{worker_id:02d}.pt",
             f"{relative}/worker_{worker_id:02d}.json",
             reload=reload,
+            allow_transient_incomplete=config.is_modal_volume,
         )
         if record is None:
             continue
@@ -602,7 +634,12 @@ def _initial_state(
         if time.monotonic() - started >= config.round_timeout_seconds:
             raise TimeoutError(f"Worker {config.worker_id} timed out waiting for round 0 initialization.")
         store.reload()
-        record = store.read_torch_record(state_path, metadata_path, reload=False)
+        record = store.read_torch_record(
+            state_path,
+            metadata_path,
+            reload=False,
+            allow_transient_incomplete=config.is_modal_volume,
+        )
         if record is None:
             time.sleep(delay)
             delay = min(_MAX_POLL_SECONDS, delay * 1.5)

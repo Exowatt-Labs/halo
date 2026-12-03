@@ -45,7 +45,7 @@ COMPLETIONS_PER_GROUP = 8
 GROUPS_PER_WORKER = FULL_DATASET_GROUPS // WORKER_COUNT
 GROUPS_PER_OPTIMIZER_STEP = 2 * 2
 OPTIMIZER_STEPS_PER_WORKER = GROUPS_PER_WORKER * 3 // GROUPS_PER_OPTIMIZER_STEP
-SYNC_EVERY_STEPS = 30
+SYNC_EVERY_STEPS = 50
 EXPECTED_ROUNDS = OPTIMIZER_STEPS_PER_WORKER // SYNC_EVERY_STEPS
 WORKER_FUNCTION_TIMEOUT_SECONDS = 3600
 MAX_TOTAL_COST_USD = 15.00
@@ -313,11 +313,11 @@ def diloco_worker(run_id: str, worker_id: int, worker_runtime_seconds: int) -> d
         aggregation="ties_nesterov",
         ties_density=0.8,
         min_quorum=WORKER_COUNT - 1,
-        quorum_grace_seconds=15.0,
+        quorum_grace_seconds=5.0,
         round_timeout_seconds=180.0,
         inner_opt_momentum_decay=0.5,
         is_modal_volume=True,
-        intermediate_checkpoint_round=10,
+        intermediate_checkpoint_round=6,
     )
     callback = DiLoCoTrainerCallback(
         sync_config,
@@ -417,7 +417,7 @@ def finalize_diloco(run_id: str) -> dict[str, Any]:
         "round_count": EXPECTED_ROUNDS,
         "rounds": rounds,
         "worker_summaries": worker_summaries,
-        "intermediate_adapter": str(run_root / "round_0010" / "merged_adapter"),
+        "intermediate_adapter": str(run_root / "round_0006" / "merged_adapter"),
         "final_adapter": str(run_root / "final_adapter"),
     }
     _write_json(run_root / "diloco_summary.json", summary)
@@ -425,7 +425,7 @@ def finalize_diloco(run_id: str) -> dict[str, Any]:
     # Mirror final adapter, round-10 checkpoint, and summary into halo-runs for unified eval/storage.
     dest_root = Path(VOLUME_PATH) / "runs" / "diloco" / run_id
     dest_root.mkdir(parents=True, exist_ok=True)
-    for rel in ("final_adapter", "round_0010/merged_adapter"):
+    for rel in ("final_adapter", "round_0006/merged_adapter"):
         src = run_root / rel
         if src.is_dir():
             dst = dest_root / rel
