@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 _WORKER_SCORE_ENV = "HALO_DILOCO_WORKER_SCORE"
 
 _TRAINING_BOOTSTRAP = r"""
+import inspect
 import os
 import runpy
 import sys
@@ -33,13 +34,16 @@ score = env_float("__WORKER_SCORE_ENV__", None)
 score_provider = (lambda model, state: score) if score is not None else None
 callback = DiLoCoTrainerCallback(config, store=LocalRoundStore(config.sync_dir), score_provider=score_provider)
 original_init = Trainer.__init__
+init_sig = inspect.signature(original_init)
 created = {"count": 0}
-def init_with_diloco(self, *args, callbacks=None, **kwargs):
-    attached = list(callbacks or ())
+def init_with_diloco(self, *args, **kwargs):
+    bound = init_sig.bind_partial(self, *args, **kwargs)
+    attached = list(bound.arguments.get("callbacks") or ())
     if all(candidate is not callback for candidate in attached):
         attached.append(callback)
+    bound.arguments["callbacks"] = attached
     created["count"] += 1
-    return original_init(self, *args, callbacks=attached, **kwargs)
+    return original_init(*bound.args, **bound.kwargs)
 Trainer.__init__ = init_with_diloco
 script, train_config, *extra_args = sys.argv[1:]
 sys.argv = [script, train_config, *extra_args]
