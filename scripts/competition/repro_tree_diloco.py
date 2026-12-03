@@ -24,7 +24,7 @@ DEFAULT_OUT_DIR = Path("/tmp/halo-unblocksim-repro")
 MAX_DATASET_BYTES = 10_000_000
 EXPECTED_COMPLETIONS = 8
 MAX_WORKERS = 8
-LOGGER = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 
 def _resolve_path(path: Path) -> Path:
@@ -40,6 +40,33 @@ def _inside_repo(path: Path) -> bool:
     except ValueError:
         return False
     return True
+
+
+def resolve_dataset(value: str | Path, cache_dir: Path) -> Path:
+    """Local path, ``hf://datasets/<owner>/<repo>/<file>`` or ``hf://buckets/<owner>/<bucket>/<file>`` -> local file."""
+    text = str(value)
+    if not text.startswith("hf://"):
+        return _resolve_path(Path(text))
+    kind, _, rest = text[len("hf://") :].partition("/")
+    parts = rest.split("/", 2)
+    if kind not in {"datasets", "buckets"} or len(parts) != 3 or not all(parts):
+        raise ValueError(
+            "HF dataset paths must be hf://datasets/<owner>/<repo>/<file> or hf://buckets/<owner>/<bucket>/<file>."
+        )
+    repo_id, filename = f"{parts[0]}/{parts[1]}", parts[2]
+    if not filename.endswith(".jsonl"):
+        raise ValueError(f"The training subset must be a .jsonl file, got {filename!r}.")
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    import huggingface_hub  # noqa: PLC0415 -- only needed for hf:// inputs.
+
+    if kind == "datasets":
+        return Path(
+            huggingface_hub.hf_hub_download(repo_id, filename, repo_type="dataset", cache_dir=str(cache_dir))
+        ).resolve()
+    target = cache_dir / "buckets" / repo_id / filename
+    target.parent.mkdir(parents=True, exist_ok=True)
+    huggingface_hub.HfApi().download_bucket_files(repo_id, [(filename, str(target))], raise_on_missing_files=True)
+    return target.resolve()
 
 
 def _validate_dataset(path: Path) -> tuple[int, int]:
@@ -89,15 +116,19 @@ def _read_recipe(path: Path, dataset_path: Path, output_dir: Path) -> dict[str, 
         raise ValueError(f"Training recipe must be a YAML mapping: {path}")
     required = {
         "tree_packing": True,
-        "predictor_gather_lm_head": True,
         "loss_type": "dapo",
-        "report_to": "none",
         "max_steps": 1,
         "use_peft": True,
     }
     mismatches = {key: (recipe.get(key), value) for key, value in required.items() if recipe.get(key) != value}
     if mismatches:
         raise ValueError(f"Training recipe is not the bounded smoke config; invalid settings: {mismatches}.")
+    if recipe.get("predictor_gather_lm_head", True) is not True:
+        raise ValueError("Training recipe must keep predictor_gather_lm_head enabled (True or parser default).")
+    if recipe.get("report_to", "none") != "none":
+        raise ValueError(
+            f"Training recipe must keep report_to disabled ('none' or parser default), got {recipe.get('report_to')!r}."
+        )
     for key in ("cgc_margin_weight", "cgc_sft_weight", "cgc_hard_negative_mode"):
         if key not in recipe:
             raise ValueError(f"Training recipe must enable Tree-CGC-DAPO field {key!r}.")
@@ -122,7 +153,7 @@ def _validate_runtime(num_workers: int) -> None:
 
 
 def build_launch_plan(
-    dataset: Path = DEFAULT_DATASET,
+    dataset: Path | str = DEFAULT_DATASET,
     out_dir: Path = DEFAULT_OUT_DIR,
     *,
     num_workers: int = 2,
@@ -134,8 +165,14 @@ def build_launch_plan(
         raise ValueError(f"num-workers must be between 1 and {MAX_WORKERS}.")
     if not 60 <= timeout_seconds <= 1800:
         raise ValueError("timeout-seconds must be between 60 and 1800.")
-    dataset_path = _resolve_path(dataset)
     out_path = _resolve_path(out_dir)
+    if _inside_repo(out_path):
+        raise ValueError(f"Output directory must be outside the repository: {out_path}")
+    dataset_path = (
+        resolve_dataset(dataset, out_path / "cache" / "datasets")
+        if str(dataset).startswith("hf://")
+        else _resolve_path(Path(dataset))
+    )
     recipe_file = _resolve_path(recipe_path)
     if _inside_repo(out_path):
         raise ValueError(f"Output directory must be outside the repository: {out_path}")
@@ -232,7 +269,11 @@ def _terminate_process_group(process: subprocess.Popen) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET, help="Local small UnblockSim group JSONL.")
+    parser.add_argument(
+        "--dataset",
+        default=str(DEFAULT_DATASET),
+        help="Small UnblockSim group JSONL: local path, hf://datasets/<owner>/<repo>/<file> or hf://buckets/<owner>/<bucket>/<file>.",
+    )
     parser.add_argument("--recipe", type=Path, default=DEFAULT_RECIPE, help="Bounded one-step Halo training YAML.")
     parser.add_argument(
         "--out-dir", type=Path, default=DEFAULT_OUT_DIR, help="Write run state and caches outside the repo."
@@ -251,7 +292,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not 1 <= args.num_workers <= MAX_WORKERS:
+        parser.error(f"--num-workers must be between 1 and {MAX_WORKERS}.")
+    if not 60 <= args.timeout_seconds <= 1800:
+        parser.error("--timeout-seconds must be between 60 and 1800.")
+    if not str(args.dataset).startswith("hf://") and not str(args.dataset).endswith(".jsonl"):
+        parser.error("--dataset must be a .jsonl file.")
     try:
         plan = build_launch_plan(
             args.dataset,
@@ -279,7 +327,7 @@ def main(argv: list[str] | None = None) -> int:
 
         _validate_runtime(args.num_workers)
         _write_plan(plan)
-        LOGGER.info("Running %d-worker one-step DiLoCo smoke; state is under %s", args.num_workers, plan["run_dir"])
+        logger.info("Running %d-worker one-step DiLoCo smoke; state is under %s", args.num_workers, plan["run_dir"])
         process = subprocess.Popen(plan["command"], cwd=REPO_ROOT, start_new_session=True)
         try:
             return_code = process.wait(timeout=args.timeout_seconds)
@@ -303,10 +351,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"status": "ok", "run_dir": plan["run_dir"], "final_adapter": str(adapter_path)}, indent=2))
         return 0
     except KeyboardInterrupt:
-        LOGGER.error("Interrupted; stopping local DiLoCo workers.")
+        logger.error("Interrupted; stopping local DiLoCo workers.")
         return 130
     except (FileNotFoundError, OSError, RuntimeError, TimeoutError, TypeError, ValueError, yaml.YAMLError) as error:
-        LOGGER.error("UnblockSim local DiLoCo smoke: %s", error)
+        logger.error("UnblockSim local DiLoCo smoke: %s", error)
         return 2
 
 

@@ -42,7 +42,7 @@ def test_build_launch_plan_is_bounded_and_writes_only_under_external_outdir(tmp_
     assert recipe["dataset"] == [str(dataset.resolve())]
     assert recipe["max_steps"] == 1
     assert recipe["tree_packing"] is True
-    assert recipe["predictor_gather_lm_head"] is True
+    assert recipe.get("predictor_gather_lm_head", True) is True
     assert recipe["loss_type"] == "dapo"
     assert recipe["report_to"] == "none"
     assert recipe["eval_strategy"] == "no"
@@ -93,7 +93,7 @@ def test_recipe_is_valid_yaml_and_one_step() -> None:
     assert recipe["tree_packing"] is True
     assert recipe["cgc_margin_weight"] > 0
     assert recipe["max_steps"] == 1
-    assert recipe["report_to"] == "none"
+    assert recipe.get("report_to", "none") == "none"
 
 
 if __name__ == "__main__":

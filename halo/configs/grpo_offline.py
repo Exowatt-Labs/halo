@@ -143,6 +143,64 @@ class OfflineGRPOConfig(
         default="worst",
         metadata={"help": "CGC negative selection: the lowest-reward branch, or highest-log-prob branch below best."},
     )
+    cgc_sft_epsilon: float = field(
+        default=0.0,
+        metadata={
+            "help": "Best-only SFT anchor: also anchor branches within this reward of the group maximum (the "
+            "near-optimal set), splitting the group's anchor mass over them; 0.0 = maximal branches only."
+        },
+    )
+    cgc_sft_temperature: float = field(
+        default=0.0,
+        metadata={
+            "help": "Best-only SFT anchor: Boltzmann temperature over the near-optimal set's rewards, splitting the "
+            "group's anchor mass; 0.0 = an equal split."
+        },
+    )
+    cgc_sft_gap_scale: float = field(
+        default=0.0,
+        metadata={
+            "help": "Best-only SFT anchor: scale each group's anchor by clip(gap / scale, cgc_sft_min_weight, 1), the "
+            "gap from the group maximum to the best branch outside the near-optimal set; 0.0 = no gating."
+        },
+    )
+    cgc_sft_min_weight: float = field(
+        default=0.0,
+        metadata={"help": "Floor of the SFT reward-gap gate in [0, 1]; needs cgc_sft_gap_scale > 0."},
+    )
+    cgc_listnet_weight: float = field(
+        default=0.0,
+        metadata={
+            "help": "Weight of the full-group ListNet term KL(softmax(R / reward temperature) || softmax(score / "
+            "beta)) over every branch of each non-degenerate group; 0.0 disables it."
+        },
+    )
+    cgc_listnet_reward_temperature: float = field(
+        default=0.1, metadata={"help": "Positive temperature of the ListNet target distribution over rewards."}
+    )
+    cgc_listnet_beta: float = field(
+        default=1.0, metadata={"help": "Positive temperature of the ListNet policy distribution over branch scores."}
+    )
+    cgc_listnet_score: Literal["sum", "ref_ratio"] = field(
+        default="sum",
+        metadata={
+            "help": "ListNet branch score: 'sum' (summed completion log-prob) or 'ref_ratio' (summed log-ratio to "
+            "the reference; needs kl_beta > 0)."
+        },
+    )
+    cgc_margin_gap_scale: float = field(
+        default=0.0,
+        metadata={
+            "help": "Scale each CGC margin group by clip(reward gap of its pair / scale, 0, 1); 0.0 = no gating."
+        },
+    )
+    cgc_replay_weight: float = field(
+        default=0.0,
+        metadata={
+            "help": "Weight of the token-mean NLL on single-completion (replay) groups; above 0 those groups also "
+            "leave the policy-gradient, KL and its denominator."
+        },
+    )
     predictor_gather_lm_head: bool = field(
         default=True,
         metadata={
@@ -154,7 +212,9 @@ class OfflineGRPOConfig(
     def _validate_fields(self) -> None:
         super()._validate_fields()
         owner = type(self).__name__
-        if self.system_prompt is not None and (not isinstance(self.system_prompt, str) or not self.system_prompt.strip()):
+        if self.system_prompt is not None and (
+            not isinstance(self.system_prompt, str) or not self.system_prompt.strip()
+        ):
             raise ValueError("system_prompt must be a non-empty string when set.")
         if not isinstance(self.prompt_suffix, str):
             raise TypeError("prompt_suffix must be a string.")
@@ -182,6 +242,20 @@ class OfflineGRPOConfig(
             ge=0,
             cgc_margin_weight=self.cgc_margin_weight,
             cgc_sft_weight=self.cgc_sft_weight,
+            cgc_sft_epsilon=self.cgc_sft_epsilon,
+            cgc_sft_temperature=self.cgc_sft_temperature,
+            cgc_sft_gap_scale=self.cgc_sft_gap_scale,
+            cgc_sft_min_weight=self.cgc_sft_min_weight,
+            cgc_listnet_weight=self.cgc_listnet_weight,
+            cgc_margin_gap_scale=self.cgc_margin_gap_scale,
+            cgc_replay_weight=self.cgc_replay_weight,
+        )
+        require_finite(
+            owner,
+            gt=0,
+            why=" (a softmax temperature)",
+            cgc_listnet_reward_temperature=self.cgc_listnet_reward_temperature,
+            cgc_listnet_beta=self.cgc_listnet_beta,
         )
         require_finite(
             owner,
@@ -210,11 +284,22 @@ class OfflineGRPOConfig(
             "cgc_sft_best_only": (self.cgc_sft_best_only, False),
             "cgc_sft_advantage_floor": (self.cgc_sft_advantage_floor, 0.0),
             "cgc_hard_negative_mode": (self.cgc_hard_negative_mode, "worst"),
+            "cgc_sft_epsilon": (self.cgc_sft_epsilon, 0.0),
+            "cgc_sft_temperature": (self.cgc_sft_temperature, 0.0),
+            "cgc_sft_gap_scale": (self.cgc_sft_gap_scale, 0.0),
+            "cgc_sft_min_weight": (self.cgc_sft_min_weight, 0.0),
+            "cgc_listnet_weight": (self.cgc_listnet_weight, 0.0),
+            "cgc_listnet_reward_temperature": (self.cgc_listnet_reward_temperature, 0.1),
+            "cgc_listnet_beta": (self.cgc_listnet_beta, 1.0),
+            "cgc_listnet_score": (self.cgc_listnet_score, "sum"),
+            "cgc_margin_gap_scale": (self.cgc_margin_gap_scale, 0.0),
+            "cgc_replay_weight": (self.cgc_replay_weight, 0.0),
             "predictor_gather_lm_head": (self.predictor_gather_lm_head, True),
         }
         changed_tree_options = [name for name, (value, default) in tree_only_options.items() if value != default]
         if not self.tree_packing and changed_tree_options:
             raise ValueError(f"{', '.join(changed_tree_options)} require tree_packing: true")
+        self._validate_cgc_v3_fields()
         # A floor at or above 0 clamps every negative-advantage token to that constant, zeroing their gradient.
         require_finite(
             owner,
@@ -235,3 +320,32 @@ class OfflineGRPOConfig(
                 max_completion_length=self.max_completion_length,
             ),
         )
+
+    def _validate_cgc_v3_fields(self) -> None:
+        """Refuse the Tree-CGC-DAPO v3 knobs that would be silent no-ops."""
+        if self.cgc_listnet_score not in ("sum", "ref_ratio"):
+            raise ValueError(f"cgc_listnet_score must be 'sum' or 'ref_ratio', got {self.cgc_listnet_score!r}")
+        if self.cgc_listnet_score == "ref_ratio" and self.kl_beta <= 0:
+            raise ValueError(
+                "cgc_listnet_score='ref_ratio' scores branches against reference log-probs, which only kl_beta > 0 "
+                "loads; set kl_beta > 0 or use cgc_listnet_score='sum'."
+            )
+        soft_sft = {
+            "cgc_sft_epsilon": self.cgc_sft_epsilon,
+            "cgc_sft_temperature": self.cgc_sft_temperature,
+            "cgc_sft_gap_scale": self.cgc_sft_gap_scale,
+        }
+        enabled = [name for name, value in soft_sft.items() if value > 0]
+        if enabled and not self.cgc_sft_best_only:
+            raise ValueError(
+                f"{', '.join(enabled)} shape the best-only SFT anchor and require cgc_sft_best_only: true"
+            )
+        if self.cgc_sft_min_weight > 1:
+            raise ValueError(f"cgc_sft_min_weight must be in [0, 1], got {self.cgc_sft_min_weight}")
+        if self.cgc_replay_weight > 0 and self.drop_degenerate_groups:
+            raise ValueError(
+                "cgc_replay_weight trains single-completion groups, which drop_degenerate_groups removes; "
+                "set drop_degenerate_groups: false."
+            )
+        if self.cgc_sft_min_weight > 0 and self.cgc_sft_gap_scale <= 0:
+            raise ValueError("cgc_sft_min_weight floors the reward-gap gate and requires cgc_sft_gap_scale > 0")

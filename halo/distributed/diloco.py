@@ -7,6 +7,7 @@ import json
 import logging
 import math
 import os
+import re
 import tempfile
 import time
 from collections.abc import Callable, Mapping
@@ -25,11 +26,14 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
-DiLoCoAggregation = Literal["nesterov_mean", "eval_weighted", "ties_nesterov"]
+DiLoCoAggregation = Literal["nesterov_mean", "eval_weighted", "ties_nesterov", "lora_stack_svd"]
 _DEFAULT_SCORE_LOGIT_CLIP = 20.0
 _INITIAL_POLL_SECONDS = 0.5
 _MAX_POLL_SECONDS = 3.0
 _HASH_CHUNK_BYTES = 1024 * 1024
+# A LoRA down-projection key; its up-projection swaps the component for ``lora_B``.
+_LORA_A_COMPONENT = re.compile(r"(^|\.)lora_A(\.|$)")
+_PRODUCT_ERROR_EPS = 1e-12
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -346,7 +350,7 @@ def aggregate_deltas(
     _validate_matching_states(theta, workers)
     deltas = {worker_id: {name: workers[worker_id][name] - theta[name] for name in theta} for worker_id in worker_ids}
     weights: dict[int, float] | None = None
-    if config.aggregation == "nesterov_mean":
+    if config.aggregation in ("nesterov_mean", "lora_stack_svd"):
         aggregate = _mean_deltas(deltas, worker_ids, theta)
     elif config.aggregation == "eval_weighted":
         weights = _score_weights(worker_ids, worker_scores, config.eval_score_temperature)
@@ -365,6 +369,19 @@ def aggregate_deltas(
         name: theta[name] - config.outer_lr * (config.outer_momentum * next_velocity[name] + delta[name])
         for name in theta
     }
+    pairs = lora_factor_pairs(theta)
+    product_weights = (
+        weights if weights is not None else {worker_id: 1.0 / len(worker_ids) for worker_id in worker_ids}
+    )
+    if config.aggregation == "lora_stack_svd":
+        product_errors = _lora_stack_svd_update(
+            theta, workers, product_weights, velocity, pairs, config, aggregate, next_velocity, new_theta
+        )
+    else:
+        merged = {name: theta[name] + aggregate[name] for name in theta}
+        product_errors = [
+            _factor_merge_error(workers, product_weights, merged, a_name, b_name) for a_name, b_name in pairs.items()
+        ]
     adapter_bytes = sum(value.numel() * value.element_size() for value in theta.values())
     similarity = _pairwise_cosines(deltas, worker_ids, theta)
     metrics: dict[str, Any] = {
@@ -376,6 +393,7 @@ def aggregate_deltas(
         "outer_update_l2_norm": _state_norm({name: new_theta[name] - theta[name] for name in theta}),
         "pairwise_cosine_mean": sum(similarity) / len(similarity) if similarity else 0.0,
         "pairwise_cosine_min": min(similarity) if similarity else 0.0,
+        **_product_error_metrics(product_errors),
         **calculate_communication_savings(adapter_bytes, config.num_workers, config.sync_every_steps),
     }
     if weights is not None:
@@ -789,6 +807,7 @@ class DiLoCoTrainerCallback(TrainerCallback):
                 "delta_norm": float(metrics.get("l2_delta_norm", 0.0)),
                 "pairwise_cosine": float(metrics.get("pairwise_cosine_mean", 0.0)),
                 "comm_savings_pct": 100.0 * float(metrics.get("communication_savings_fraction", 0.0)),
+                "lora_product_merge_error": float(metrics.get("lora_product_merge_error", 0.0)),
                 "sync_seconds": time.monotonic() - sync_started,
             }
         )
@@ -808,6 +827,7 @@ class DiLoCoTrainerCallback(TrainerCallback):
                         "delta_norm",
                         "pairwise_cosine",
                         "comm_savings_pct",
+                        "lora_product_merge_error",
                         "sync_seconds",
                     )
                 },
@@ -919,6 +939,139 @@ def _ties_deltas(
         if merged[name].shape != reference.shape:
             raise RuntimeError(f"TIES aggregation changed the shape of {name!r}.")
     return merged
+
+
+def lora_factor_pairs(state: Mapping[str, torch.Tensor]) -> dict[str, str]:
+    """Each matrix LoRA pair as ``{lora_A key: lora_B key}``: ``A`` is ``[r, d_in]`` and ``B`` is ``[d_out, r]`` on the
+    same module. Embedding, convolution and unmatched adapter tensors are not pairs."""
+    pairs: dict[str, str] = {}
+    for a_name, a_value in state.items():
+        if not _LORA_A_COMPONENT.search(a_name):
+            continue
+        b_name = _LORA_A_COMPONENT.sub(r"\1lora_B\2", a_name)
+        b_value = state.get(b_name)
+        if b_value is None or a_value.ndim != 2 or b_value.ndim != 2 or a_value.shape[0] != b_value.shape[1]:
+            continue
+        pairs[a_name] = b_name
+    return pairs
+
+
+def _stacked_qr_r(left: list[torch.Tensor], right: list[torch.Tensor]) -> tuple[torch.Tensor, torch.Tensor]:
+    """The triangular factors of ``[left_j]`` (``d_out x n``) and ``[right_j]^T`` (``d_in x n``), in float64.
+    ``sum_j left_j right_j = Q_L (R_L R_R^T) Q_R^T``, so its Frobenius norm and singular values are those of the
+    ``n x n`` core: ``O(d n^2)`` work, and the ``d_out x d_in`` product is never formed."""
+    stacked_left = torch.cat(left, dim=1).double()
+    stacked_right = torch.cat(right, dim=0).double()
+    r_left = torch.linalg.qr(stacked_left, mode="r").R
+    r_right = torch.linalg.qr(stacked_right.T, mode="r").R
+    return r_left, r_right
+
+
+def _stacked_svd(
+    left: list[torch.Tensor], right: list[torch.Tensor]
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """``U, S, Vh`` of ``sum_j left_j right_j`` from two thin QRs and the SVD of their ``n x n`` core."""
+    stacked_left = torch.cat(left, dim=1).double()
+    stacked_right = torch.cat(right, dim=0).double()
+    q_left, r_left = torch.linalg.qr(stacked_left)
+    q_right, r_right = torch.linalg.qr(stacked_right.T)
+    core_u, singular, core_vh = torch.linalg.svd(r_left @ r_right.T, full_matrices=False)
+    return q_left @ core_u, singular, core_vh @ q_right.T
+
+
+def _rank_r_factors(
+    left: list[torch.Tensor], right: list[torch.Tensor], rank: int
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """The best rank-``rank`` ``(B, A)`` of ``sum_j left_j right_j`` with ``sqrt(S)`` split evenly between them, and
+    every singular value of the sum."""
+    u, singular, vh = _stacked_svd(left, right)
+    kept = min(rank, singular.numel())
+    root = singular[:kept].sqrt()
+    b_factor = torch.zeros(u.size(0), rank, dtype=torch.float64)
+    a_factor = torch.zeros(rank, vh.size(1), dtype=torch.float64)
+    b_factor[:, :kept] = u[:, :kept] * root
+    a_factor[:kept] = root.unsqueeze(1) * vh[:kept]
+    return b_factor.float(), a_factor.float(), singular
+
+
+def _lora_stack_svd_update(
+    theta: Mapping[str, torch.Tensor],
+    workers: Mapping[int, Mapping[str, torch.Tensor]],
+    weights: Mapping[int, float],
+    velocity: Mapping[str, torch.Tensor],
+    pairs: Mapping[str, str],
+    config: DiLoCoConfig,
+    aggregate: dict[str, torch.Tensor],
+    next_velocity: dict[str, torch.Tensor],
+    new_theta: dict[str, torch.Tensor],
+) -> list[tuple[float, float]]:
+    """Replace each LoRA pair's entries with the product-space merge, in place, and return its merge errors.
+
+    The merged target is ``P = sum_k w_k B_k A_k`` and the round's update ``Delta = P - B_0 A_0``. Outer Nesterov runs
+    on products, with the velocity kept as a rank-``r`` factor pair: ``V' = mu V - Delta`` and
+    ``W' = B_0 A_0 - lr (mu V' - Delta)``, each truncated to rank ``r`` through :func:`_rank_r_factors`. Every product is
+    invariant to a worker's ``(B G, G^-1 A)`` gauge, and at ``outer_lr = 1, outer_momentum = 0`` the result is exactly
+    the best rank-``r`` approximation of ``P``."""
+    errors: list[tuple[float, float]] = []
+    mu, lr = config.outer_momentum, config.outer_lr
+    for a_name, b_name in pairs.items():
+        rank = theta[a_name].size(0)
+        roots = {worker_id: math.sqrt(weight) for worker_id, weight in weights.items()}
+        target_left = [roots[worker_id] * workers[worker_id][b_name] for worker_id in weights]
+        target_right = [roots[worker_id] * workers[worker_id][a_name] for worker_id in weights]
+        merged_b, merged_a, singular = _rank_r_factors(target_left, target_right, rank)
+        total = float(singular.square().sum())
+        tail = float(singular[rank:].square().sum())
+        errors.append((tail, total))
+        aggregate[b_name] = merged_b - theta[b_name]
+        aggregate[a_name] = merged_a - theta[a_name]
+
+        delta_left = [*target_left, theta[b_name]]
+        delta_right = [*target_right, -theta[a_name]]
+        velocity_b, velocity_a, _ = _rank_r_factors(
+            [mu * velocity[b_name], *(-part for part in delta_left)], [velocity[a_name], *delta_right], rank
+        )
+        next_velocity[b_name], next_velocity[a_name] = velocity_b, velocity_a
+        new_theta[b_name], new_theta[a_name], _ = _rank_r_factors(
+            [theta[b_name], -lr * mu * velocity_b, *(lr * part for part in delta_left)],
+            [theta[a_name], velocity_a, *delta_right],
+            rank,
+        )
+    return errors
+
+
+def _factor_merge_error(
+    workers: Mapping[int, Mapping[str, torch.Tensor]],
+    weights: Mapping[int, float],
+    merged: Mapping[str, torch.Tensor],
+    a_name: str,
+    b_name: str,
+) -> tuple[float, float]:
+    """``(||P - B A||_F^2, ||P||_F^2)`` for the target ``P = sum_k w_k B_k A_k`` and merged factors ``(B, A)``, from one
+    stacked QR per side."""
+    roots = [math.sqrt(weights[worker_id]) for worker_id in weights]
+    left = [root * workers[worker_id][b_name] for root, worker_id in zip(roots, weights, strict=True)]
+    right = [root * workers[worker_id][a_name] for root, worker_id in zip(roots, weights, strict=True)]
+    width = sum(part.size(1) for part in left)
+    r_left, r_right = _stacked_qr_r([*left, merged[b_name]], [*right, merged[a_name]])
+    target = r_left[:, :width] @ r_right[:, :width].T
+    difference = target - r_left[:, width:] @ r_right[:, width:].T
+    return float(difference.square().sum()), float(target.square().sum())
+
+
+def _product_error_metrics(errors: list[tuple[float, float]]) -> dict[str, float | int]:
+    """The relative Frobenius error of the merged LoRA products over every pair, and the worst single pair."""
+    squared_error = sum(error for error, _ in errors)
+    squared_norm = sum(norm for _, norm in errors)
+    worst = max(
+        (math.sqrt(error) / (math.sqrt(norm) + _PRODUCT_ERROR_EPS) for error, norm in errors),
+        default=0.0,
+    )
+    return {
+        "lora_pair_count": len(errors),
+        "lora_product_merge_error": math.sqrt(squared_error) / (math.sqrt(squared_norm) + _PRODUCT_ERROR_EPS),
+        "lora_product_merge_error_max": worst,
+    }
 
 
 def _pairwise_cosines(

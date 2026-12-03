@@ -92,6 +92,7 @@ for a separate fault, so that one fault matches one item.
 | `request_timeout` | `30` s | Per-phase HTTP timeout (`connect`, `read`, `write`, `pool`) of one attempt; the cap across retries is under [Failures](#failures) |
 | `max_retries` | `4` | Number of retries of one request ([Failures](#failures)) |
 | `max_concurrency` | `8` | Maximum completions with a request in progress, per scorer (one scorer per rank or Ray actor) |
+| `requests_per_second` | unset | Minimum spacing of request starts, `1 / requests_per_second` s, per scorer; unset = no pacing ([Failures](#failures)) |
 | `on_error` | `invalid` | Reward of a completion without a score ([Outages](README.md#outages)) |
 
 ## Failures
@@ -103,10 +104,13 @@ reaches the server. Client errors such as `400`, `401` and `403` also fail immed
 8 s, with a 1 s floor on `429`), and `Retry-After` is ignored.
 
 Requests in flight reach `max_concurrency` × terms × scorers: one scorer per trainer rank on the online arm, one per
-Ray actor on the environment arm. Halo applies no request-rate limit of its own. A completion keeps its slot while it
-waits between attempts, and Halo caps each `POST /api/events` call across all retries at
-`request_timeout × (max_retries + 1) + 8 × max_retries` s (`182` s at the defaults). On the environment arm that time
-counts against `episode_timeout` ([Settlement](README.md#settlement)).
+Ray actor on the environment arm. `requests_per_second` paces each scorer: every `POST /api/events` waits until at
+least `1 / requests_per_second` s after the previous one started, so a burst is spread out before it can meet a `429`.
+The SDK's own retries are not paced, and the rate is per scorer, so the account sees it times terms × scorers. A
+completion keeps its slot while it waits for the pacer or between attempts. Halo caps each `POST /api/events` call
+across all retries at `request_timeout × (max_retries + 1) + 8 × max_retries` s (`182` s at the defaults), not
+counting the pacing wait. On the environment arm that time counts against `episode_timeout`
+([Settlement](README.md#settlement)).
 
 A completion gets no score when:
 

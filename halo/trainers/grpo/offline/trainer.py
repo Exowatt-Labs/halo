@@ -76,7 +76,7 @@ from halo.trainers.grpo.objective.offline_loss import (
     offline_loss_normalizer,
     offline_token_objective,
 )
-from halo.trainers.grpo.objective.tree_cgc_dapo import TreeCGCDAPOLoss
+from halo.trainers.grpo.objective.tree_cgc_dapo import TreeAuxCounts, TreeCGCDAPOLoss
 from halo.trainers.grpo.offline.group_rows import tokenize_offline_splits
 from halo.trainers.grpo.offline.group_sampler import GroupedLoaderMixin
 from halo.trainers.grpo.offline.offline_rules import (
@@ -251,9 +251,12 @@ class OfflineGRPOTrainer(
             reject_tree_offline_options(args, parallelism_config)
         if args.precompute_peft_ref_logps and reference_mode is not ReferenceMode.ADAPTERS_OFF:
             raise ValueError("precompute_peft_ref_logps requires a PEFT-wrapped policy with adapters to disable")
-        self._precompute_reference = self.sweeps_run_start_reference(
-            model, self.beta, parallelism_config, peft=reference_mode is ReferenceMode.ADAPTERS_OFF
-        ) or args.precompute_peft_ref_logps
+        self._precompute_reference = (
+            self.sweeps_run_start_reference(
+                model, self.beta, parallelism_config, peft=reference_mode is ReferenceMode.ADAPTERS_OFF
+            )
+            or args.precompute_peft_ref_logps
+        )
         reject_unsupported_reference_input(
             train_dataset,
             eval_dataset,
@@ -286,9 +289,7 @@ class OfflineGRPOTrainer(
             self._tree_full_form = resolve_tree_full_form(model.config, attn_implementation, requested_form)
             reject_unsupported_tree_attention(model.config, attn_implementation, self._tree_full_form)
             install_tree_attention(model, self._tree_full_form)
-            warm_tree_attention_kernels(
-                model, dtype=next(model.parameters()).dtype, full_form=self._tree_full_form
-            )
+            warm_tree_attention_kernels(model, dtype=next(model.parameters()).dtype, full_form=self._tree_full_form)
             if args.predictor_gather_lm_head:
                 try:
                     if hidden_state_backbone(model) is None:
@@ -312,10 +313,20 @@ class OfflineGRPOTrainer(
             cgc_margin_weight=args.cgc_margin_weight,
             cgc_margin_beta=args.cgc_margin_beta,
             cgc_target_margin=args.cgc_target_margin,
+            cgc_margin_gap_scale=args.cgc_margin_gap_scale,
             cgc_sft_weight=args.cgc_sft_weight,
             cgc_sft_best_only=args.cgc_sft_best_only,
             cgc_sft_advantage_floor=args.cgc_sft_advantage_floor,
+            cgc_sft_epsilon=args.cgc_sft_epsilon,
+            cgc_sft_temperature=args.cgc_sft_temperature,
+            cgc_sft_gap_scale=args.cgc_sft_gap_scale,
+            cgc_sft_min_weight=args.cgc_sft_min_weight,
             cgc_hard_negative_mode=args.cgc_hard_negative_mode,
+            cgc_listnet_weight=args.cgc_listnet_weight,
+            cgc_listnet_reward_temperature=args.cgc_listnet_reward_temperature,
+            cgc_listnet_beta=args.cgc_listnet_beta,
+            cgc_listnet_score=args.cgc_listnet_score,
+            cgc_replay_weight=args.cgc_replay_weight,
         )
         dist_kwargs = self._init_distributed_config(
             kwargs,
@@ -333,7 +344,9 @@ class OfflineGRPOTrainer(
             )
         else:
             data_collator = (
-                OfflineGRPOCPDataCollatorWithPadding(pad_token_id=self.padding_value, cp_size=parallelism_config.cp_size)
+                OfflineGRPOCPDataCollatorWithPadding(
+                    pad_token_id=self.padding_value, cp_size=parallelism_config.cp_size
+                )
                 if parallelism_config.is_cp_mode
                 else OfflineGRPODataCollatorWithPadding(pad_token_id=self.padding_value)
             )
@@ -469,7 +482,9 @@ class OfflineGRPOTrainer(
         head = output_embeddings() if callable(output_embeddings) else None
         text_model_config = getattr(model.config, "text_config", model.config)
         head_weight = getattr(head, "weight", None)
-        vocab_size = head_weight.shape[0] if head_weight is not None else getattr(text_model_config, "vocab_size", None)
+        vocab_size = (
+            head_weight.shape[0] if head_weight is not None else getattr(text_model_config, "vocab_size", None)
+        )
         if vocab_size is None:
             raise ValueError(
                 f"Tree Offline GRPO full-logits fallback cannot verify its memory bound: "
@@ -520,50 +535,38 @@ class OfflineGRPOTrainer(
         whose runner divides by :meth:`_pp_step_normalizer`."""
         if self._pp_runner is not None or not batch_samples:
             return None
+        token_counts = torch.cat([self._row_loss_token_counts(batch).to(device) for batch in batch_samples])
+        group_sizes = torch.cat([batch["group_size"].to(device) for batch in batch_samples])
+        if _tree_packing_enabled(self):
+            # Replay SFT takes single-completion groups out of the policy-gradient denominator.
+            policy_rows = self._tree_objective.policy_rows(group_sizes)
+            if policy_rows is not None:
+                token_counts, group_sizes = token_counts[policy_rows], group_sizes[policy_rows]
         step_normalizer = offline_loss_normalizer(
-            torch.cat([self._row_loss_token_counts(batch).to(device) for batch in batch_samples]),
-            torch.cat([batch["group_size"].to(device) for batch in batch_samples]),
+            token_counts,
+            group_sizes,
             loss_type=self.loss_type,
             max_completion_length=self.max_completion_length,
         )
         if not _tree_packing_enabled(self):
             return self._replica_mean_across_ranks(step_normalizer) / len(batch_samples)
 
-        margin_count = torch.stack([self._tree_margin_group_count(batch).to(device) for batch in batch_samples]).sum()
-        sft_count = torch.stack(
-            [self._tree_sft_token_mask(batch).sum(dtype=torch.float32).to(device) for batch in batch_samples]
-        ).sum()
-        reduced = self._replica_mean_across_ranks(torch.stack((step_normalizer, margin_count, sft_count))) / len(
-            batch_samples
-        )
-        self._tree_step_normalizers = {"margin": reduced[1], "sft": reduced[2], "microbatches": len(batch_samples)}
+        aux = torch.stack([self._tree_aux_counts(batch).stacked().to(device) for batch in batch_samples]).sum(dim=0)
+        reduced = self._replica_mean_across_ranks(torch.cat((step_normalizer.reshape(1), aux))) / len(batch_samples)
+        self._tree_step_normalizers = (TreeAuxCounts.from_stacked(reduced[1:]), len(batch_samples))
         self._tree_step_normalizer_cursor = 0
         return reduced[0]
 
-    def _tree_sft_token_mask(self, batch: dict[str, Any]) -> torch.Tensor:
-        """The SFT token mask shared with TreeCGCDAPOLoss, including best-only group selection when requested."""
-        rewards = batch["reward"].float()
-        groups = batch["branch_group_index"]
-        selected = batch["advantage"] > self.args.cgc_sft_advantage_floor
-        if self.args.cgc_sft_best_only and groups.numel():
-            group_count = int(batch["tree_group_count"])
-            maximum = torch.full((group_count,), -torch.inf, dtype=torch.float32, device=rewards.device)
-            minimum = torch.full((group_count,), torch.inf, dtype=torch.float32, device=rewards.device)
-            maximum.scatter_reduce_(0, groups, rewards, reduce="amax", include_self=True)
-            minimum.scatter_reduce_(0, groups, rewards, reduce="amin", include_self=True)
-            selected = selected & (rewards == maximum[groups]) & (maximum[groups] > minimum[groups])
-        return batch["completion_mask"].bool() & selected.unsqueeze(1)
-
-    @staticmethod
-    def _tree_margin_group_count(batch: dict[str, Any]) -> torch.Tensor:
-        """Number of non-degenerate reward groups in this already-grouped tree microbatch."""
-        group_count = int(batch["tree_group_count"])
-        group_ids, rewards = batch["branch_group_index"], batch["reward"]
-        maximum = torch.full((group_count,), -torch.inf, dtype=torch.float32, device=rewards.device)
-        minimum = torch.full((group_count,), torch.inf, dtype=torch.float32, device=rewards.device)
-        maximum.scatter_reduce_(0, group_ids, rewards.float(), reduce="amax", include_self=True)
-        minimum.scatter_reduce_(0, group_ids, rewards.float(), reduce="amin", include_self=True)
-        return (maximum > minimum).sum(dtype=torch.float32)
+    def _tree_aux_counts(self, batch: dict[str, Any]) -> TreeAuxCounts:
+        """One tree micro-batch's raw auxiliary denominators, counted by the objective that divides by them."""
+        return self._tree_objective.aux_counts(
+            batch["completion_mask"],
+            batch["advantage"],
+            batch["reward"],
+            batch["branch_group_index"],
+            batch["group_size"],
+            batch["tree_group_count"],
+        )
 
     def _row_loss_token_counts(self, batch: dict[str, torch.Tensor]) -> torch.Tensor:
         """Each row's supervised-token count, as the loss counts it: from the full-row labels every CP rank holds."""
@@ -634,7 +637,7 @@ class OfflineGRPOTrainer(
             with torch.no_grad(), self._reference_policy() as reference:
                 ref_logps = self._tree_per_token_logps(reference, inputs)
 
-        margin_normalizer, sft_normalizer = self._take_tree_aux_normalizers(normalizer)
+        aux_normalizers = self._take_tree_aux_normalizers(normalizer)
         loss, values = self._tree_objective(
             logps,
             inputs["completion_mask"],
@@ -644,8 +647,7 @@ class OfflineGRPOTrainer(
             inputs["group_size"],
             ref_logps,
             normalizer=normalizer,
-            margin_normalizer=margin_normalizer,
-            sft_normalizer=sft_normalizer,
+            aux_normalizers=aux_normalizers,
             group_count=inputs["tree_group_count"],
             flat_token_count=inputs["flat_token_count"],
             tree_token_count=inputs["tree_token_count"],
@@ -653,16 +655,18 @@ class OfflineGRPOTrainer(
         self._record_tree_metrics(values, inputs)
         return loss
 
-    def _take_tree_aux_normalizers(self, normalizer):
+    def _take_tree_aux_normalizers(self, normalizer) -> TreeAuxCounts | None:
+        """This micro-batch's shares of the step's auxiliary denominators; ``None`` (local normalization) for an
+        evaluation batch, which the train loop hands no step share."""
         pending = self._tree_step_normalizers
         if normalizer is None or pending is None:
-            return None, None
-        margin, sft = pending["margin"], pending["sft"]
+            return None
+        shares, microbatches = pending
         self._tree_step_normalizer_cursor += 1
-        if self._tree_step_normalizer_cursor >= pending["microbatches"]:
+        if self._tree_step_normalizer_cursor >= microbatches:
             self._tree_step_normalizers = None
             self._tree_step_normalizer_cursor = 0
-        return margin, sft
+        return shares
 
     def _tree_per_token_logps(self, model, inputs):
         if self._tree_predictor_gather:
@@ -718,6 +722,15 @@ class OfflineGRPOTrainer(
         metrics.mean("cgc_sft_loss", values["cgc_sft_loss"])
         metrics.mean("kl_loss", values["kl_loss"])
         metrics.mean("margin_gap", values["margin_gap"], weight=values["margin_group_count"])
+        if "sft_effective_branches" in values:
+            metrics.mean(
+                "sft_effective_branches", values["sft_effective_branches"], weight=values["sft_anchor_group_count"]
+            )
+        if "listnet_loss" in values:
+            metrics.mean("listnet_loss", values["listnet_loss"])
+            metrics.fraction("listnet_top1_agreement", values["listnet_top1_agreement"], values["listnet_group_count"])
+        if "replay_loss" in values:
+            metrics.mean("replay_loss", values["replay_loss"])
         metrics.fraction("tree_compression_ratio", inputs["flat_token_count"], inputs["tree_token_count"])
 
     def _compute_cp_loss_inner(self, model, inputs, normalizer=None):

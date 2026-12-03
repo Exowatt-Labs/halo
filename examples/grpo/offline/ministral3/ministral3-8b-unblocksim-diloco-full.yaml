@@ -2,12 +2,12 @@
 # The Modal launcher replaces dataset/output_dir per worker and assigns a disjoint 800-group shard.
 # With tree_packing, per_device_train_batch_size counts prompt groups: 2 groups × 2 accumulation = 4 groups/step.
 # See agent-docs/models/ministral3.md and agent-docs/training-methods/grpo/offline.md.
+# Launch: python scripts/training/grpo/offline.py <this config>
 
 model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
 use_liger_kernel: false
 
 dataset: /workspace/unblocksim/data_full/train_offline_grpo.jsonl
-test_size: null
 system_prompt: "You choose a bounded robotic recovery action from measured telemetry. Return exactly one JSON object with action, params, and reason. No markdown or outside text."
 prompt_suffix: "\nReturn only the required JSON object. Do not include analysis or markdown."
 
@@ -24,8 +24,6 @@ lr_scheduler_type: cosine
 warmup_steps: 20
 max_prompt_length: null
 max_completion_length: 512
-bf16: true
-disable_dropout: true
 attn_implementation: flash_attention_2
 
 use_peft: true
@@ -35,27 +33,20 @@ lora_dropout: 0.0
 lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
 
 loss_type: dapo
-policy_gradient_formulation: prob_weighted
 kl_beta: 0.04
 tree_packing: true
-tree_full_form: auto
-predictor_gather_lm_head: true
 cgc_margin_weight: 0.25
 cgc_margin_beta: 1.5
 cgc_target_margin: 0.4
 cgc_sft_weight: 1.0
 cgc_sft_best_only: true
-cgc_sft_advantage_floor: 0.0
 cgc_hard_negative_mode: hard_neg
 
-eval_strategy: "no"
 save_strategy: "no"
 logging_steps: 10
-report_to: none
 remove_unused_columns: false
-dataloader_drop_last: false
 dataloader_num_workers: 2
 dataset_num_proc: 4
-output_dir: /mnt/halo/runs/diloco/unblocksim-full/workers/worker_00/trainer
+output_dir: checkpoints/offline-grpo-ministral3-8b-unblocksim-diloco-full
 seed: 17
 data_seed: 17

@@ -4,8 +4,9 @@ over ``POST /api/events``."""
 from __future__ import annotations
 
 import asyncio
+import time
 import uuid
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from typing import TYPE_CHECKING
 
 from halo.env import env_str
@@ -70,10 +71,37 @@ def conversation_events(sample: ScoringSample, view: View) -> tuple[list[Event],
     return events, policy_ids
 
 
+class RequestPacer:
+    """Spaces request starts at least ``1 / rate`` seconds apart: each caller reserves the next free start before it
+    awaits, so concurrent callers queue in arrival order without a lock and the pacer binds to no event loop."""
+
+    def __init__(
+        self,
+        rate: float,
+        *,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], Awaitable[object]] = asyncio.sleep,
+    ) -> None:
+        if not rate > 0:
+            raise ValueError(f"request rate must be positive, got {rate!r}")
+        self.interval = 1.0 / rate
+        self._clock = clock
+        self._sleep = sleep
+        self._next_start = -float("inf")
+
+    async def wait(self) -> None:
+        now = self._clock()
+        start = max(now, self._next_start)
+        self._next_start = start + self.interval
+        if start > now:
+            await self._sleep(start - now)
+
+
 class WhiteCircleScorer(Scorer):
     """One request per sample, so no completion is checked against another's conversation; a conversation over
     :data:`MAX_EVENTS_PER_REQUEST` events goes in consecutive requests under one ``external_session_id``. The key is
-    read from :data:`API_KEY_VARIABLE` when the client is built and lives only in the SDK client."""
+    read from :data:`API_KEY_VARIABLE` when the client is built and lives only in the SDK client. With the term's
+    ``requests_per_second`` set, every ``POST /api/events`` first waits on one :class:`RequestPacer` for the scorer."""
 
     term_type = WhiteCircleTerm
     term: WhiteCircleTerm
@@ -83,6 +111,8 @@ class WhiteCircleScorer(Scorer):
         super().__init__(term)
         require_whitecircle()
         _api_key()
+        rate = term.requests_per_second
+        self._pacer = RequestPacer(rate) if rate is not None else None
 
     @property
     def metric_keys(self) -> tuple[str, ...]:
@@ -105,6 +135,8 @@ class WhiteCircleScorer(Scorer):
             )
             for start in range(0, len(events), MAX_EVENTS_PER_REQUEST):
                 chunk = events[start : start + MAX_EVENTS_PER_REQUEST]
+                if self._pacer is not None:
+                    await self._pacer.wait()
                 try:
                     async with asyncio.timeout(deadline):
                         batch = await client.events.check_many(chunk, external_session_id=session)

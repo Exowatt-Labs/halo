@@ -2,6 +2,7 @@
 # The dataset is JSONL with prompt, completions, rewards, and optional metadata. A string prompt becomes one user turn;
 # each string completion becomes one assistant turn. The Modal POC overrides dataset/output paths on the Volume.
 # Eight flat rows match one tree group only when each prompt has eight completions; the POC checks the dataset.
+# Launch: python scripts/training/grpo/offline.py <this config>
 
 model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
 use_liger_kernel: false
@@ -11,7 +12,6 @@ dataset:
 test_size: 0.05
 
 per_device_train_batch_size: 8
-per_device_eval_batch_size: 8
 gradient_accumulation_steps: 1
 num_train_epochs: 1.0
 gradient_checkpointing: true
@@ -23,8 +23,6 @@ lr_scheduler_type: cosine
 warmup_steps: 10
 max_prompt_length: 1024
 max_completion_length: 512
-bf16: true
-disable_dropout: true
 attn_implementation: flash_attention_2
 
 use_peft: true
@@ -34,23 +32,15 @@ lora_dropout: 0.0
 lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
 
 loss_type: dapo
-policy_gradient_formulation: prob_weighted
-kl_beta: 0.0
-tree_packing: false
-cgc_margin_weight: 0.0
-cgc_sft_weight: 0.0
 
 eval_strategy: steps
 eval_steps: 50
-save_strategy: steps
 save_steps: 100
 save_total_limit: 2
 save_only_model: true
 logging_steps: 1
 logging_first_step: true
-report_to: none
 remove_unused_columns: false
-dataloader_drop_last: false
 dataloader_num_workers: 2
 output_dir: checkpoints/offline-grpo-ministral3-8b-unblocksim-flat-baseline
 seed: 17

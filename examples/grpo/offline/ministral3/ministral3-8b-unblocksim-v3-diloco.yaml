@@ -1,0 +1,76 @@
+# Tree-CGC-DAPO v3 — Ministral 3 8B, LoRA, four H100 DiLoCo workers.
+# A DiLoCo launcher replaces dataset/output_dir per worker and assigns each a disjoint group shard.
+# The JSONL mixes UnblockSim groups (several scored completions) with general-capability replay rows (one completion
+# and a placeholder reward): every prompt is a message list that carries its own system turn, so system_prompt stays
+# unset (null, its default) and the rows render as stored, with no prompt_suffix. Size-1 replay groups train only
+# through cgc_replay_weight, so drop_degenerate_groups stays false. The DiLoCo outer merge for these LoRA workers is
+# aggregation: lora_stack_svd.
+# With tree_packing, per_device_train_batch_size counts prompt groups: 2 groups × 2 accumulation = 4 groups/step.
+# See agent-docs/models/ministral3.md and agent-docs/training-methods/grpo/offline.md#tree-cgc-dapo-v3.
+# Launch: python scripts/training/grpo/offline.py <this config>
+
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+use_liger_kernel: false
+
+dataset: /workspace/unblocksim/data_v3/train_offline_grpo.jsonl
+
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 2
+num_train_epochs: 2.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 4.0e-5
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 20
+max_prompt_length: null
+max_completion_length: 512
+attn_implementation: flash_attention_2
+
+# Ministral 3 adapters must be scoped to the text tower; a bare list of projection names also hits the vision tower.
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+loss_type: dapo
+# k3 KL to the adapter-disabled base; it also loads the reference log-probs the ref_ratio ListNet score reads.
+kl_beta: 0.04
+tree_packing: true
+
+# Full-group ListNet over every branch of each non-degenerate group, scored by the summed log-ratio to the reference,
+# at the default temperatures (cgc_listnet_reward_temperature: 0.1, cgc_listnet_beta: 1.0); the examples test refuses
+# a line that restates a default.
+cgc_listnet_weight: 0.5
+cgc_listnet_score: ref_ratio
+
+# Soft best-only SFT anchor: branches within 0.03 reward of the best share the group's anchor (Boltzmann, T = 0.02),
+# gated by the reward gap to the best branch outside that set (ramps smoothly from 0.15 at gap = 0.03 to 1.0 at >= 0.20).
+cgc_sft_weight: 0.5
+cgc_sft_best_only: true
+cgc_sft_epsilon: 0.03
+cgc_sft_temperature: 0.02
+cgc_sft_gap_scale: 0.20
+cgc_sft_min_weight: 0.15
+
+# Counterfactual margin against the most likely lower-reward branch, scaled by the pair's reward gap.
+cgc_margin_weight: 0.10
+cgc_margin_beta: 1.5
+cgc_target_margin: 0.4
+cgc_margin_gap_scale: 0.10
+cgc_hard_negative_mode: hard_neg
+
+# Token-mean NLL on single-completion replay groups; they leave the DAPO/KL terms and the DAPO denominator.
+cgc_replay_weight: 0.5
+
+save_strategy: "no"
+logging_steps: 10
+remove_unused_columns: false
+dataloader_num_workers: 2
+dataset_num_proc: 4
+output_dir: checkpoints/offline-grpo-ministral3-8b-unblocksim-v3-diloco
+seed: 17
+data_seed: 17

@@ -2,20 +2,19 @@
 # Run from the repository root with scripts/competition/repro_tree_diloco.py inside the Halo image.
 # The runner resolves the small POC dataset and writes its worker configs, caches, logs and adapters under /tmp.
 # See agent-docs/models/ministral3.md and agent-docs/training-methods/grpo/offline.md.
+# Launch: python scripts/training/grpo/offline.py <this config>
 
 model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
 use_liger_kernel: false
 
 dataset:
   - unblocksim/data_full/train_poc_400.jsonl
-test_size: null
 system_prompt: "You choose a bounded robotic recovery action from measured telemetry. Return exactly one JSON object with action, params, and reason. No markdown or outside text."
 prompt_suffix: "\nReturn only the required JSON object. Do not include analysis or markdown."
 
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
 gradient_accumulation_steps: 1
-num_train_epochs: 1.0
 max_steps: 1
 gradient_checkpointing: true
 gradient_checkpointing_kwargs:
@@ -23,11 +22,8 @@ gradient_checkpointing_kwargs:
 learning_rate: 5.0e-06
 weight_decay: 0.01
 lr_scheduler_type: cosine
-warmup_steps: 0
 max_prompt_length: 1024
 max_completion_length: 512
-bf16: true
-disable_dropout: true
 attn_implementation: flash_attention_2
 
 use_peft: true
@@ -37,27 +33,17 @@ lora_dropout: 0.0
 lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
 
 loss_type: dapo
-policy_gradient_formulation: prob_weighted
-kl_beta: 0.0
 tree_packing: true
-tree_full_form: auto
-predictor_gather_lm_head: true
 cgc_margin_weight: 0.25
-cgc_margin_beta: 2.0
 cgc_target_margin: 0.6
 cgc_sft_weight: 0.15
-cgc_sft_advantage_floor: 0.0
 cgc_hard_negative_mode: hard_neg
 
-eval_strategy: "no"
 save_strategy: "no"
 save_only_model: true
 logging_steps: 1
 logging_first_step: true
-report_to: "none"
 remove_unused_columns: false
-dataloader_drop_last: false
-dataloader_num_workers: 0
-output_dir: /tmp/halo-unblocksim-repro/worker-default
+output_dir: checkpoints/offline-grpo-ministral3-8b-unblocksim-smoke
 seed: 17
 data_seed: 17

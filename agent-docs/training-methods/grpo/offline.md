@@ -111,6 +111,23 @@ Offline GRPO tree mode selects FA2 on Hopper (H100/H200), using the `gather` for
 
 `OfflineGRPOTrainer` also accepts `extra_callbacks=[...]`; the offline script's `main(extra_callbacks=...)` exposes the same injection point for callbacks such as DiLoCo.
 
+### Tree-CGC-DAPO v3
+
+Four optional terms extend `TreeCGCDAPOLoss`. Each is off at its default, and with all of them off the loss, its gradient and its metrics are the v2 ones bit for bit. All are tree-mode only: set with `tree_packing: false`, the config refuses them. The full objective is `L = L_DAPO + kl_beta·L_k3 + cgc_listnet_weight·L_ListNet + cgc_sft_weight·L_SFT + cgc_margin_weight·L_margin + cgc_replay_weight·L_replay`.
+
+- **Soft best-only SFT anchor.** With `cgc_sft_best_only: true`, `cgc_sft_epsilon` widens the anchored set to the near-optimal branches `N_eps = {i : R* - R_i <= eps}` of each non-degenerate group. Above zero, it or `cgc_sft_temperature` splits the group's unit anchor mass over `N_eps` by `softmax((R_i - R*) / T)`, equally at `T = 0`. At both zero every maximal branch weighs 1, as in v2. `cgc_sft_gap_scale` scales a group's weights by `clip(Delta / scale, cgc_sft_min_weight, 1)`, where `Delta = R* - max_{j not in N_eps} R_j`, and drops a group whose branches all lie in `N_eps`. The anchor divides by the weighted token count `sum_i w_i·L_i`. These three knobs require `cgc_sft_best_only: true`, and `cgc_sft_min_weight` requires a gap scale, since each is otherwise a silent no-op. With `cgc_sft_epsilon` set, every gated group's gap exceeds epsilon, so the gate never falls below `epsilon / gap_scale`.
+- **Full-group ListNet.** `cgc_listnet_weight > 0` adds `KL(softmax(R / tau_R) || softmax(x / beta_L))` over every branch of each non-degenerate group, with `tau_R = cgc_listnet_reward_temperature` and `beta_L = cgc_listnet_beta`. It reuses the tree forward's log-probs, so it costs no extra forward. The branch score `x` is the summed completion log-prob (`cgc_listnet_score: sum`) or the summed log-ratio to the reference (`ref_ratio`). The reference log-probs exist only at `kl_beta > 0`, so the config refuses `ref_ratio` without it; a direct call without them falls back to `sum` with one warning. The gradient on a branch's score is `(p - q) / beta_L`, divided by the step's count of contributing groups. Tied and single-completion groups take no part.
+- **Margin gap gate.** `cgc_margin_gap_scale > 0` scales each group's margin loss by `clip((R_best - R_negative) / scale, 0, 1)`, the reward gap of the pair it contrasts.
+- **Replay SFT.** `cgc_replay_weight > 0` trains single-completion groups (`group_size == 1`), such as general-capability replay rows mixed into the same JSONL, by token-mean NLL over their tokens. It also takes those groups out of the policy-gradient and KL terms and out of the DAPO step denominator. Their token counts then never rescale the policy gradient of the multi-completion groups. Their rows need a placeholder reward, and `drop_degenerate_groups: true`, which would drop them, is refused. Rows whose prompt already carries its own system message render unchanged while `system_prompt` is unset.
+
+Each auxiliary term divides by its share of an optimizer-step-wide count, as the DAPO term does: non-degenerate groups for the margin and ListNet terms, `sum_i w_i·L_i` for the anchor, and replay tokens for replay SFT. Training logs `listnet_loss`, `listnet_top1_agreement` (the fraction of contrasted groups whose most likely branch has the maximal reward), `sft_effective_branches` (the mean `(sum w)^2 / sum w^2` over anchored groups, with a soft-anchor knob set) and `replay_loss` when the matching term is on. `examples/grpo/offline/ministral3/ministral3-8b-unblocksim-v3-diloco.yaml` turns all four on.
+
+### DiLoCo LoRA merge
+
+`halo.distributed.diloco` merges independent LoRA workers every `sync_every_steps` steps. `aggregation: lora_stack_svd` merges each matched `(lora_A, lora_B)` pair through its product, not factor by factor. The target `P = mean_k B_k A_k` is invariant to a worker's `(B G, G^-1 A)` gauge, which a factor mean is not. Its best rank-`r` approximation comes from two thin QRs of the stacked `[B_k]` and `[A_k]^T` and the SVD of a small `(K·r) x (K·r)` core. `sqrt(S)` is split evenly between the new `B` and `A`, and no dense `d_out x d_in` matrix is formed. Outer Nesterov momentum runs on products too: the velocity is kept as a rank-`r` factor pair, and each update is truncated back to rank `r`. Tensors outside a pair take the plain mean and the usual outer update. The merge re-gauges both factors every round, and the inner Adam moments kept from before it do not match the new gauge; `inner_opt_momentum_decay` sets how much of them to keep.
+
+Every aggregation logs `lora_product_merge_error`, `||P - B A||_F / ||P||_F` over all pairs, where `(B, A)` is the round's merged adapter before the outer step. It is computed from stacked QRs, never from dense products. `lora_stack_svd` leaves only its rank-`r` truncation error, and a factor mean also pays for any gauge mismatch between workers.
+
 ### MoE balancing
 
 `moe_balancing: aux_loss` warns and does nothing (a policy-gradient loss adds no router aux term), or raises at construction with `output_router_logits` on and a positive `router_aux_loss_coef`. `bias_update` works on a family whose bias exports ([Callbacks](../callbacks.md#balancingbiascallback)). The recipes set `none`.
@@ -183,6 +200,7 @@ Run `max_steps: 10` with `save_strategy: "no"` on a slice of the data first. A b
 Per-sample diagnostics, split by advantage sign, once per log step:
 
 - `{positive,negative}/{logps,pg_objective,kl,ref_logps}_{mean,std,min,max,range}`, plus the pre-clamp `negative/*_unclamped_*`. `kl` and `ref_logps` exist only at `kl_beta > 0`.
+- Tree mode logs `dapo_loss`, `cgc_margin_loss`, `cgc_sft_loss`, `kl_loss`, `margin_gap` and `tree_compression_ratio`, plus the [v3 metrics](#tree-cgc-dapo-v3) of the terms that are on.
 - `min_log_prob_restriction`: the live clamp floor.
 - Evaluation prefixes every key with `eval_`.
 
