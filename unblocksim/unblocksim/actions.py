@@ -324,7 +324,19 @@ class Runtime:
     def move(self, target: np.ndarray, *, speed: float, rotation: np.ndarray | None = None, contact: bool = False) -> float:
         """Track a straight Cartesian segment with a smooth joint-space schedule; returns the final position error."""
         target = np.asarray(target, dtype=float)
+        if not np.all(np.isfinite(target)):
+            return float("inf")
+        target = np.array(
+            (
+                float(np.clip(target[0], -1.2, 1.2)),
+                float(np.clip(target[1], -1.2, 1.2)),
+                float(np.clip(target[2], 0.45, 1.15)),
+            ),
+            dtype=float,
+        )
         start = self.ee_pos()
+        if not np.all(np.isfinite(start)):
+            return float("inf")
         r0 = self.ee_rot()
         r1 = r0 if rotation is None else np.asarray(rotation, dtype=float)
         if rotation is not None:
@@ -336,7 +348,7 @@ class Runtime:
         distance = float(np.linalg.norm(target - start))
         if distance > 1e-6:
             self.last_direction = (target - start) / distance
-        pieces = max(1, math.ceil(distance / 0.03), math.ceil(float(np.linalg.norm(rotvec)) / 0.12))
+        pieces = min(64, max(1, math.ceil(distance / 0.03), math.ceil(float(np.linalg.norm(rotvec)) / 0.12)))
         q_prev = self.d.qpos[self.arm_q].copy()
         path = [self.d.ctrl[self.arm_act].copy()]
         for index in range(1, pieces + 1):
@@ -352,7 +364,15 @@ class Runtime:
                 path = [q0 + (alt - q0) * (index / pieces) for index in range(pieces + 1)]
         linear = (CONTACT_SPEED_MPS if contact else FREE_SPEED_MPS) * speed
         joint_span = float(np.max(np.abs(path[-1] - path[0])))
-        duration = max(distance / max(linear, 1e-3), joint_span / (2.2 * speed), float(np.linalg.norm(rotvec)) / (1.4 * speed), 0.08)
+        duration = min(
+            6.0,
+            max(
+                distance / max(linear, 1e-3),
+                joint_span / (2.2 * speed),
+                float(np.linalg.norm(rotvec)) / (1.4 * speed),
+                0.08,
+            ),
+        )
         steps = max(2, int(duration / self.m.opt.timestep))
         path_arr = np.array(path)
         for k in range(steps):
@@ -620,7 +640,9 @@ def _record_slip(rt: Runtime) -> None:
 def _clear_height(rt: Runtime, lift: float) -> float:
     """Retreat height after opening: ``lift`` above the hand and the fingertips clear of the target's top."""
     top = float(geo.aabb_union(rt.target_boxes())[1][2])
-    return max(rt.ee_pos()[2] + lift, top + 0.045)
+    if not math.isfinite(top):
+        top = 0.72
+    return min(1.08, max(rt.ee_pos()[2] + lift, top + 0.045))
 
 
 def _release_and_retreat(rt: Runtime, prof: dict[str, float], lift: float = 0.06) -> None:
