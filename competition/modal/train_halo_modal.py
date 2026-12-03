@@ -33,7 +33,8 @@ import modal
 HALO_VERSION = "1.3.0"
 VOLUME_PATH = "/mnt/halo"
 RUNS_PATH = f"{VOLUME_PATH}/runs/diloco"
-REPO_ROOT = Path(__file__).resolve().parents[2]
+_THIS_FILE = Path(__file__).resolve()
+REPO_ROOT = _THIS_FILE.parents[2] if len(_THIS_FILE.parents) > 2 else Path("/opt/halo-src")
 TRAIN_CONFIG = REPO_ROOT / "examples/grpo/offline/ministral3/ministral3-8b-unblocksim-diloco-full.yaml"
 TRAIN_DATA = REPO_ROOT / "unblocksim/data_full/train_offline_grpo.jsonl"
 OFFLINE_SCRIPT = REPO_ROOT / "scripts/training/grpo/offline.py"
