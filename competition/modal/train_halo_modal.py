@@ -270,7 +270,6 @@ def diloco_worker(run_id: str, worker_id: int, worker_runtime_seconds: int) -> d
     """Run one H100 worker with its dataset shard and explicitly published DiLoCo volume state."""
     worker_started = time.monotonic()
     import importlib.util  # noqa: PLC0415
-    import runpy  # noqa: PLC0415 -- training dependencies live in the remote Halo image.
 
     for path_entry in ("/opt/halo-src/unblocksim", "/opt/halo-src"):
         sys.path[:] = [path_entry, *(entry for entry in sys.path if entry != path_entry)]
@@ -279,7 +278,6 @@ def diloco_worker(run_id: str, worker_id: int, worker_runtime_seconds: int) -> d
         raise RuntimeError(f"Expected overlay halo from /opt/halo-src/halo, resolved {spec!r}")
 
     import yaml  # noqa: PLC0415
-    from transformers import Trainer  # noqa: PLC0415
 
     from halo.distributed.diloco import (  # noqa: PLC0415
         DiLoCoConfig,
@@ -322,18 +320,6 @@ def diloco_worker(run_id: str, worker_id: int, worker_runtime_seconds: int) -> d
         sync_config,
         store=ModalVolumeRoundStore(str(run_root), volume),
     )
-    original_init = Trainer.__init__
-    trainers: list[Trainer] = []
-    created = {"count": 0}
-
-    def init_with_diloco(self, *args, callbacks=None, **kwargs):
-        attached = list(callbacks or ())
-        if all(candidate is not callback for candidate in attached):
-            attached.append(callback)
-        created["count"] += 1
-        result = original_init(self, *args, callbacks=attached, **kwargs)
-        trainers.append(self)
-        return result
 
     script_path = Path("/opt/halo-src/scripts/training/grpo/offline.py")
     remaining_seconds = worker_runtime_seconds - (time.monotonic() - worker_started)
@@ -344,28 +330,24 @@ def diloco_worker(run_id: str, worker_id: int, worker_runtime_seconds: int) -> d
     old_argv = sys.argv
     os.chdir("/opt/halo-src")
     sys.argv = [str(script_path), str(config_path)]
-    Trainer.__init__ = init_with_diloco
     try:
-        try:
-            runpy.run_path(str(script_path), run_name="__main__")
-        except SystemExit as error:
-            if error.code not in (None, 0):
-                raise
-        if created["count"] != 1 or len(trainers) != 1:
-            raise RuntimeError(f"Expected exactly one Trainer with DiLoCo attached, observed {created['count']}.")
+        offline_spec = importlib.util.spec_from_file_location("halo_offline_grpo_script", script_path)
+        if offline_spec is None or offline_spec.loader is None:
+            raise ImportError(f"Unable to load offline GRPO script: {script_path}")
+        offline_module = importlib.util.module_from_spec(offline_spec)
+        offline_spec.loader.exec_module(offline_module)
+        offline_module.with_distributed_teardown(offline_module.main)(extra_callbacks=[callback])
     finally:
-        Trainer.__init__ = original_init
         sys.argv = old_argv
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, previous_alarm)
 
-    state = trainers[0].state
     worker_summary = {
         "run_id": run_id,
         "worker_id": worker_id,
         "status": "completed",
         "dataset_groups": group_count,
-        "global_step": int(state.global_step),
+        "global_step": int(callback._last_sync_step),
         "rounds": _jsonable(callback.metrics_history),
     }
     if len(callback.metrics_history) != EXPECTED_ROUNDS:
