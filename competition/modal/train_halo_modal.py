@@ -44,7 +44,7 @@ FULL_DATASET_GROUPS = 3200
 COMPLETIONS_PER_GROUP = 8
 GROUPS_PER_WORKER = FULL_DATASET_GROUPS // WORKER_COUNT
 GROUPS_PER_OPTIMIZER_STEP = 2 * 2
-OPTIMIZER_STEPS_PER_WORKER = GROUPS_PER_WORKER * 3 // GROUPS_PER_OPTIMIZER_STEP
+OPTIMIZER_STEPS_PER_WORKER = GROUPS_PER_WORKER * 2 // GROUPS_PER_OPTIMIZER_STEP
 SYNC_EVERY_STEPS = 50
 EXPECTED_ROUNDS = OPTIMIZER_STEPS_PER_WORKER // SYNC_EVERY_STEPS
 WORKER_FUNCTION_TIMEOUT_SECONDS = 3600
@@ -198,27 +198,34 @@ def _worker_runtime_seconds(max_total_cost_usd: float, worker_usd_per_hour: floa
 
 
 def _write_worker_shard(source: Path, destination: Path, worker_id: int) -> int:
-    """Write the deterministic worker_id::4 shard, preserving each source JSONL line byte-for-byte."""
-    rows = 0
-    selected = 0
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with source.open("rb") as source_file, destination.open("wb") as target_file:
-        for line in source_file:
+    """Write a deterministic family-balanced shard so every DiLoCo worker sees all 6 ID task families."""
+    import random  # noqa: PLC0415
+
+    raw_lines: list[bytes] = []
+    with source.open("rb") as source_file:
+        for index, line in enumerate(source_file):
             if not line.strip():
                 continue
             row = json.loads(line)
             completions, rewards = row.get("completions"), row.get("rewards")
             if not isinstance(row.get("prompt"), str) or not isinstance(completions, list) or not isinstance(rewards, list):
-                raise ValueError(f"Training row {rows} must contain a string prompt, completions, and rewards.")
+                raise ValueError(f"Training row {index} must contain a string prompt, completions, and rewards.")
             if len(completions) != COMPLETIONS_PER_GROUP or len(rewards) != COMPLETIONS_PER_GROUP:
                 raise ValueError(
-                    f"Training row {rows} has {len(completions)} completions and {len(rewards)} rewards; "
+                    f"Training row {index} has {len(completions)} completions and {len(rewards)} rewards; "
                     f"expected {COMPLETIONS_PER_GROUP} of each."
                 )
-            if rows % WORKER_COUNT == worker_id:
-                target_file.write(line if line.endswith(b"\n") else line + b"\n")
-                selected += 1
-            rows += 1
+            raw_lines.append(line if line.endswith(b"\n") else line + b"\n")
+    rows = len(raw_lines)
+    # Deterministic seeded shuffle breaks the 6-family round-robin parity (6 mod 4 = 2) so each worker gets IID shards.
+    order = list(range(rows))
+    random.Random(17).shuffle(order)
+    selected_indices = order[worker_id::WORKER_COUNT]
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open("wb") as target_file:
+        for idx in selected_indices:
+            target_file.write(raw_lines[idx])
+    selected = len(selected_indices)
     expected = FULL_DATASET_GROUPS // WORKER_COUNT
     if rows != FULL_DATASET_GROUPS or selected != expected:
         raise ValueError(
@@ -317,7 +324,7 @@ def diloco_worker(run_id: str, worker_id: int, worker_runtime_seconds: int) -> d
         round_timeout_seconds=180.0,
         inner_opt_momentum_decay=0.5,
         is_modal_volume=True,
-        intermediate_checkpoint_round=6,
+        intermediate_checkpoint_round=4,
     )
     callback = DiLoCoTrainerCallback(
         sync_config,
@@ -417,7 +424,7 @@ def finalize_diloco(run_id: str) -> dict[str, Any]:
         "round_count": EXPECTED_ROUNDS,
         "rounds": rounds,
         "worker_summaries": worker_summaries,
-        "intermediate_adapter": str(run_root / "round_0006" / "merged_adapter"),
+        "intermediate_adapter": str(run_root / "round_0004" / "merged_adapter"),
         "final_adapter": str(run_root / "final_adapter"),
     }
     _write_json(run_root / "diloco_summary.json", summary)
@@ -425,7 +432,7 @@ def finalize_diloco(run_id: str) -> dict[str, Any]:
     # Mirror final adapter, round-10 checkpoint, and summary into halo-runs for unified eval/storage.
     dest_root = Path(VOLUME_PATH) / "runs" / "diloco" / run_id
     dest_root.mkdir(parents=True, exist_ok=True)
-    for rel in ("final_adapter", "round_0006/merged_adapter"):
+    for rel in ("final_adapter", "round_0004/merged_adapter"):
         src = run_root / rel
         if src.is_dir():
             dst = dest_root / rel

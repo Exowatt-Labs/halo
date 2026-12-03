@@ -14,14 +14,14 @@ prompt_suffix: "\nReturn only the required JSON object. Do not include analysis 
 per_device_train_batch_size: 2
 per_device_eval_batch_size: 1
 gradient_accumulation_steps: 2
-num_train_epochs: 3.0
+num_train_epochs: 2.0
 gradient_checkpointing: true
 gradient_checkpointing_kwargs:
   use_reentrant: false
-learning_rate: 8.0e-5
+learning_rate: 4.0e-5
 weight_decay: 0.01
 lr_scheduler_type: cosine
-warmup_steps: 30
+warmup_steps: 20
 max_prompt_length: null
 max_completion_length: 512
 bf16: true
@@ -36,14 +36,14 @@ lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|
 
 loss_type: dapo
 policy_gradient_formulation: prob_weighted
-kl_beta: 0.0
+kl_beta: 0.04
 tree_packing: true
 tree_full_form: auto
 predictor_gather_lm_head: true
-cgc_margin_weight: 0.5
-cgc_margin_beta: 2.0
-cgc_target_margin: 0.8
-cgc_sft_weight: 0.5
+cgc_margin_weight: 0.25
+cgc_margin_beta: 1.5
+cgc_target_margin: 0.4
+cgc_sft_weight: 1.0
 cgc_sft_best_only: true
 cgc_sft_advantage_floor: 0.0
 cgc_hard_negative_mode: hard_neg
