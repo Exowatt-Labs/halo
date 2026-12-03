@@ -868,8 +868,7 @@ def _wait_for_clear(rt: Runtime, prof: dict[str, float]) -> None:
     if not moving:
         rt.wait(1.0)
         return
-    deadline = float(rt.d.time) + 11.0
-    while float(rt.d.time) < deadline:
+    for _ in range(220):  # 220 * 0.05s = 11.0s bounded even if MuJoCo resets d.time on NaN/Inf
         gate = [item for item in rt.relations(env) if item["kind"] == "moving"]
         if not any(item["intersects_carry_path"] or item["blocks_target_motion"] or item["encloses_goal"] for item in gate):
             break

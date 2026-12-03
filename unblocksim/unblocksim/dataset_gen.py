@@ -20,6 +20,7 @@ import argparse
 import hashlib
 import json
 import os
+import sys
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
@@ -301,9 +302,20 @@ def generate_dataset(
     started = time.perf_counter()
     records_by_split: dict[str, list[dict[str, Any]]] = {split: [] for split in SPLITS}
     if jobs:
+        completed = 0
+        total = len(jobs)
         with ProcessPoolExecutor(max_workers=workers) as executor:
             for record in executor.map(_worker, jobs, chunksize=1):
                 records_by_split[record["split"]].append(record)
+                completed += 1
+                if completed % 250 == 0 or completed == total:
+                    elapsed_now = time.perf_counter() - started
+                    rate = completed / max(elapsed_now, 1e-6)
+                    sys.stderr.write(
+                        f"[dataset_gen] {completed}/{total} ({100.0 * completed / total:.1f}%) "
+                        f"elapsed={elapsed_now:.1f}s rate={rate:.2f} scenes/s split={record['split']}\n"
+                    )
+                    sys.stderr.flush()
     elapsed = time.perf_counter() - started
     summary: dict[str, Any] = {
         "generator": "unblocksim v3",
