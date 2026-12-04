@@ -1,0 +1,1012 @@
+{
+  "files": {
+    "eval_id.jsonl": {
+      "rows": 400,
+      "sha256": "c39c9e3698ed5e02291c274cce0caeb8c0d4a69ff7f3a304f52b57745cf19634"
+    },
+    "eval_id_decisions.jsonl": {
+      "rows": 400,
+      "sha256": "079840e99d3cc48f508e3b4ead9e0542004143971aa38307c23c45b3ba8e83aa"
+    },
+    "eval_ood.jsonl": {
+      "rows": 360,
+      "sha256": "d56b8f9a9263b243065ad555ae4e6a173848ecee1aca40c7c73eb9567d5b092e"
+    },
+    "eval_ood_decisions.jsonl": {
+      "rows": 360,
+      "sha256": "80157c12612c5ff0ef592017df8046fbb8262546288685802959ad03613dfab6"
+    },
+    "eval_ood_dev.jsonl": {
+      "rows": 100,
+      "sha256": "9da812462a5b9b87d859ad790e53e68b87963230e7decd926ce92f479847ac03"
+    },
+    "eval_ood_dev_decisions.jsonl": {
+      "rows": 100,
+      "sha256": "b842c5cd7f1fffe641c8224ac1a331fcbd0da8b7b0e21ae1728c7b61e865bdc5"
+    },
+    "train_decisions.jsonl": {
+      "rows": 4000,
+      "sha256": "dd0decc463c8dd81ff5fe67aef0694f1e238d5a8e2b2d93d5904c5599bc5da3b"
+    },
+    "train_offline_grpo.jsonl": {
+      "rows": 4000,
+      "sha256": "fe025d8a9fb2e5c9ef9b515a6044f67f2f2eb5add47020554e1c10e1eb906b8f"
+    }
+  },
+  "generator": "unblocksim v3",
+  "groups_total": 4860,
+  "k_eval": 5,
+  "k_train": 3,
+  "per_family": {
+    "eval_id": 50,
+    "eval_ood": 120,
+    "eval_ood_dev": 100,
+    "train": 500
+  },
+  "rollouts_per_second": 92.76018077861995,
+  "rollouts_total_certified": 130400,
+  "seconds": 1405.775613042526,
+  "seed": 73021,
+  "seed_stride": 9973,
+  "split_families": {
+    "eval_id": [
+      "drawer_pull_obstructed",
+      "bin_pick_jam",
+      "peg_insertion_misaligned",
+      "block_unstack_slip",
+      "barrier_reach_transfer",
+      "shelf_place_tipover",
+      "hinged_lid_open",
+      "tethered_cable_pull"
+    ],
+    "eval_ood": [
+      "knob_cap_rotation",
+      "multistage_sort_reorient",
+      "fragile_stack_extract"
+    ],
+    "eval_ood_dev": [
+      "dual_obstacle_corridor"
+    ],
+    "train": [
+      "drawer_pull_obstructed",
+      "bin_pick_jam",
+      "peg_insertion_misaligned",
+      "block_unstack_slip",
+      "barrier_reach_transfer",
+      "shelf_place_tipover",
+      "hinged_lid_open",
+      "tethered_cable_pull"
+    ]
+  },
+  "split_seed_offsets": {
+    "eval_id": 100000000,
+    "eval_ood": 200000000,
+    "eval_ood_dev": 300000000,
+    "train": 0
+  },
+  "splits": {
+    "eval_id": {
+      "action_counts": {
+        "give_up_escalate": 110,
+        "push_clear_obstacle": 43,
+        "re_approach_high": 38,
+        "re_plan_alternate": 35,
+        "reduce_speed_compliant": 25,
+        "regrasp_offset": 59,
+        "retry": 45,
+        "wait_for_clear": 45
+      },
+      "action_percentages": {
+        "give_up_escalate": 27.5,
+        "push_clear_obstacle": 10.75,
+        "re_approach_high": 9.5,
+        "re_plan_alternate": 8.75,
+        "reduce_speed_compliant": 6.25,
+        "regrasp_offset": 14.75,
+        "retry": 11.25,
+        "wait_for_clear": 11.25
+      },
+      "attempts_ge_2": {
+        "feasible": 86,
+        "infeasible": 45
+      },
+      "family_action_counts": {
+        "barrier_reach_transfer": {
+          "give_up_escalate": 11,
+          "push_clear_obstacle": 4,
+          "re_approach_high": 5,
+          "re_plan_alternate": 20,
+          "reduce_speed_compliant": 0,
+          "regrasp_offset": 2,
+          "retry": 6,
+          "wait_for_clear": 2
+        },
+        "bin_pick_jam": {
+          "give_up_escalate": 14,
+          "push_clear_obstacle": 2,
+          "re_approach_high": 18,
+          "re_plan_alternate": 1,
+          "reduce_speed_compliant": 0,
+          "regrasp_offset": 9,
+          "retry": 2,
+          "wait_for_clear": 4
+        },
+        "block_unstack_slip": {
+          "give_up_escalate": 12,
+          "push_clear_obstacle": 13,
+          "re_approach_high": 0,
+          "re_plan_alternate": 0,
+          "reduce_speed_compliant": 0,
+          "regrasp_offset": 11,
+          "retry": 5,
+          "wait_for_clear": 9
+        },
+        "drawer_pull_obstructed": {
+          "give_up_escalate": 16,
+          "push_clear_obstacle": 3,
+          "re_approach_high": 0,
+          "re_plan_alternate": 0,
+          "reduce_speed_compliant": 9,
+          "regrasp_offset": 10,
+          "retry": 3,
+          "wait_for_clear": 9
+        },
+        "hinged_lid_open": {
+          "give_up_escalate": 9,
+          "push_clear_obstacle": 7,
+          "re_approach_high": 0,
+          "re_plan_alternate": 1,
+          "reduce_speed_compliant": 3,
+          "regrasp_offset": 14,
+          "retry": 13,
+          "wait_for_clear": 3
+        },
+        "peg_insertion_misaligned": {
+          "give_up_escalate": 10,
+          "push_clear_obstacle": 3,
+          "re_approach_high": 8,
+          "re_plan_alternate": 2,
+          "reduce_speed_compliant": 11,
+          "regrasp_offset": 1,
+          "retry": 7,
+          "wait_for_clear": 8
+        },
+        "shelf_place_tipover": {
+          "give_up_escalate": 16,
+          "push_clear_obstacle": 6,
+          "re_approach_high": 7,
+          "re_plan_alternate": 7,
+          "reduce_speed_compliant": 0,
+          "regrasp_offset": 7,
+          "retry": 4,
+          "wait_for_clear": 3
+        },
+        "tethered_cable_pull": {
+          "give_up_escalate": 22,
+          "push_clear_obstacle": 5,
+          "re_approach_high": 0,
+          "re_plan_alternate": 4,
+          "reduce_speed_compliant": 2,
+          "regrasp_offset": 5,
+          "retry": 5,
+          "wait_for_clear": 7
+        }
+      },
+      "family_feasible_rate": {
+        "barrier_reach_transfer": 0.78,
+        "bin_pick_jam": 0.72,
+        "block_unstack_slip": 0.76,
+        "drawer_pull_obstructed": 0.68,
+        "hinged_lid_open": 0.82,
+        "peg_insertion_misaligned": 0.8,
+        "shelf_place_tipover": 0.68,
+        "tethered_cable_pull": 0.56
+      },
+      "family_oracle_reward": {
+        "barrier_reach_transfer": 0.8820780267967973,
+        "bin_pick_jam": 0.852099960893879,
+        "block_unstack_slip": 0.868542768494147,
+        "drawer_pull_obstructed": 0.849746100600388,
+        "hinged_lid_open": 0.8615066347631228,
+        "peg_insertion_misaligned": 0.8660214472324143,
+        "shelf_place_tipover": 0.8665458760563589,
+        "tethered_cable_pull": 0.8447008797009476
+      },
+      "family_oracle_success_rate": {
+        "barrier_reach_transfer": 1.0,
+        "bin_pick_jam": 1.0,
+        "block_unstack_slip": 0.996,
+        "drawer_pull_obstructed": 1.0,
+        "hinged_lid_open": 0.996,
+        "peg_insertion_misaligned": 1.0,
+        "shelf_place_tipover": 1.0,
+        "tethered_cable_pull": 1.0
+      },
+      "feasible_groups": 290,
+      "groups": 400,
+      "infeasible_groups": 110,
+      "multi_acceptable_rate": 0.225,
+      "near_tie_gap": 0.01,
+      "near_tie_rate": 0.1,
+      "p_infeasible": 0.275,
+      "p_infeasible_given_zero_motion": 0.289544235924933,
+      "prompt_characters_mean": 3067.625,
+      "resample_rate": 0.23518164435946462,
+      "resample_reasons": {
+        "feasible_scene_without_reliable_solution": 97,
+        "nominal_attempt_succeeded": 26
+      },
+      "resampled_records": 86,
+      "resamples_total": 123,
+      "telemetry_means": {
+        "barrier_reach_transfer": {
+          "feasible": {
+            "ach_ang_rad": 0.05902564102564103,
+            "ach_lin_m": 0.15442820512820513,
+            "env_force_n": 43.284615384615385,
+            "grip_force_n": 24.133333333333333,
+            "n": 39,
+            "progress_ratio": 0.0010256410256410256,
+            "slip_m": 0.06346153846153846,
+            "track_err_m": 0.011556410256410255
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.09145454545454546,
+            "ach_lin_m": 0.016754545454545456,
+            "env_force_n": 19.227272727272727,
+            "grip_force_n": 19.39090909090909,
+            "n": 11,
+            "progress_ratio": 0.0007272727272727273,
+            "slip_m": 0.1950909090909091,
+            "track_err_m": 0.07267272727272728
+          }
+        },
+        "bin_pick_jam": {
+          "feasible": {
+            "ach_ang_rad": 0.05077777777777778,
+            "ach_lin_m": 0.134875,
+            "env_force_n": 34.86944444444444,
+            "grip_force_n": 15.947222222222223,
+            "n": 36,
+            "progress_ratio": 0.09469444444444444,
+            "slip_m": 0.04325277777777778,
+            "track_err_m": 0.02443888888888889
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.013785714285714287,
+            "ach_lin_m": 0.019114285714285716,
+            "env_force_n": 20.07857142857143,
+            "grip_force_n": 8.22857142857143,
+            "n": 14,
+            "progress_ratio": 0.00028571428571428574,
+            "slip_m": 0.1899785714285714,
+            "track_err_m": 0.07147857142857142
+          }
+        },
+        "block_unstack_slip": {
+          "feasible": {
+            "ach_ang_rad": 0.25142105263157893,
+            "ach_lin_m": 0.13092894736842106,
+            "env_force_n": 32.550000000000004,
+            "grip_force_n": 21.92105263157895,
+            "n": 38,
+            "progress_ratio": 0.004210526315789474,
+            "slip_m": 0.04246315789473684,
+            "track_err_m": 0.04655526315789473
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.049249999999999995,
+            "ach_lin_m": 0.021175,
+            "env_force_n": 25.974999999999998,
+            "grip_force_n": 18.383333333333333,
+            "n": 12,
+            "progress_ratio": 0.00225,
+            "slip_m": 0.17665833333333333,
+            "track_err_m": 0.060991666666666666
+          }
+        },
+        "drawer_pull_obstructed": {
+          "feasible": {
+            "ach_ang_rad": 0.0,
+            "ach_lin_m": 0.00793235294117647,
+            "env_force_n": 23.83529411764706,
+            "grip_force_n": 25.808823529411764,
+            "n": 34,
+            "progress_ratio": 0.06608823529411764,
+            "slip_m": 0.012758823529411765,
+            "track_err_m": 0.017576470588235294
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.0,
+            "ach_lin_m": 0.0002,
+            "env_force_n": 6.2125,
+            "grip_force_n": 11.375,
+            "n": 16,
+            "progress_ratio": 0.0,
+            "slip_m": 0.0337625,
+            "track_err_m": 0.1330125
+          }
+        },
+        "hinged_lid_open": {
+          "feasible": {
+            "ach_ang_rad": 0.06329268292682927,
+            "ach_lin_m": 0.009529268292682927,
+            "env_force_n": 15.485365853658536,
+            "grip_force_n": 25.419512195121953,
+            "n": 41,
+            "progress_ratio": 0.24295121951219512,
+            "slip_m": 0.011534146341463415,
+            "track_err_m": 0.008885365853658537
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.01711111111111111,
+            "ach_lin_m": 0.0,
+            "env_force_n": 6.622222222222222,
+            "grip_force_n": 15.02222222222222,
+            "n": 9,
+            "progress_ratio": 0.0,
+            "slip_m": 0.062011111111111114,
+            "track_err_m": 0.1244888888888889
+          }
+        },
+        "peg_insertion_misaligned": {
+          "feasible": {
+            "ach_ang_rad": 0.080125,
+            "ach_lin_m": 0.1649775,
+            "env_force_n": 41.8875,
+            "grip_force_n": 26.1775,
+            "n": 40,
+            "progress_ratio": 0.002475,
+            "slip_m": 0.0378175,
+            "track_err_m": 0.0103175
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.1798,
+            "ach_lin_m": 0.049819999999999996,
+            "env_force_n": 23.86,
+            "grip_force_n": 23.29,
+            "n": 10,
+            "progress_ratio": 0.0,
+            "slip_m": 0.17464,
+            "track_err_m": 0.05524
+          }
+        },
+        "shelf_place_tipover": {
+          "feasible": {
+            "ach_ang_rad": 0.2534705882352941,
+            "ach_lin_m": 0.18969411764705882,
+            "env_force_n": 70.81176470588235,
+            "grip_force_n": 32.252941176470586,
+            "n": 34,
+            "progress_ratio": 0.003941176470588235,
+            "slip_m": 0.07125882352941176,
+            "track_err_m": 0.0453735294117647
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.114375,
+            "ach_lin_m": 0.0852375,
+            "env_force_n": 57.475,
+            "grip_force_n": 18.475,
+            "n": 16,
+            "progress_ratio": 0.0001875,
+            "slip_m": 0.15285,
+            "track_err_m": 0.04608125
+          }
+        },
+        "tethered_cable_pull": {
+          "feasible": {
+            "ach_ang_rad": 0.11239285714285714,
+            "ach_lin_m": 0.06886071428571429,
+            "env_force_n": 22.942857142857143,
+            "grip_force_n": 31.560714285714287,
+            "n": 28,
+            "progress_ratio": 0.0071428571428571435,
+            "slip_m": 0.036449999999999996,
+            "track_err_m": 0.01697142857142857
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.4113181818181818,
+            "ach_lin_m": 0.0439,
+            "env_force_n": 47.89090909090908,
+            "grip_force_n": 27.55,
+            "n": 22,
+            "progress_ratio": 0.0095,
+            "slip_m": 0.006922727272727274,
+            "track_err_m": 0.014172727272727274
+          }
+        }
+      },
+      "uncertified_records": 0,
+      "zero_motion_groups": 373,
+      "zero_motion_threshold_progress_ratio": 0.05
+    },
+    "eval_ood": {
+      "action_counts": {
+        "give_up_escalate": 96,
+        "push_clear_obstacle": 36,
+        "re_approach_high": 43,
+        "re_plan_alternate": 25,
+        "reduce_speed_compliant": 2,
+        "regrasp_offset": 48,
+        "retry": 67,
+        "wait_for_clear": 43
+      },
+      "action_percentages": {
+        "give_up_escalate": 26.666666666666668,
+        "push_clear_obstacle": 10.0,
+        "re_approach_high": 11.944444444444445,
+        "re_plan_alternate": 6.944444444444445,
+        "reduce_speed_compliant": 0.5555555555555556,
+        "regrasp_offset": 13.333333333333334,
+        "retry": 18.61111111111111,
+        "wait_for_clear": 11.944444444444445
+      },
+      "attempts_ge_2": {
+        "feasible": 76,
+        "infeasible": 38
+      },
+      "family_action_counts": {
+        "fragile_stack_extract": {
+          "give_up_escalate": 25,
+          "push_clear_obstacle": 19,
+          "re_approach_high": 12,
+          "re_plan_alternate": 8,
+          "reduce_speed_compliant": 1,
+          "regrasp_offset": 19,
+          "retry": 21,
+          "wait_for_clear": 15
+        },
+        "knob_cap_rotation": {
+          "give_up_escalate": 39,
+          "push_clear_obstacle": 0,
+          "re_approach_high": 1,
+          "re_plan_alternate": 2,
+          "reduce_speed_compliant": 1,
+          "regrasp_offset": 25,
+          "retry": 42,
+          "wait_for_clear": 10
+        },
+        "multistage_sort_reorient": {
+          "give_up_escalate": 32,
+          "push_clear_obstacle": 17,
+          "re_approach_high": 30,
+          "re_plan_alternate": 15,
+          "reduce_speed_compliant": 0,
+          "regrasp_offset": 4,
+          "retry": 4,
+          "wait_for_clear": 18
+        }
+      },
+      "family_feasible_rate": {
+        "fragile_stack_extract": 0.7916666666666666,
+        "knob_cap_rotation": 0.675,
+        "multistage_sort_reorient": 0.7333333333333333
+      },
+      "family_oracle_reward": {
+        "fragile_stack_extract": 0.8356004049520701,
+        "knob_cap_rotation": 0.8727338289175612,
+        "multistage_sort_reorient": 0.7995149128457029
+      },
+      "family_oracle_success_rate": {
+        "fragile_stack_extract": 0.995,
+        "knob_cap_rotation": 1.0,
+        "multistage_sort_reorient": 1.0
+      },
+      "feasible_groups": 264,
+      "groups": 360,
+      "infeasible_groups": 96,
+      "multi_acceptable_rate": 0.2833333333333333,
+      "near_tie_gap": 0.01,
+      "near_tie_rate": 0.18888888888888888,
+      "p_infeasible": 0.26666666666666666,
+      "p_infeasible_given_zero_motion": 0.3368421052631579,
+      "prompt_characters_mean": 3186.4583333333335,
+      "resample_rate": 0.26078028747433263,
+      "resample_reasons": {
+        "feasible_scene_without_reliable_solution": 120,
+        "infeasible_scene_was_solved": 1,
+        "nominal_attempt_succeeded": 6
+      },
+      "resampled_records": 85,
+      "resamples_total": 127,
+      "telemetry_means": {
+        "fragile_stack_extract": {
+          "feasible": {
+            "ach_ang_rad": 0.19155789473684212,
+            "ach_lin_m": 0.13974736842105262,
+            "env_force_n": 36.95473684210526,
+            "grip_force_n": 20.382105263157893,
+            "n": 95,
+            "progress_ratio": 0.10196842105263157,
+            "slip_m": 0.12109789473684211,
+            "track_err_m": 0.06853684210526316
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.02288,
+            "ach_lin_m": 0.012655999999999999,
+            "env_force_n": 33.952,
+            "grip_force_n": 8.283999999999999,
+            "n": 25,
+            "progress_ratio": 0.00124,
+            "slip_m": 0.2484,
+            "track_err_m": 0.063236
+          }
+        },
+        "knob_cap_rotation": {
+          "feasible": {
+            "ach_ang_rad": 0.11240740740740741,
+            "ach_lin_m": 0.008932098765432099,
+            "env_force_n": 20.45925925925926,
+            "grip_force_n": 27.97530864197531,
+            "n": 81,
+            "progress_ratio": 0.6210987654320987,
+            "slip_m": 0.0015320987654320987,
+            "track_err_m": 0.009069135802469137
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.005615384615384615,
+            "ach_lin_m": 5.128205128205129e-06,
+            "env_force_n": 18.874358974358977,
+            "grip_force_n": 23.876923076923077,
+            "n": 39,
+            "progress_ratio": 0.0003846153846153846,
+            "slip_m": 0.015476923076923077,
+            "track_err_m": 0.09063076923076924
+          }
+        },
+        "multistage_sort_reorient": {
+          "feasible": {
+            "ach_ang_rad": 0.2375,
+            "ach_lin_m": 0.2332784090909091,
+            "env_force_n": 59.69204545454545,
+            "grip_force_n": 18.543181818181818,
+            "n": 88,
+            "progress_ratio": 0.0008636363636363636,
+            "slip_m": 0.10064659090909091,
+            "track_err_m": 0.04376136363636363
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.05196875,
+            "ach_lin_m": 0.044640624999999996,
+            "env_force_n": 35.559375,
+            "grip_force_n": 13.2125,
+            "n": 32,
+            "progress_ratio": 0.00046875,
+            "slip_m": 0.253896875,
+            "track_err_m": 0.062875
+          }
+        }
+      },
+      "uncertified_records": 0,
+      "zero_motion_groups": 285,
+      "zero_motion_threshold_progress_ratio": 0.05
+    },
+    "eval_ood_dev": {
+      "action_counts": {
+        "give_up_escalate": 26,
+        "push_clear_obstacle": 6,
+        "re_approach_high": 17,
+        "re_plan_alternate": 26,
+        "reduce_speed_compliant": 1,
+        "regrasp_offset": 12,
+        "retry": 9,
+        "wait_for_clear": 3
+      },
+      "action_percentages": {
+        "give_up_escalate": 26.0,
+        "push_clear_obstacle": 6.0,
+        "re_approach_high": 17.0,
+        "re_plan_alternate": 26.0,
+        "reduce_speed_compliant": 1.0,
+        "regrasp_offset": 12.0,
+        "retry": 9.0,
+        "wait_for_clear": 3.0
+      },
+      "attempts_ge_2": {
+        "feasible": 22,
+        "infeasible": 6
+      },
+      "family_action_counts": {
+        "dual_obstacle_corridor": {
+          "give_up_escalate": 26,
+          "push_clear_obstacle": 6,
+          "re_approach_high": 17,
+          "re_plan_alternate": 26,
+          "reduce_speed_compliant": 1,
+          "regrasp_offset": 12,
+          "retry": 9,
+          "wait_for_clear": 3
+        }
+      },
+      "family_feasible_rate": {
+        "dual_obstacle_corridor": 0.74
+      },
+      "family_oracle_reward": {
+        "dual_obstacle_corridor": 0.8582541510195276
+      },
+      "family_oracle_success_rate": {
+        "dual_obstacle_corridor": 0.992
+      },
+      "feasible_groups": 74,
+      "groups": 100,
+      "infeasible_groups": 26,
+      "multi_acceptable_rate": 0.22,
+      "near_tie_gap": 0.01,
+      "near_tie_rate": 0.04,
+      "p_infeasible": 0.26,
+      "p_infeasible_given_zero_motion": 0.26,
+      "prompt_characters_mean": 3088.04,
+      "resample_rate": 0.2753623188405797,
+      "resample_reasons": {
+        "feasible_scene_without_reliable_solution": 38
+      },
+      "resampled_records": 26,
+      "resamples_total": 38,
+      "telemetry_means": {
+        "dual_obstacle_corridor": {
+          "feasible": {
+            "ach_ang_rad": 0.10905405405405406,
+            "ach_lin_m": 0.13428243243243243,
+            "env_force_n": 56.08108108108108,
+            "grip_force_n": 35.12432432432432,
+            "n": 74,
+            "progress_ratio": 0.0007567567567567568,
+            "slip_m": 0.056456756756756765,
+            "track_err_m": 0.015820270270270272
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.021846153846153845,
+            "ach_lin_m": 0.049253846153846155,
+            "env_force_n": 31.73846153846154,
+            "grip_force_n": 12.553846153846154,
+            "n": 26,
+            "progress_ratio": 0.0002692307692307692,
+            "slip_m": 0.22336153846153847,
+            "track_err_m": 0.07519615384615384
+          }
+        }
+      },
+      "uncertified_records": 0,
+      "zero_motion_groups": 100,
+      "zero_motion_threshold_progress_ratio": 0.05
+    },
+    "train": {
+      "action_counts": {
+        "give_up_escalate": 1029,
+        "push_clear_obstacle": 455,
+        "re_approach_high": 414,
+        "re_plan_alternate": 320,
+        "reduce_speed_compliant": 211,
+        "regrasp_offset": 675,
+        "retry": 427,
+        "wait_for_clear": 469
+      },
+      "action_percentages": {
+        "give_up_escalate": 25.725,
+        "push_clear_obstacle": 11.375,
+        "re_approach_high": 10.35,
+        "re_plan_alternate": 8.0,
+        "reduce_speed_compliant": 5.275,
+        "regrasp_offset": 16.875,
+        "retry": 10.675,
+        "wait_for_clear": 11.725
+      },
+      "attempts_ge_2": {
+        "feasible": 846,
+        "infeasible": 368
+      },
+      "family_action_counts": {
+        "barrier_reach_transfer": {
+          "give_up_escalate": 133,
+          "push_clear_obstacle": 48,
+          "re_approach_high": 61,
+          "re_plan_alternate": 186,
+          "reduce_speed_compliant": 1,
+          "regrasp_offset": 15,
+          "retry": 40,
+          "wait_for_clear": 16
+        },
+        "bin_pick_jam": {
+          "give_up_escalate": 129,
+          "push_clear_obstacle": 10,
+          "re_approach_high": 184,
+          "re_plan_alternate": 0,
+          "reduce_speed_compliant": 4,
+          "regrasp_offset": 80,
+          "retry": 62,
+          "wait_for_clear": 31
+        },
+        "block_unstack_slip": {
+          "give_up_escalate": 96,
+          "push_clear_obstacle": 110,
+          "re_approach_high": 4,
+          "re_plan_alternate": 3,
+          "reduce_speed_compliant": 1,
+          "regrasp_offset": 166,
+          "retry": 48,
+          "wait_for_clear": 72
+        },
+        "drawer_pull_obstructed": {
+          "give_up_escalate": 164,
+          "push_clear_obstacle": 63,
+          "re_approach_high": 1,
+          "re_plan_alternate": 1,
+          "reduce_speed_compliant": 96,
+          "regrasp_offset": 92,
+          "retry": 40,
+          "wait_for_clear": 43
+        },
+        "hinged_lid_open": {
+          "give_up_escalate": 109,
+          "push_clear_obstacle": 85,
+          "re_approach_high": 8,
+          "re_plan_alternate": 7,
+          "reduce_speed_compliant": 32,
+          "regrasp_offset": 109,
+          "retry": 86,
+          "wait_for_clear": 64
+        },
+        "peg_insertion_misaligned": {
+          "give_up_escalate": 107,
+          "push_clear_obstacle": 32,
+          "re_approach_high": 84,
+          "re_plan_alternate": 41,
+          "reduce_speed_compliant": 75,
+          "regrasp_offset": 39,
+          "retry": 40,
+          "wait_for_clear": 82
+        },
+        "shelf_place_tipover": {
+          "give_up_escalate": 108,
+          "push_clear_obstacle": 53,
+          "re_approach_high": 72,
+          "re_plan_alternate": 63,
+          "reduce_speed_compliant": 0,
+          "regrasp_offset": 78,
+          "retry": 50,
+          "wait_for_clear": 76
+        },
+        "tethered_cable_pull": {
+          "give_up_escalate": 183,
+          "push_clear_obstacle": 54,
+          "re_approach_high": 0,
+          "re_plan_alternate": 19,
+          "reduce_speed_compliant": 2,
+          "regrasp_offset": 96,
+          "retry": 61,
+          "wait_for_clear": 85
+        }
+      },
+      "family_feasible_rate": {
+        "barrier_reach_transfer": 0.734,
+        "bin_pick_jam": 0.742,
+        "block_unstack_slip": 0.808,
+        "drawer_pull_obstructed": 0.672,
+        "hinged_lid_open": 0.782,
+        "peg_insertion_misaligned": 0.786,
+        "shelf_place_tipover": 0.784,
+        "tethered_cable_pull": 0.634
+      },
+      "family_oracle_reward": {
+        "barrier_reach_transfer": 0.8687523951037905,
+        "bin_pick_jam": 0.8640016089993753,
+        "block_unstack_slip": 0.879391235903062,
+        "drawer_pull_obstructed": 0.8487613772510514,
+        "hinged_lid_open": 0.8196330208804867,
+        "peg_insertion_misaligned": 0.8596775616779048,
+        "shelf_place_tipover": 0.8747411111124386,
+        "tethered_cable_pull": 0.8487090375584818
+      },
+      "family_oracle_success_rate": {
+        "barrier_reach_transfer": 0.9986666666666666,
+        "bin_pick_jam": 1.0,
+        "block_unstack_slip": 0.9986666666666666,
+        "drawer_pull_obstructed": 0.9986666666666666,
+        "hinged_lid_open": 0.988,
+        "peg_insertion_misaligned": 0.9893333333333334,
+        "shelf_place_tipover": 1.0,
+        "tethered_cable_pull": 0.9946666666666666
+      },
+      "feasible_groups": 2971,
+      "groups": 4000,
+      "infeasible_groups": 1029,
+      "multi_acceptable_rate": 0.21225,
+      "near_tie_gap": 0.01,
+      "near_tie_rate": 0.078,
+      "p_infeasible": 0.25725,
+      "p_infeasible_given_zero_motion": 0.27214684756584195,
+      "prompt_characters_mean": 3049.4685,
+      "resample_rate": 0.2630803242446573,
+      "resample_reasons": {
+        "all_active_actions_tied": 1,
+        "feasible_scene_without_reliable_solution": 1108,
+        "nominal_attempt_succeeded": 319
+      },
+      "resampled_records": 926,
+      "resamples_total": 1428,
+      "telemetry_means": {
+        "barrier_reach_transfer": {
+          "feasible": {
+            "ach_ang_rad": 0.08554768392370572,
+            "ach_lin_m": 0.16526975476839237,
+            "env_force_n": 52.05177111716621,
+            "grip_force_n": 25.006539509536783,
+            "n": 367,
+            "progress_ratio": 0.001223433242506812,
+            "slip_m": 0.05878610354223433,
+            "track_err_m": 0.012847956403269755
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.02863157894736842,
+            "ach_lin_m": 0.04730827067669173,
+            "env_force_n": 24.930827067669174,
+            "grip_force_n": 13.85563909774436,
+            "n": 133,
+            "progress_ratio": 0.0003909774436090226,
+            "slip_m": 0.2108857142857143,
+            "track_err_m": 0.07250977443609023
+          }
+        },
+        "bin_pick_jam": {
+          "feasible": {
+            "ach_ang_rad": 0.043153638814016175,
+            "ach_lin_m": 0.11689541778975741,
+            "env_force_n": 33.68436657681941,
+            "grip_force_n": 17.618059299191376,
+            "n": 371,
+            "progress_ratio": 0.055390835579514824,
+            "slip_m": 0.07221374663072776,
+            "track_err_m": 0.01568867924528302
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.04508527131782945,
+            "ach_lin_m": 0.043005426356589146,
+            "env_force_n": 29.572093023255814,
+            "grip_force_n": 11.267441860465116,
+            "n": 129,
+            "progress_ratio": 0.0012635658914728683,
+            "slip_m": 0.1992418604651163,
+            "track_err_m": 0.06537131782945736
+          }
+        },
+        "block_unstack_slip": {
+          "feasible": {
+            "ach_ang_rad": 0.26191584158415837,
+            "ach_lin_m": 0.11202376237623761,
+            "env_force_n": 30.209653465346538,
+            "grip_force_n": 23.588366336633666,
+            "n": 404,
+            "progress_ratio": 0.004465346534653466,
+            "slip_m": 0.05165049504950495,
+            "track_err_m": 0.05230321782178218
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.07569791666666667,
+            "ach_lin_m": 0.032972916666666664,
+            "env_force_n": 30.08020833333333,
+            "grip_force_n": 14.964583333333332,
+            "n": 96,
+            "progress_ratio": 0.01128125,
+            "slip_m": 0.19849687500000002,
+            "track_err_m": 0.061983333333333335
+          }
+        },
+        "drawer_pull_obstructed": {
+          "feasible": {
+            "ach_ang_rad": 0.0,
+            "ach_lin_m": 0.009939880952380952,
+            "env_force_n": 21.727678571428573,
+            "grip_force_n": 24.501488095238095,
+            "n": 336,
+            "progress_ratio": 0.15085119047619047,
+            "slip_m": 0.009195238095238095,
+            "track_err_m": 0.015204761904761903
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.0,
+            "ach_lin_m": 0.000476219512195122,
+            "env_force_n": 12.274999999999999,
+            "grip_force_n": 20.944512195121952,
+            "n": 164,
+            "progress_ratio": 0.0,
+            "slip_m": 0.02535426829268293,
+            "track_err_m": 0.09536463414634146
+          }
+        },
+        "hinged_lid_open": {
+          "feasible": {
+            "ach_ang_rad": 0.07543989769820972,
+            "ach_lin_m": 0.00880076726342711,
+            "env_force_n": 16.71329923273657,
+            "grip_force_n": 22.764450127877236,
+            "n": 391,
+            "progress_ratio": 0.22431457800511506,
+            "slip_m": 0.006542966751918159,
+            "track_err_m": 0.007355754475703325
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.012770642201834862,
+            "ach_lin_m": 3.669724770642202e-06,
+            "env_force_n": 12.177981651376147,
+            "grip_force_n": 14.528440366972477,
+            "n": 109,
+            "progress_ratio": 0.00010091743119266054,
+            "slip_m": 0.042715596330275225,
+            "track_err_m": 0.08778348623853212
+          }
+        },
+        "peg_insertion_misaligned": {
+          "feasible": {
+            "ach_ang_rad": 0.07701017811704834,
+            "ach_lin_m": 0.15186819338422392,
+            "env_force_n": 43.50203562340967,
+            "grip_force_n": 26.68727735368957,
+            "n": 393,
+            "progress_ratio": 0.0017099236641221374,
+            "slip_m": 0.03951094147582697,
+            "track_err_m": 0.009817302798982188
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.07110280373831776,
+            "ach_lin_m": 0.028081308411214954,
+            "env_force_n": 18.649532710280372,
+            "grip_force_n": 17.194392523364485,
+            "n": 107,
+            "progress_ratio": 0.0002336448598130841,
+            "slip_m": 0.2407803738317757,
+            "track_err_m": 0.07624579439252337
+          }
+        },
+        "shelf_place_tipover": {
+          "feasible": {
+            "ach_ang_rad": 0.24538520408163267,
+            "ach_lin_m": 0.1796173469387755,
+            "env_force_n": 68.64795918367346,
+            "grip_force_n": 32.961479591836735,
+            "n": 392,
+            "progress_ratio": 0.0036658163265306126,
+            "slip_m": 0.07131785714285714,
+            "track_err_m": 0.04171045918367347
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.08860185185185185,
+            "ach_lin_m": 0.06266296296296296,
+            "env_force_n": 46.04907407407408,
+            "grip_force_n": 16.61574074074074,
+            "n": 108,
+            "progress_ratio": 0.0009351851851851852,
+            "slip_m": 0.2272425925925926,
+            "track_err_m": 0.0692712962962963
+          }
+        },
+        "tethered_cable_pull": {
+          "feasible": {
+            "ach_ang_rad": 0.08444794952681388,
+            "ach_lin_m": 0.06381104100946372,
+            "env_force_n": 23.683911671924292,
+            "grip_force_n": 27.517034700315456,
+            "n": 317,
+            "progress_ratio": 0.010258675078864354,
+            "slip_m": 0.029751419558359624,
+            "track_err_m": 0.013289905362776026
+          },
+          "infeasible": {
+            "ach_ang_rad": 0.17102185792349728,
+            "ach_lin_m": 0.04436393442622951,
+            "env_force_n": 30.262841530054647,
+            "grip_force_n": 26.056830601092894,
+            "n": 183,
+            "progress_ratio": 0.004278688524590164,
+            "slip_m": 0.026233879781420763,
+            "track_err_m": 0.016310928961748634
+          }
+        }
+      },
+      "uncertified_records": 4,
+      "zero_motion_groups": 3759,
+      "zero_motion_threshold_progress_ratio": 0.05
+    }
+  },
+  "train_actions_never_optimal": [],
+  "workers": 12
+}

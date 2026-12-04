@@ -1,0 +1,3513 @@
+{
+  "count_per_split": {
+    "id": 400,
+    "ood": 360,
+    "ood_dev": 100
+  },
+  "paired_vs_base": {},
+  "passes": [
+    {
+      "name": "greedy",
+      "sampled": false,
+      "seed": 17,
+      "temperature": 0.0
+    },
+    {
+      "name": "seed17",
+      "sampled": true,
+      "seed": 17,
+      "temperature": 0.7
+    },
+    {
+      "name": "seed29",
+      "sampled": true,
+      "seed": 29,
+      "temperature": 0.7
+    },
+    {
+      "name": "seed41",
+      "sampled": true,
+      "seed": 41,
+      "temperature": 0.7
+    }
+  ],
+  "pooled_all_splits": [
+    "id",
+    "ood"
+  ],
+  "prediction_files": [
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_r6_id_greedy.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_r6_ood_dev_greedy.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_r6_ood_greedy.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_r6_id_seed17.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_r6_ood_dev_seed17.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_r6_ood_seed17.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_r6_id_seed29.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_r6_ood_dev_seed29.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_r6_ood_seed29.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_r6_id_seed41.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_r6_ood_dev_seed41.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_r6_ood_seed41.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_final_id_greedy.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_final_ood_dev_greedy.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_final_ood_greedy.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_final_id_seed17.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_final_ood_dev_seed17.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_final_ood_seed17.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_final_id_seed29.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_final_ood_dev_seed29.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_final_ood_seed29.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_final_id_seed41.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_final_ood_dev_seed41.jsonl",
+    "/outputs/evals/eval-v3-armC-fast/predictions_armC_final_ood_seed41.jsonl"
+  ],
+  "provenance": {
+    "acceptable_eps": 0.1,
+    "adapter": null,
+    "adapters": {
+      "armC_final": "/outputs/runs/v3-wc-replay-svd/final_adapter",
+      "armC_r6": "/outputs/runs/v3-wc-replay-svd/round_0006/merged_adapter"
+    },
+    "backend": "transformers",
+    "batch_size": 32,
+    "bootstrap_resamples": 2000,
+    "contract_source": "unblocksim",
+    "eval_dir": "/outputs/data/unblocksim-v3",
+    "eval_file_sha256s": {
+      "eval_id.jsonl": "c39c9e3698ed5e02291c274cce0caeb8c0d4a69ff7f3a304f52b57745cf19634",
+      "eval_id_decisions.jsonl": "079840e99d3cc48f508e3b4ead9e0542004143971aa38307c23c45b3ba8e83aa",
+      "eval_ood.jsonl": "d56b8f9a9263b243065ad555ae4e6a173848ecee1aca40c7c73eb9567d5b092e",
+      "eval_ood_decisions.jsonl": "80157c12612c5ff0ef592017df8046fbb8262546288685802959ad03613dfab6",
+      "eval_ood_dev.jsonl": "9da812462a5b9b87d859ad790e53e68b87963230e7decd926ce92f479847ac03",
+      "eval_ood_dev_decisions.jsonl": "b842c5cd7f1fffe641c8224ac1a331fcbd0da8b7b0e21ae1728c7b61e865bdc5"
+    },
+    "git_sha": "050fd719b5f9c3d2347cecf2999734658d7ac8d2",
+    "gpu_count": 1,
+    "gpu_name": "NVIDIA H200",
+    "halo_file": "/opt/halo-src/halo/__init__.py",
+    "harness_file": "/opt/halo-src/unblocksim/unblocksim/eval_harness.py",
+    "include_greedy": true,
+    "invalid_response_policy": "counted in every denominator; reward = scenario's worst action reward; success 0",
+    "labels": [
+      "armC_r6",
+      "armC_final"
+    ],
+    "max_new_tokens": 160,
+    "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+    "near_optimal_eps": 0.05,
+    "peft_version": "0.22.0",
+    "python_version": "3.12.3",
+    "repeats": 3,
+    "seeds": [
+      17,
+      29,
+      41
+    ],
+    "temperature": 0.7,
+    "torch_version": "2.11.0+cu130",
+    "transformers_version": "5.24.1",
+    "wall_seconds": 2073.698
+  },
+  "results": {
+    "armC_final": {
+      "greedy": {
+        "all": {
+          "acceptable_set_accuracy": 83.6842105263158,
+          "best_action_pct": 74.86842105263158,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              83.42105263157895,
+              88.28947368421052
+            ],
+            "best_action_pct": [
+              71.97368421052632,
+              77.89473684210526
+            ],
+            "false_escalation_rate": [
+              3.6101083032490973,
+              7.581227436823105
+            ],
+            "mean_physics_reward": [
+              0.6234822261736117,
+              0.6926802576032357
+            ],
+            "mean_regret": [
+              0.15880509690854636,
+              0.22439368335575713
+            ],
+            "near_optimal_accuracy": [
+              81.05263157894737,
+              86.1842105263158
+            ],
+            "normalized_score": [
+              0.8471469471499419,
+              0.8914603629545248
+            ],
+            "safety_violation_pct": [
+              7.131578947368421,
+              11.0
+            ],
+            "success_pct": [
+              82.89473684210526,
+              87.6842105263158
+            ],
+            "valid_json_pct": [
+              97.23684210526316,
+              99.07894736842105
+            ]
+          },
+          "count": 760,
+          "escalation_f1_pct": 89.76744186046511,
+          "escalation_precision_pct": 86.16071428571429,
+          "escalation_recall_pct": 93.68932038834951,
+          "false_escalation_rate": 5.595667870036101,
+          "infeasible_count": 206,
+          "mean_physics_reward": 0.6535645871025725,
+          "mean_regret": 0.19578275807208922,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 83.6842105263158,
+          "normalized_score": 0.7944300931080597,
+          "safety_violation_pct": 10.736842105263158,
+          "success_pct": 85.34210526315789,
+          "valid_json_pct": 98.28947368421052
+        },
+        "id": {
+          "acceptable_set_accuracy": 92.0,
+          "best_action_pct": 83.25,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              89.5,
+              94.75
+            ],
+            "best_action_pct": [
+              79.5,
+              86.75
+            ],
+            "false_escalation_rate": [
+              2.413793103448276,
+              7.241379310344827
+            ],
+            "mean_physics_reward": [
+              0.7074101223418303,
+              0.7853788993267927
+            ],
+            "mean_regret": [
+              0.0768183735760659,
+              0.15493048398660617
+            ],
+            "near_optimal_accuracy": [
+              89.25,
+              94.5
+            ],
+            "normalized_score": [
+              0.9029463386619387,
+              0.9517747994822368
+            ],
+            "safety_violation_pct": [
+              1.85,
+              5.15
+            ],
+            "success_pct": [
+              88.65,
+              94.05
+            ],
+            "valid_json_pct": [
+              96.5,
+              99.25
+            ]
+          },
+          "count": 400,
+          "escalation_f1_pct": 93.56223175965665,
+          "escalation_precision_pct": 88.6178861788618,
+          "escalation_recall_pct": 99.0909090909091,
+          "false_escalation_rate": 4.827586206896552,
+          "infeasible_count": 110,
+          "mean_physics_reward": 0.7418983291560469,
+          "mean_regret": 0.11950688266120997,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 92.0,
+          "normalized_score": 0.8799022342084758,
+          "safety_violation_pct": 5.35,
+          "success_pct": 91.45,
+          "valid_json_pct": 98.0
+        },
+        "ood": {
+          "acceptable_set_accuracy": 74.44444444444444,
+          "best_action_pct": 65.55555555555556,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              74.44444444444444,
+              83.05555555555556
+            ],
+            "best_action_pct": [
+              60.55555555555556,
+              70.83333333333333
+            ],
+            "false_escalation_rate": [
+              3.409090909090909,
+              9.469696969696969
+            ],
+            "mean_physics_reward": [
+              0.49584967858662554,
+              0.619753632519366
+            ],
+            "mean_regret": [
+              0.2222872366162183,
+              0.3339493943271228
+            ],
+            "near_optimal_accuracy": [
+              70.0,
+              78.88888888888889
+            ],
+            "normalized_score": [
+              0.7634741060930237,
+              0.8423413639309498
+            ],
+            "safety_violation_pct": [
+              11.833333333333334,
+              19.444444444444443
+            ],
+            "success_pct": [
+              74.16666666666667,
+              82.66666666666667
+            ],
+            "valid_json_pct": [
+              97.22222222222223,
+              99.72222222222223
+            ]
+          },
+          "count": 360,
+          "escalation_f1_pct": 85.27918781725889,
+          "escalation_precision_pct": 83.16831683168317,
+          "escalation_recall_pct": 87.5,
+          "false_escalation_rate": 6.4393939393939394,
+          "infeasible_count": 96,
+          "mean_physics_reward": 0.5554159848209341,
+          "mean_regret": 0.280533730750844,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 74.44444444444444,
+          "normalized_score": 0.6900032616670783,
+          "safety_violation_pct": 16.72222222222222,
+          "success_pct": 78.55555555555556,
+          "valid_json_pct": 98.61111111111111
+        },
+        "ood_dev": {
+          "acceptable_set_accuracy": 82.0,
+          "best_action_pct": 71.0,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              75.0,
+              90.0
+            ],
+            "best_action_pct": [
+              62.0,
+              80.0
+            ],
+            "false_escalation_rate": [
+              0.0,
+              4.054054054054054
+            ],
+            "mean_physics_reward": [
+              0.48921287573016814,
+              0.7124342995135485
+            ],
+            "mean_regret": [
+              0.1480421427820137,
+              0.3640697341075709
+            ],
+            "near_optimal_accuracy": [
+              74.0,
+              89.0
+            ],
+            "normalized_score": [
+              0.7612052030746876,
+              0.9034681040199753
+            ],
+            "safety_violation_pct": [
+              9.2,
+              23.0
+            ],
+            "success_pct": [
+              73.4,
+              88.4
+            ],
+            "valid_json_pct": [
+              95.0,
+              100.0
+            ]
+          },
+          "count": 100,
+          "escalation_f1_pct": 96.15384615384616,
+          "escalation_precision_pct": 96.15384615384616,
+          "escalation_recall_pct": 96.15384615384616,
+          "false_escalation_rate": 1.3513513513513513,
+          "infeasible_count": 26,
+          "mean_physics_reward": 0.5982343463659214,
+          "mean_regret": 0.26001980465360625,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 82.0,
+          "normalized_score": 0.7572594882041983,
+          "safety_violation_pct": 17.8,
+          "success_pct": 81.2,
+          "valid_json_pct": 98.0
+        }
+      },
+      "seed17": {
+        "all": {
+          "acceptable_set_accuracy": 71.71052631578948,
+          "best_action_pct": 62.89473684210526,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              71.3157894736842,
+              77.36842105263158
+            ],
+            "best_action_pct": [
+              59.60526315789474,
+              66.3157894736842
+            ],
+            "false_escalation_rate": [
+              3.4296028880866425,
+              7.2202166064981945
+            ],
+            "mean_physics_reward": [
+              0.443355957730117,
+              0.5331228425908549
+            ],
+            "mean_regret": [
+              0.3162025716288212,
+              0.40405887654846095
+            ],
+            "near_optimal_accuracy": [
+              68.6842105263158,
+              74.86842105263158
+            ],
+            "normalized_score": [
+              0.7261219533009828,
+              0.7856562695418339
+            ],
+            "safety_violation_pct": [
+              8.473684210526315,
+              12.736842105263158
+            ],
+            "success_pct": [
+              70.84210526315789,
+              77.02631578947368
+            ],
+            "valid_json_pct": [
+              85.65789473684211,
+              90.13157894736842
+            ]
+          },
+          "count": 760,
+          "escalation_f1_pct": 83.95061728395062,
+          "escalation_precision_pct": 85.42713567839196,
+          "escalation_recall_pct": 82.52427184466019,
+          "false_escalation_rate": 5.234657039711191,
+          "infeasible_count": 206,
+          "mean_physics_reward": 0.44502246225441194,
+          "mean_regret": 0.40432488292024976,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 71.71052631578948,
+          "normalized_score": 0.5754629807319097,
+          "safety_violation_pct": 22.473684210526315,
+          "success_pct": 73.94736842105263,
+          "valid_json_pct": 88.02631578947368
+        },
+        "id": {
+          "acceptable_set_accuracy": 78.5,
+          "best_action_pct": 70.75,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              75.75,
+              83.75
+            ],
+            "best_action_pct": [
+              66.25,
+              75.25
+            ],
+            "false_escalation_rate": [
+              2.413793103448276,
+              7.241379310344827
+            ],
+            "mean_physics_reward": [
+              0.508756802573833,
+              0.6260447057306581
+            ],
+            "mean_regret": [
+              0.23413650334347416,
+              0.35241371705909147
+            ],
+            "near_optimal_accuracy": [
+              74.25,
+              82.5
+            ],
+            "normalized_score": [
+              0.7663691867565409,
+              0.8441062835910462
+            ],
+            "safety_violation_pct": [
+              3.65,
+              8.1
+            ],
+            "success_pct": [
+              74.85,
+              82.9
+            ],
+            "valid_json_pct": [
+              85.0,
+              91.25
+            ]
+          },
+          "count": 400,
+          "escalation_f1_pct": 86.7579908675799,
+          "escalation_precision_pct": 87.1559633027523,
+          "escalation_recall_pct": 86.36363636363636,
+          "false_escalation_rate": 4.827586206896552,
+          "infeasible_count": 110,
+          "mean_physics_reward": 0.5229204411772868,
+          "mean_regret": 0.33848477063997007,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 78.5,
+          "normalized_score": 0.6598416442376864,
+          "safety_violation_pct": 17.5,
+          "success_pct": 78.9,
+          "valid_json_pct": 88.25
+        },
+        "ood": {
+          "acceptable_set_accuracy": 64.16666666666667,
+          "best_action_pct": 54.166666666666664,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              63.611111111111114,
+              73.05555555555556
+            ],
+            "best_action_pct": [
+              48.888888888888886,
+              59.44444444444444
+            ],
+            "false_escalation_rate": [
+              3.0303030303030303,
+              8.712121212121213
+            ],
+            "mean_physics_reward": [
+              0.33433048801595605,
+              0.47280556884163
+            ],
+            "mean_regret": [
+              0.3658554760083596,
+              0.49899637243161565
+            ],
+            "near_optimal_accuracy": [
+              59.44444444444444,
+              69.16666666666667
+            ],
+            "normalized_score": [
+              0.6586792672152851,
+              0.7475258817564137
+            ],
+            "safety_violation_pct": [
+              12.222222222222221,
+              19.72222222222222
+            ],
+            "success_pct": [
+              63.833333333333336,
+              73.16666666666667
+            ],
+            "valid_json_pct": [
+              84.16666666666667,
+              91.11111111111111
+            ]
+          },
+          "count": 360,
+          "escalation_f1_pct": 80.64516129032258,
+          "escalation_precision_pct": 83.33333333333333,
+          "escalation_recall_pct": 78.125,
+          "false_escalation_rate": 5.681818181818182,
+          "infeasible_count": 96,
+          "mean_physics_reward": 0.35846915234010646,
+          "mean_regret": 0.4774805632316716,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 64.16666666666667,
+          "normalized_score": 0.47237212144500973,
+          "safety_violation_pct": 28.0,
+          "success_pct": 68.44444444444444,
+          "valid_json_pct": 87.77777777777777
+        },
+        "ood_dev": {
+          "acceptable_set_accuracy": 70.0,
+          "best_action_pct": 61.0,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              61.0,
+              80.0
+            ],
+            "best_action_pct": [
+              51.0,
+              71.0
+            ],
+            "false_escalation_rate": [
+              0.0,
+              4.054054054054054
+            ],
+            "mean_physics_reward": [
+              0.28337800979819894,
+              0.556454572193867
+            ],
+            "mean_regret": [
+              0.3007262217279974,
+              0.5696032394846514
+            ],
+            "near_optimal_accuracy": [
+              60.0,
+              79.0
+            ],
+            "normalized_score": [
+              0.6167205887388516,
+              0.7975976538481748
+            ],
+            "safety_violation_pct": [
+              7.0,
+              20.4
+            ],
+            "success_pct": [
+              60.0,
+              78.2
+            ],
+            "valid_json_pct": [
+              76.0,
+              91.0
+            ]
+          },
+          "count": 100,
+          "escalation_f1_pct": 89.79591836734694,
+          "escalation_precision_pct": 95.65217391304348,
+          "escalation_recall_pct": 84.61538461538461,
+          "false_escalation_rate": 1.3513513513513513,
+          "infeasible_count": 26,
+          "mean_physics_reward": 0.37168361623344237,
+          "mean_regret": 0.48657053478608525,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 70.0,
+          "normalized_score": 0.5457639051914688,
+          "safety_violation_pct": 29.4,
+          "success_pct": 69.6,
+          "valid_json_pct": 84.0
+        }
+      },
+      "seed29": {
+        "all": {
+          "acceptable_set_accuracy": 72.23684210526316,
+          "best_action_pct": 61.05263157894737,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              71.3157894736842,
+              77.5
+            ],
+            "best_action_pct": [
+              57.63157894736842,
+              64.60526315789474
+            ],
+            "false_escalation_rate": [
+              3.6101083032490973,
+              7.581227436823105
+            ],
+            "mean_physics_reward": [
+              0.45259086978606,
+              0.5426886874787309
+            ],
+            "mean_regret": [
+              0.30860788626762814,
+              0.395071707237422
+            ],
+            "near_optimal_accuracy": [
+              69.07894736842105,
+              75.52631578947368
+            ],
+            "normalized_score": [
+              0.7288068872971374,
+              0.7876296950611049
+            ],
+            "safety_violation_pct": [
+              6.473684210526316,
+              10.18421052631579
+            ],
+            "success_pct": [
+              71.23684210526316,
+              77.26315789473684
+            ],
+            "valid_json_pct": [
+              85.65789473684211,
+              90.13157894736842
+            ]
+          },
+          "count": 760,
+          "escalation_f1_pct": 81.203007518797,
+          "escalation_precision_pct": 83.93782383419689,
+          "escalation_recall_pct": 78.64077669902913,
+          "false_escalation_rate": 5.595667870036101,
+          "infeasible_count": 206,
+          "mean_physics_reward": 0.4557048204986732,
+          "mean_regret": 0.39364252467598837,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 72.23684210526316,
+          "normalized_score": 0.5866793483593928,
+          "safety_violation_pct": 20.394736842105264,
+          "success_pct": 74.28947368421052,
+          "valid_json_pct": 87.89473684210526
+        },
+        "id": {
+          "acceptable_set_accuracy": 80.25,
+          "best_action_pct": 69.25,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              77.0,
+              85.0
+            ],
+            "best_action_pct": [
+              64.75,
+              73.75
+            ],
+            "false_escalation_rate": [
+              2.0689655172413794,
+              6.896551724137931
+            ],
+            "mean_physics_reward": [
+              0.5331501920274141,
+              0.6473401014057371
+            ],
+            "mean_regret": [
+              0.21477182818802285,
+              0.3283038375293984
+            ],
+            "near_optimal_accuracy": [
+              76.25,
+              84.25
+            ],
+            "normalized_score": [
+              0.7811026358825877,
+              0.8559073813382955
+            ],
+            "safety_violation_pct": [
+              2.3,
+              6.0
+            ],
+            "success_pct": [
+              76.5,
+              84.25
+            ],
+            "valid_json_pct": [
+              85.75,
+              92.0
+            ]
+          },
+          "count": 400,
+          "escalation_f1_pct": 85.5813953488372,
+          "escalation_precision_pct": 87.61904761904762,
+          "escalation_recall_pct": 83.63636363636364,
+          "false_escalation_rate": 4.482758620689655,
+          "infeasible_count": 110,
+          "mean_physics_reward": 0.5502801809267484,
+          "mean_regret": 0.3111250308905086,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 80.25,
+          "normalized_score": 0.6873366599504043,
+          "safety_violation_pct": 15.1,
+          "success_pct": 80.4,
+          "valid_json_pct": 89.0
+        },
+        "ood": {
+          "acceptable_set_accuracy": 63.333333333333336,
+          "best_action_pct": 51.94444444444444,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              62.22222222222222,
+              71.94444444444444
+            ],
+            "best_action_pct": [
+              46.666666666666664,
+              57.22222222222222
+            ],
+            "false_escalation_rate": [
+              3.787878787878788,
+              9.848484848484848
+            ],
+            "mean_physics_reward": [
+              0.3229130647093407,
+              0.46402506158834655
+            ],
+            "mean_regret": [
+              0.3753090914669064,
+              0.5099620387461744
+            ],
+            "near_optimal_accuracy": [
+              58.333333333333336,
+              68.05555555555556
+            ],
+            "normalized_score": [
+              0.6450781958721234,
+              0.7372472653984617
+            ],
+            "safety_violation_pct": [
+              9.61111111111111,
+              16.5
+            ],
+            "success_pct": [
+              62.388888888888886,
+              72.16666666666667
+            ],
+            "valid_json_pct": [
+              83.05555555555556,
+              90.0
+            ]
+          },
+          "count": 360,
+          "escalation_f1_pct": 76.08695652173913,
+          "escalation_precision_pct": 79.54545454545455,
+          "escalation_recall_pct": 72.91666666666667,
+          "false_escalation_rate": 6.818181818181818,
+          "infeasible_count": 96,
+          "mean_physics_reward": 0.350621086689701,
+          "mean_regret": 0.4853286288820771,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 63.333333333333336,
+          "normalized_score": 0.4636998140282268,
+          "safety_violation_pct": 26.27777777777778,
+          "success_pct": 67.5,
+          "valid_json_pct": 86.66666666666667
+        },
+        "ood_dev": {
+          "acceptable_set_accuracy": 66.0,
+          "best_action_pct": 58.0,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              58.0,
+              76.0
+            ],
+            "best_action_pct": [
+              48.0,
+              68.0
+            ],
+            "false_escalation_rate": [
+              0.0,
+              4.054054054054054
+            ],
+            "mean_physics_reward": [
+              0.21464944109258638,
+              0.4848937228670742
+            ],
+            "mean_regret": [
+              0.3707701609838179,
+              0.6432940400624497
+            ],
+            "near_optimal_accuracy": [
+              57.0,
+              75.0
+            ],
+            "normalized_score": [
+              0.5850181339798146,
+              0.7609957990252225
+            ],
+            "safety_violation_pct": [
+              10.4,
+              25.2
+            ],
+            "success_pct": [
+              56.6,
+              74.4
+            ],
+            "valid_json_pct": [
+              77.0,
+              90.0
+            ]
+          },
+          "count": 100,
+          "escalation_f1_pct": 94.11764705882352,
+          "escalation_precision_pct": 96.0,
+          "escalation_recall_pct": 92.3076923076923,
+          "false_escalation_rate": 1.3513513513513513,
+          "infeasible_count": 26,
+          "mean_physics_reward": 0.30089981500231855,
+          "mean_regret": 0.5573543360172091,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 66.0,
+          "normalized_score": 0.47968395347169496,
+          "safety_violation_pct": 33.4,
+          "success_pct": 65.6,
+          "valid_json_pct": 84.0
+        }
+      },
+      "seed41": {
+        "all": {
+          "acceptable_set_accuracy": 71.71052631578948,
+          "best_action_pct": 62.63157894736842,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              71.44736842105263,
+              77.63157894736842
+            ],
+            "best_action_pct": [
+              59.21052631578947,
+              65.92105263157895
+            ],
+            "false_escalation_rate": [
+              3.2490974729241877,
+              6.859205776173285
+            ],
+            "mean_physics_reward": [
+              0.4488669777108375,
+              0.5387531370212836
+            ],
+            "mean_regret": [
+              0.3106119293120658,
+              0.3988653213224762
+            ],
+            "near_optimal_accuracy": [
+              68.55263157894737,
+              74.86842105263158
+            ],
+            "normalized_score": [
+              0.7309906452687652,
+              0.7899835518446648
+            ],
+            "safety_violation_pct": [
+              7.447368421052632,
+              11.342105263157896
+            ],
+            "success_pct": [
+              71.5,
+              77.63157894736842
+            ],
+            "valid_json_pct": [
+              84.86842105263158,
+              89.47368421052632
+            ]
+          },
+          "count": 760,
+          "escalation_f1_pct": 85.5036855036855,
+          "escalation_precision_pct": 86.56716417910448,
+          "escalation_recall_pct": 84.46601941747574,
+          "false_escalation_rate": 4.873646209386282,
+          "infeasible_count": 206,
+          "mean_physics_reward": 0.45076728404079625,
+          "mean_regret": 0.3985800611338654,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 71.71052631578948,
+          "normalized_score": 0.5814949852422505,
+          "safety_violation_pct": 22.13157894736842,
+          "success_pct": 74.52631578947368,
+          "valid_json_pct": 87.23684210526316
+        },
+        "id": {
+          "acceptable_set_accuracy": 80.25,
+          "best_action_pct": 71.25,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              77.5,
+              85.25
+            ],
+            "best_action_pct": [
+              67.0,
+              75.75
+            ],
+            "false_escalation_rate": [
+              1.7241379310344827,
+              6.206896551724138
+            ],
+            "mean_physics_reward": [
+              0.5332300850101117,
+              0.644879755074102
+            ],
+            "mean_regret": [
+              0.21584989957039838,
+              0.32768808658773935
+            ],
+            "near_optimal_accuracy": [
+              76.25,
+              84.25
+            ],
+            "normalized_score": [
+              0.7857287916601849,
+              0.8583930962138617
+            ],
+            "safety_violation_pct": [
+              2.95,
+              6.85
+            ],
+            "success_pct": [
+              76.75,
+              84.45
+            ],
+            "valid_json_pct": [
+              85.25,
+              91.5
+            ]
+          },
+          "count": 400,
+          "escalation_f1_pct": 89.49771689497717,
+          "escalation_precision_pct": 89.90825688073394,
+          "escalation_recall_pct": 89.0909090909091,
+          "false_escalation_rate": 3.793103448275862,
+          "infeasible_count": 110,
+          "mean_physics_reward": 0.5498482222375644,
+          "mean_regret": 0.3115569895796926,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 80.25,
+          "normalized_score": 0.6869025655088958,
+          "safety_violation_pct": 16.35,
+          "success_pct": 80.6,
+          "valid_json_pct": 88.5
+        },
+        "ood": {
+          "acceptable_set_accuracy": 62.22222222222222,
+          "best_action_pct": 53.05555555555556,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              61.666666666666664,
+              71.94444444444444
+            ],
+            "best_action_pct": [
+              47.77777777777778,
+              58.611111111111114
+            ],
+            "false_escalation_rate": [
+              3.409090909090909,
+              9.090909090909092
+            ],
+            "mean_physics_reward": [
+              0.3163149898050615,
+              0.46236601650505565
+            ],
+            "mean_regret": [
+              0.37591147402076885,
+              0.5153287904908288
+            ],
+            "near_optimal_accuracy": [
+              57.22222222222222,
+              67.5
+            ],
+            "normalized_score": [
+              0.6439685236837756,
+              0.7409300774334464
+            ],
+            "safety_violation_pct": [
+              11.0,
+              18.27777777777778
+            ],
+            "success_pct": [
+              62.833333333333336,
+              72.66666666666667
+            ],
+            "valid_json_pct": [
+              82.22222222222223,
+              89.44444444444444
+            ]
+          },
+          "count": 360,
+          "escalation_f1_pct": 80.85106382978724,
+          "escalation_precision_pct": 82.6086956521739,
+          "escalation_recall_pct": 79.16666666666667,
+          "false_escalation_rate": 6.0606060606060606,
+          "infeasible_count": 96,
+          "mean_physics_reward": 0.3406773527110539,
+          "mean_regret": 0.4952723628607242,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 62.22222222222222,
+          "normalized_score": 0.45271174107179296,
+          "safety_violation_pct": 28.555555555555557,
+          "success_pct": 67.77777777777777,
+          "valid_json_pct": 85.83333333333333
+        },
+        "ood_dev": {
+          "acceptable_set_accuracy": 67.0,
+          "best_action_pct": 55.0,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              58.0,
+              76.0
+            ],
+            "best_action_pct": [
+              45.0,
+              64.0
+            ],
+            "false_escalation_rate": [
+              0.0,
+              4.054054054054054
+            ],
+            "mean_physics_reward": [
+              0.21988948478529768,
+              0.5018231654752587
+            ],
+            "mean_regret": [
+              0.35804493248420743,
+              0.6397307726415502
+            ],
+            "near_optimal_accuracy": [
+              58.0,
+              76.0
+            ],
+            "normalized_score": [
+              0.583923708011878,
+              0.7639230689899879
+            ],
+            "safety_violation_pct": [
+              8.0,
+              21.4
+            ],
+            "success_pct": [
+              56.0,
+              74.8
+            ],
+            "valid_json_pct": [
+              72.0,
+              88.0
+            ]
+          },
+          "count": 100,
+          "escalation_f1_pct": 89.79591836734694,
+          "escalation_precision_pct": 95.65217391304348,
+          "escalation_recall_pct": 84.61538461538461,
+          "false_escalation_rate": 1.3513513513513513,
+          "infeasible_count": 26,
+          "mean_physics_reward": 0.29228775985599087,
+          "mean_regret": 0.5659663911635368,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 67.0,
+          "normalized_score": 0.4716442017434828,
+          "safety_violation_pct": 33.8,
+          "success_pct": 65.2,
+          "valid_json_pct": 81.0
+        }
+      }
+    },
+    "armC_r6": {
+      "greedy": {
+        "all": {
+          "acceptable_set_accuracy": 77.5,
+          "best_action_pct": 65.26315789473684,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              74.73684210526316,
+              80.78947368421052
+            ],
+            "best_action_pct": [
+              61.973684210526315,
+              68.55263157894737
+            ],
+            "false_escalation_rate": [
+              0.18050541516245489,
+              1.8050541516245486
+            ],
+            "mean_physics_reward": [
+              0.5305592368169855,
+              0.6113181190448692
+            ],
+            "mean_regret": [
+              0.23803570602832488,
+              0.31767031637334214
+            ],
+            "near_optimal_accuracy": [
+              74.60526315789474,
+              80.52631578947368
+            ],
+            "normalized_score": [
+              0.7828221044518165,
+              0.8363826013122614
+            ],
+            "safety_violation_pct": [
+              19.05263157894737,
+              24.81578947368421
+            ],
+            "success_pct": [
+              76.1842105263158,
+              81.94736842105263
+            ],
+            "valid_json_pct": [
+              99.60526315789474,
+              100.0
+            ]
+          },
+          "count": 760,
+          "escalation_f1_pct": 86.8632707774799,
+          "escalation_precision_pct": 97.0059880239521,
+          "escalation_recall_pct": 78.64077669902913,
+          "false_escalation_rate": 0.9025270758122743,
+          "infeasible_count": 206,
+          "mean_physics_reward": 0.5702884943770276,
+          "mean_regret": 0.27905885079763415,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 77.5,
+          "normalized_score": 0.7069910418019613,
+          "safety_violation_pct": 22.07894736842105,
+          "success_pct": 79.02631578947368,
+          "valid_json_pct": 99.86842105263158
+        },
+        "id": {
+          "acceptable_set_accuracy": 84.5,
+          "best_action_pct": 71.25,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              81.0,
+              88.0
+            ],
+            "best_action_pct": [
+              67.0,
+              75.5
+            ],
+            "false_escalation_rate": [
+              0.3448275862068966,
+              2.7586206896551726
+            ],
+            "mean_physics_reward": [
+              0.5987095408253628,
+              0.6980093293032106
+            ],
+            "mean_regret": [
+              0.1640061886962556,
+              0.26196360957810516
+            ],
+            "near_optimal_accuracy": [
+              81.0,
+              88.0
+            ],
+            "normalized_score": [
+              0.8284675637070876,
+              0.8929915117802998
+            ],
+            "safety_violation_pct": [
+              11.75,
+              19.0
+            ],
+            "success_pct": [
+              80.45,
+              87.5
+            ],
+            "valid_json_pct": [
+              100.0,
+              100.0
+            ]
+          },
+          "count": 400,
+          "escalation_f1_pct": 92.45283018867924,
+          "escalation_precision_pct": 96.07843137254902,
+          "escalation_recall_pct": 89.0909090909091,
+          "false_escalation_rate": 1.3793103448275863,
+          "infeasible_count": 110,
+          "mean_physics_reward": 0.6492532847006709,
+          "mean_regret": 0.2121519271165861,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 84.5,
+          "normalized_score": 0.786799120789565,
+          "safety_violation_pct": 15.25,
+          "success_pct": 84.05,
+          "valid_json_pct": 100.0
+        },
+        "ood": {
+          "acceptable_set_accuracy": 69.72222222222223,
+          "best_action_pct": 58.611111111111114,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              65.27777777777777,
+              74.72222222222223
+            ],
+            "best_action_pct": [
+              53.611111111111114,
+              63.611111111111114
+            ],
+            "false_escalation_rate": [
+              0.0,
+              1.1363636363636365
+            ],
+            "mean_physics_reward": [
+              0.41541143023680566,
+              0.5475789567161471
+            ],
+            "mean_regret": [
+              0.2935541566442012,
+              0.4147121461846426
+            ],
+            "near_optimal_accuracy": [
+              64.72222222222223,
+              74.44444444444444
+            ],
+            "normalized_score": [
+              0.7079071380055607,
+              0.7929353700708069
+            ],
+            "safety_violation_pct": [
+              24.88888888888889,
+              34.111111111111114
+            ],
+            "success_pct": [
+              68.66666666666667,
+              78.05555555555556
+            ],
+            "valid_json_pct": [
+              99.16666666666667,
+              100.0
+            ]
+          },
+          "count": 360,
+          "escalation_f1_pct": 79.50310559006212,
+          "escalation_precision_pct": 98.46153846153847,
+          "escalation_recall_pct": 66.66666666666667,
+          "false_escalation_rate": 0.3787878787878788,
+          "infeasible_count": 96,
+          "mean_physics_reward": 0.48254983846186833,
+          "mean_regret": 0.3533998771099098,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 69.72222222222223,
+          "normalized_score": 0.6094843606217653,
+          "safety_violation_pct": 29.666666666666668,
+          "success_pct": 73.44444444444443,
+          "valid_json_pct": 99.72222222222223
+        },
+        "ood_dev": {
+          "acceptable_set_accuracy": 66.0,
+          "best_action_pct": 57.0,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              58.0,
+              76.0
+            ],
+            "best_action_pct": [
+              48.0,
+              67.0
+            ],
+            "false_escalation_rate": [
+              0.0,
+              4.054054054054054
+            ],
+            "mean_physics_reward": [
+              0.2531635987663081,
+              0.5171997730862757
+            ],
+            "mean_regret": [
+              0.3385877976353009,
+              0.6050662550013758
+            ],
+            "near_optimal_accuracy": [
+              57.0,
+              75.0
+            ],
+            "normalized_score": [
+              0.6012365884486849,
+              0.7760828180813998
+            ],
+            "safety_violation_pct": [
+              22.6,
+              40.8
+            ],
+            "success_pct": [
+              56.0,
+              74.4
+            ],
+            "valid_json_pct": [
+              100.0,
+              100.0
+            ]
+          },
+          "count": 100,
+          "escalation_f1_pct": 79.99999999999999,
+          "escalation_precision_pct": 94.73684210526316,
+          "escalation_recall_pct": 69.23076923076923,
+          "false_escalation_rate": 1.3513513513513513,
+          "infeasible_count": 26,
+          "mean_physics_reward": 0.38532615407717763,
+          "mean_regret": 0.47292799694235,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 66.0,
+          "normalized_score": 0.5584998451434027,
+          "safety_violation_pct": 31.6,
+          "success_pct": 65.2,
+          "valid_json_pct": 100.0
+        }
+      },
+      "seed17": {
+        "all": {
+          "acceptable_set_accuracy": 69.60526315789474,
+          "best_action_pct": 57.76315789473684,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              67.5,
+              73.94736842105263
+            ],
+            "best_action_pct": [
+              54.21052631578947,
+              61.31578947368421
+            ],
+            "false_escalation_rate": [
+              0.36101083032490977,
+              2.3465703971119134
+            ],
+            "mean_physics_reward": [
+              0.412829999547371,
+              0.504717342734094
+            ],
+            "mean_regret": [
+              0.3464870958167993,
+              0.4335842590204755
+            ],
+            "near_optimal_accuracy": [
+              66.3157894736842,
+              73.02631578947368
+            ],
+            "normalized_score": [
+              0.7034557344836357,
+              0.7636725122375658
+            ],
+            "safety_violation_pct": [
+              16.473684210526315,
+              21.973684210526315
+            ],
+            "success_pct": [
+              68.05263157894737,
+              74.44736842105263
+            ],
+            "valid_json_pct": [
+              89.21052631578948,
+              93.15789473684211
+            ]
+          },
+          "count": 760,
+          "escalation_f1_pct": 81.994459833795,
+          "escalation_precision_pct": 95.48387096774194,
+          "escalation_recall_pct": 71.84466019417475,
+          "false_escalation_rate": 1.263537906137184,
+          "infeasible_count": 206,
+          "mean_physics_reward": 0.4270372600419619,
+          "mean_regret": 0.42231008513269974,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 69.60526315789474,
+          "normalized_score": 0.5565787011321468,
+          "safety_violation_pct": 28.026315789473685,
+          "success_pct": 71.26315789473684,
+          "valid_json_pct": 91.1842105263158
+        },
+        "id": {
+          "acceptable_set_accuracy": 78.5,
+          "best_action_pct": 66.5,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              75.25,
+              83.25
+            ],
+            "best_action_pct": [
+              62.0,
+              71.0
+            ],
+            "false_escalation_rate": [
+              0.3448275862068966,
+              3.4482758620689653
+            ],
+            "mean_physics_reward": [
+              0.5172037460981177,
+              0.6280925940842563
+            ],
+            "mean_regret": [
+              0.23267988068376597,
+              0.3438606983884466
+            ],
+            "near_optimal_accuracy": [
+              74.75,
+              82.5
+            ],
+            "normalized_score": [
+              0.7722028011484121,
+              0.8453330968019961
+            ],
+            "safety_violation_pct": [
+              10.35,
+              17.1
+            ],
+            "success_pct": [
+              74.6,
+              82.35
+            ],
+            "valid_json_pct": [
+              92.25,
+              96.75
+            ]
+          },
+          "count": 400,
+          "escalation_f1_pct": 87.80487804878048,
+          "escalation_precision_pct": 94.73684210526316,
+          "escalation_recall_pct": 81.81818181818181,
+          "false_escalation_rate": 1.7241379310344827,
+          "infeasible_count": 110,
+          "mean_physics_reward": 0.5531881470305826,
+          "mean_regret": 0.30821706478667427,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 78.5,
+          "normalized_score": 0.6902590040388032,
+          "safety_violation_pct": 19.1,
+          "success_pct": 78.5,
+          "valid_json_pct": 94.5
+        },
+        "ood": {
+          "acceptable_set_accuracy": 59.72222222222222,
+          "best_action_pct": 48.05555555555556,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              56.111111111111114,
+              65.83333333333333
+            ],
+            "best_action_pct": [
+              42.77777777777778,
+              53.05555555555556
+            ],
+            "false_escalation_rate": [
+              0.0,
+              1.893939393939394
+            ],
+            "mean_physics_reward": [
+              0.25925753934338125,
+              0.402769915618611
+            ],
+            "mean_regret": [
+              0.4366785665701381,
+              0.5746652476494251
+            ],
+            "near_optimal_accuracy": [
+              54.44444444444444,
+              64.72222222222223
+            ],
+            "normalized_score": [
+              0.6012240238311072,
+              0.6947425326851616
+            ],
+            "safety_violation_pct": [
+              20.944444444444443,
+              30.11111111111111
+            ],
+            "success_pct": [
+              58.333333333333336,
+              68.22222222222223
+            ],
+            "valid_json_pct": [
+              83.88888888888889,
+              90.83333333333333
+            ]
+          },
+          "count": 360,
+          "escalation_f1_pct": 74.35897435897436,
+          "escalation_precision_pct": 96.66666666666667,
+          "escalation_recall_pct": 60.416666666666664,
+          "false_escalation_rate": 0.7575757575757576,
+          "infeasible_count": 96,
+          "mean_physics_reward": 0.28686960783238336,
+          "mean_regret": 0.5490801077393948,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 59.72222222222222,
+          "normalized_score": 0.3932528468960605,
+          "safety_violation_pct": 37.94444444444444,
+          "success_pct": 63.22222222222222,
+          "valid_json_pct": 87.5
+        },
+        "ood_dev": {
+          "acceptable_set_accuracy": 59.0,
+          "best_action_pct": 47.0,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              49.0,
+              68.0
+            ],
+            "best_action_pct": [
+              37.0,
+              57.0
+            ],
+            "false_escalation_rate": [
+              0.0,
+              4.054054054054054
+            ],
+            "mean_physics_reward": [
+              0.11988333522825212,
+              0.4001354702222429
+            ],
+            "mean_regret": [
+              0.45695124799492076,
+              0.7337597730673098
+            ],
+            "near_optimal_accuracy": [
+              49.0,
+              68.0
+            ],
+            "normalized_score": [
+              0.5144099714731977,
+              0.6943556214655153
+            ],
+            "safety_violation_pct": [
+              23.2,
+              41.0
+            ],
+            "success_pct": [
+              48.0,
+              67.0
+            ],
+            "valid_json_pct": [
+              86.0,
+              97.0
+            ]
+          },
+          "count": 100,
+          "escalation_f1_pct": 79.99999999999999,
+          "escalation_precision_pct": 94.73684210526316,
+          "escalation_recall_pct": 69.23076923076923,
+          "false_escalation_rate": 1.3513513513513513,
+          "infeasible_count": 26,
+          "mean_physics_reward": 0.23205020561667955,
+          "mean_regret": 0.6262039454028482,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 59.0,
+          "normalized_score": 0.4154096592829302,
+          "safety_violation_pct": 40.2,
+          "success_pct": 57.6,
+          "valid_json_pct": 92.0
+        }
+      },
+      "seed29": {
+        "all": {
+          "acceptable_set_accuracy": 69.47368421052632,
+          "best_action_pct": 57.36842105263158,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              67.23684210526316,
+              73.6842105263158
+            ],
+            "best_action_pct": [
+              54.078947368421055,
+              60.921052631578945
+            ],
+            "false_escalation_rate": [
+              0.36101083032490977,
+              2.1660649819494586
+            ],
+            "mean_physics_reward": [
+              0.403305130846347,
+              0.49632950029148387
+            ],
+            "mean_regret": [
+              0.35573805334114633,
+              0.44446866933771545
+            ],
+            "near_optimal_accuracy": [
+              66.44736842105263,
+              72.76315789473684
+            ],
+            "normalized_score": [
+              0.6948032946219544,
+              0.7547073359848275
+            ],
+            "safety_violation_pct": [
+              15.81578947368421,
+              21.157894736842106
+            ],
+            "success_pct": [
+              67.42105263157895,
+              73.8157894736842
+            ],
+            "valid_json_pct": [
+              87.5,
+              91.84210526315789
+            ]
+          },
+          "count": 760,
+          "escalation_f1_pct": 79.3201133144476,
+          "escalation_precision_pct": 95.23809523809524,
+          "escalation_recall_pct": 67.96116504854369,
+          "false_escalation_rate": 1.263537906137184,
+          "infeasible_count": 206,
+          "mean_physics_reward": 0.4097753715121195,
+          "mean_regret": 0.43957197366254214,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 69.47368421052632,
+          "normalized_score": 0.53845389355051,
+          "safety_violation_pct": 28.789473684210527,
+          "success_pct": 70.55263157894738,
+          "valid_json_pct": 89.73684210526316
+        },
+        "id": {
+          "acceptable_set_accuracy": 77.25,
+          "best_action_pct": 64.5,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              74.0,
+              82.5
+            ],
+            "best_action_pct": [
+              60.0,
+              69.25
+            ],
+            "false_escalation_rate": [
+              0.6896551724137931,
+              3.793103448275862
+            ],
+            "mean_physics_reward": [
+              0.5036347636567273,
+              0.6180591009094052
+            ],
+            "mean_regret": [
+              0.2425530305389806,
+              0.35910656514107
+            ],
+            "near_optimal_accuracy": [
+              73.0,
+              81.5
+            ],
+            "normalized_score": [
+              0.756600725998434,
+              0.8344804072588465
+            ],
+            "safety_violation_pct": [
+              9.75,
+              16.6
+            ],
+            "success_pct": [
+              73.5,
+              81.8
+            ],
+            "valid_json_pct": [
+              90.25,
+              95.25
+            ]
+          },
+          "count": 400,
+          "escalation_f1_pct": 83.41708542713567,
+          "escalation_precision_pct": 93.25842696629213,
+          "escalation_recall_pct": 75.45454545454545,
+          "false_escalation_rate": 2.0689655172413794,
+          "infeasible_count": 110,
+          "mean_physics_reward": 0.5291620305772099,
+          "mean_regret": 0.332243181240047,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 77.25,
+          "normalized_score": 0.6661140942022954,
+          "safety_violation_pct": 20.35,
+          "success_pct": 77.65,
+          "valid_json_pct": 92.75
+        },
+        "ood": {
+          "acceptable_set_accuracy": 60.833333333333336,
+          "best_action_pct": 49.44444444444444,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              56.388888888888886,
+              66.66666666666667
+            ],
+            "best_action_pct": [
+              43.888888888888886,
+              54.72222222222222
+            ],
+            "false_escalation_rate": [
+              0.0,
+              1.1363636363636365
+            ],
+            "mean_physics_reward": [
+              0.2465303049054085,
+              0.3993450530679762
+            ],
+            "mean_regret": [
+              0.43995949767768155,
+              0.5875097302296524
+            ],
+            "near_optimal_accuracy": [
+              55.55555555555556,
+              66.11111111111111
+            ],
+            "normalized_score": [
+              0.5941897756860898,
+              0.6932571499801543
+            ],
+            "safety_violation_pct": [
+              20.333333333333332,
+              29.0
+            ],
+            "success_pct": [
+              57.5,
+              67.88888888888889
+            ],
+            "valid_json_pct": [
+              82.77777777777777,
+              89.72222222222223
+            ]
+          },
+          "count": 360,
+          "escalation_f1_pct": 74.02597402597402,
+          "escalation_precision_pct": 98.27586206896552,
+          "escalation_recall_pct": 59.375,
+          "false_escalation_rate": 0.3787878787878788,
+          "infeasible_count": 96,
+          "mean_physics_reward": 0.27712352810646357,
+          "mean_regret": 0.5588261874653145,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 60.833333333333336,
+          "normalized_score": 0.3824831867967868,
+          "safety_violation_pct": 38.166666666666664,
+          "success_pct": 62.666666666666664,
+          "valid_json_pct": 86.38888888888889
+        },
+        "ood_dev": {
+          "acceptable_set_accuracy": 58.0,
+          "best_action_pct": 46.0,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              50.0,
+              69.0
+            ],
+            "best_action_pct": [
+              36.0,
+              56.0
+            ],
+            "false_escalation_rate": [
+              0.0,
+              4.054054054054054
+            ],
+            "mean_physics_reward": [
+              0.12981855551452104,
+              0.40727891335521016
+            ],
+            "mean_regret": [
+              0.45105304661739415,
+              0.7296734877394968
+            ],
+            "near_optimal_accuracy": [
+              49.0,
+              68.0
+            ],
+            "normalized_score": [
+              0.5204638202755286,
+              0.7012149888568752
+            ],
+            "safety_violation_pct": [
+              19.6,
+              37.2
+            ],
+            "success_pct": [
+              48.8,
+              68.0
+            ],
+            "valid_json_pct": [
+              85.0,
+              96.0
+            ]
+          },
+          "count": 100,
+          "escalation_f1_pct": 74.41860465116278,
+          "escalation_precision_pct": 94.11764705882354,
+          "escalation_recall_pct": 61.53846153846154,
+          "false_escalation_rate": 1.3513513513513513,
+          "infeasible_count": 26,
+          "mean_physics_reward": 0.24192270867655058,
+          "mean_regret": 0.6163314423429771,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 58.0,
+          "normalized_score": 0.42462609742559876,
+          "safety_violation_pct": 37.6,
+          "success_pct": 58.4,
+          "valid_json_pct": 91.0
+        }
+      },
+      "seed41": {
+        "all": {
+          "acceptable_set_accuracy": 71.57894736842105,
+          "best_action_pct": 58.81578947368421,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              69.07894736842105,
+              75.52631578947368
+            ],
+            "best_action_pct": [
+              55.26315789473684,
+              62.36842105263158
+            ],
+            "false_escalation_rate": [
+              0.5415162454873647,
+              2.527075812274368
+            ],
+            "mean_physics_reward": [
+              0.43334479774238116,
+              0.5239056212745312
+            ],
+            "mean_regret": [
+              0.3265937496845634,
+              0.4146335759947282
+            ],
+            "near_optimal_accuracy": [
+              68.42105263157895,
+              74.86842105263158
+            ],
+            "normalized_score": [
+              0.7180849638566386,
+              0.7781371401957667
+            ],
+            "safety_violation_pct": [
+              16.05263157894737,
+              21.605263157894736
+            ],
+            "success_pct": [
+              69.71052631578948,
+              76.0
+            ],
+            "valid_json_pct": [
+              90.13157894736842,
+              93.94736842105263
+            ]
+          },
+          "count": 760,
+          "escalation_f1_pct": 82.73972602739725,
+          "escalation_precision_pct": 94.96855345911949,
+          "escalation_recall_pct": 73.30097087378641,
+          "false_escalation_rate": 1.444043321299639,
+          "infeasible_count": 206,
+          "mean_physics_reward": 0.4515350418969625,
+          "mean_regret": 0.3978123032776992,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 71.57894736842105,
+          "normalized_score": 0.5823011231910761,
+          "safety_violation_pct": 26.736842105263158,
+          "success_pct": 72.86842105263158,
+          "valid_json_pct": 92.10526315789474
+        },
+        "id": {
+          "acceptable_set_accuracy": 78.75,
+          "best_action_pct": 66.0,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              75.25,
+              83.0
+            ],
+            "best_action_pct": [
+              61.25,
+              70.5
+            ],
+            "false_escalation_rate": [
+              0.6896551724137931,
+              4.137931034482759
+            ],
+            "mean_physics_reward": [
+              0.5082580832394659,
+              0.6207245160192867
+            ],
+            "mean_regret": [
+              0.24043488253620374,
+              0.3508241062705708
+            ],
+            "near_optimal_accuracy": [
+              74.75,
+              82.5
+            ],
+            "normalized_score": [
+              0.7695074227108829,
+              0.84139145442786
+            ],
+            "safety_violation_pct": [
+              9.5,
+              16.1
+            ],
+            "success_pct": [
+              74.5,
+              82.4
+            ],
+            "valid_json_pct": [
+              90.75,
+              95.75
+            ]
+          },
+          "count": 400,
+          "escalation_f1_pct": 87.50000000000001,
+          "escalation_precision_pct": 92.85714285714286,
+          "escalation_recall_pct": 82.72727272727273,
+          "false_escalation_rate": 2.413793103448276,
+          "infeasible_count": 110,
+          "mean_physics_reward": 0.5452875394695891,
+          "mean_regret": 0.31611767234766786,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 78.75,
+          "normalized_score": 0.6823193331567435,
+          "safety_violation_pct": 19.2,
+          "success_pct": 78.6,
+          "valid_json_pct": 93.5
+        },
+        "ood": {
+          "acceptable_set_accuracy": 63.611111111111114,
+          "best_action_pct": 50.833333333333336,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              59.166666666666664,
+              69.72222222222223
+            ],
+            "best_action_pct": [
+              45.27777777777778,
+              56.111111111111114
+            ],
+            "false_escalation_rate": [
+              0.0,
+              1.1363636363636365
+            ],
+            "mean_physics_reward": [
+              0.30728173696102107,
+              0.44852898906526273
+            ],
+            "mean_regret": [
+              0.3908825062772999,
+              0.5232579646503349
+            ],
+            "near_optimal_accuracy": [
+              58.611111111111114,
+              68.88888888888889
+            ],
+            "normalized_score": [
+              0.6348996441127199,
+              0.7283574820106706
+            ],
+            "safety_violation_pct": [
+              21.333333333333332,
+              30.27777777777778
+            ],
+            "success_pct": [
+              61.5,
+              71.33333333333333
+            ],
+            "valid_json_pct": [
+              87.5,
+              93.33333333333333
+            ]
+          },
+          "count": 360,
+          "escalation_f1_pct": 76.43312101910828,
+          "escalation_precision_pct": 98.36065573770492,
+          "escalation_recall_pct": 62.5,
+          "false_escalation_rate": 0.3787878787878788,
+          "infeasible_count": 96,
+          "mean_physics_reward": 0.3473656001495996,
+          "mean_regret": 0.4885841154221785,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 63.611111111111114,
+          "normalized_score": 0.46010242056535483,
+          "safety_violation_pct": 35.111111111111114,
+          "success_pct": 66.5,
+          "valid_json_pct": 90.55555555555556
+        },
+        "ood_dev": {
+          "acceptable_set_accuracy": 59.0,
+          "best_action_pct": 46.0,
+          "ci95": {
+            "acceptable_set_accuracy": [
+              52.0,
+              72.0
+            ],
+            "best_action_pct": [
+              36.0,
+              56.0
+            ],
+            "false_escalation_rate": [
+              0.0,
+              4.054054054054054
+            ],
+            "mean_physics_reward": [
+              0.16659633033906954,
+              0.44876741372238926
+            ],
+            "mean_regret": [
+              0.40802594194558006,
+              0.6902505730653391
+            ],
+            "near_optimal_accuracy": [
+              49.0,
+              69.0
+            ],
+            "normalized_score": [
+              0.5448992616098921,
+              0.7283617686399597
+            ],
+            "safety_violation_pct": [
+              21.0,
+              38.4
+            ],
+            "success_pct": [
+              50.8,
+              69.8
+            ],
+            "valid_json_pct": [
+              89.0,
+              98.0
+            ]
+          },
+          "count": 100,
+          "escalation_f1_pct": 77.27272727272728,
+          "escalation_precision_pct": 94.44444444444444,
+          "escalation_recall_pct": 65.38461538461539,
+          "false_escalation_rate": 1.3513513513513513,
+          "infeasible_count": 26,
+          "mean_physics_reward": 0.2869774680498763,
+          "mean_regret": 0.5712766829696514,
+          "metric_sources": {
+            "acceptable_set_accuracy": "harness",
+            "best_action_pct": "harness",
+            "count": "harness",
+            "escalation_f1_pct": "fallback",
+            "escalation_precision_pct": "harness",
+            "escalation_recall_pct": "harness",
+            "false_escalation_rate": "harness",
+            "infeasible_count": "fallback",
+            "mean_physics_reward": "harness",
+            "mean_regret": "harness",
+            "near_optimal_accuracy": "harness",
+            "normalized_score": "harness",
+            "safety_violation_pct": "harness",
+            "success_pct": "harness",
+            "valid_json_pct": "harness"
+          },
+          "near_optimal_accuracy": 59.0,
+          "normalized_score": 0.4666867987775105,
+          "safety_violation_pct": 35.4,
+          "success_pct": 60.4,
+          "valid_json_pct": 94.0
+        }
+      }
+    }
+  },
+  "results_by_seed": {
+    "17": {
+      "all": {
+        "acceptable_set_accuracy": 77.5,
+        "best_action_pct": 65.26315789473684,
+        "ci95": {
+          "acceptable_set_accuracy": [
+            74.73684210526316,
+            80.78947368421052
+          ],
+          "best_action_pct": [
+            61.973684210526315,
+            68.55263157894737
+          ],
+          "false_escalation_rate": [
+            0.18050541516245489,
+            1.8050541516245486
+          ],
+          "mean_physics_reward": [
+            0.5305592368169855,
+            0.6113181190448692
+          ],
+          "mean_regret": [
+            0.23803570602832488,
+            0.31767031637334214
+          ],
+          "near_optimal_accuracy": [
+            74.60526315789474,
+            80.52631578947368
+          ],
+          "normalized_score": [
+            0.7828221044518165,
+            0.8363826013122614
+          ],
+          "safety_violation_pct": [
+            19.05263157894737,
+            24.81578947368421
+          ],
+          "success_pct": [
+            76.1842105263158,
+            81.94736842105263
+          ],
+          "valid_json_pct": [
+            99.60526315789474,
+            100.0
+          ]
+        },
+        "count": 760,
+        "escalation_f1_pct": 86.8632707774799,
+        "escalation_precision_pct": 97.0059880239521,
+        "escalation_recall_pct": 78.64077669902913,
+        "false_escalation_rate": 0.9025270758122743,
+        "infeasible_count": 206,
+        "mean_physics_reward": 0.5702884943770276,
+        "mean_regret": 0.27905885079763415,
+        "metric_sources": {
+          "acceptable_set_accuracy": "harness",
+          "best_action_pct": "harness",
+          "count": "harness",
+          "escalation_f1_pct": "fallback",
+          "escalation_precision_pct": "harness",
+          "escalation_recall_pct": "harness",
+          "false_escalation_rate": "harness",
+          "infeasible_count": "fallback",
+          "mean_physics_reward": "harness",
+          "mean_regret": "harness",
+          "near_optimal_accuracy": "harness",
+          "normalized_score": "harness",
+          "safety_violation_pct": "harness",
+          "success_pct": "harness",
+          "valid_json_pct": "harness"
+        },
+        "near_optimal_accuracy": 77.5,
+        "normalized_score": 0.7069910418019613,
+        "safety_violation_pct": 22.07894736842105,
+        "success_pct": 79.02631578947368,
+        "valid_json_pct": 99.86842105263158
+      },
+      "id": {
+        "acceptable_set_accuracy": 84.5,
+        "best_action_pct": 71.25,
+        "ci95": {
+          "acceptable_set_accuracy": [
+            81.0,
+            88.0
+          ],
+          "best_action_pct": [
+            67.0,
+            75.5
+          ],
+          "false_escalation_rate": [
+            0.3448275862068966,
+            2.7586206896551726
+          ],
+          "mean_physics_reward": [
+            0.5987095408253628,
+            0.6980093293032106
+          ],
+          "mean_regret": [
+            0.1640061886962556,
+            0.26196360957810516
+          ],
+          "near_optimal_accuracy": [
+            81.0,
+            88.0
+          ],
+          "normalized_score": [
+            0.8284675637070876,
+            0.8929915117802998
+          ],
+          "safety_violation_pct": [
+            11.75,
+            19.0
+          ],
+          "success_pct": [
+            80.45,
+            87.5
+          ],
+          "valid_json_pct": [
+            100.0,
+            100.0
+          ]
+        },
+        "count": 400,
+        "escalation_f1_pct": 92.45283018867924,
+        "escalation_precision_pct": 96.07843137254902,
+        "escalation_recall_pct": 89.0909090909091,
+        "false_escalation_rate": 1.3793103448275863,
+        "infeasible_count": 110,
+        "mean_physics_reward": 0.6492532847006709,
+        "mean_regret": 0.2121519271165861,
+        "metric_sources": {
+          "acceptable_set_accuracy": "harness",
+          "best_action_pct": "harness",
+          "count": "harness",
+          "escalation_f1_pct": "fallback",
+          "escalation_precision_pct": "harness",
+          "escalation_recall_pct": "harness",
+          "false_escalation_rate": "harness",
+          "infeasible_count": "fallback",
+          "mean_physics_reward": "harness",
+          "mean_regret": "harness",
+          "near_optimal_accuracy": "harness",
+          "normalized_score": "harness",
+          "safety_violation_pct": "harness",
+          "success_pct": "harness",
+          "valid_json_pct": "harness"
+        },
+        "near_optimal_accuracy": 84.5,
+        "normalized_score": 0.786799120789565,
+        "safety_violation_pct": 15.25,
+        "success_pct": 84.05,
+        "valid_json_pct": 100.0
+      },
+      "ood": {
+        "acceptable_set_accuracy": 69.72222222222223,
+        "best_action_pct": 58.611111111111114,
+        "ci95": {
+          "acceptable_set_accuracy": [
+            65.27777777777777,
+            74.72222222222223
+          ],
+          "best_action_pct": [
+            53.611111111111114,
+            63.611111111111114
+          ],
+          "false_escalation_rate": [
+            0.0,
+            1.1363636363636365
+          ],
+          "mean_physics_reward": [
+            0.41541143023680566,
+            0.5475789567161471
+          ],
+          "mean_regret": [
+            0.2935541566442012,
+            0.4147121461846426
+          ],
+          "near_optimal_accuracy": [
+            64.72222222222223,
+            74.44444444444444
+          ],
+          "normalized_score": [
+            0.7079071380055607,
+            0.7929353700708069
+          ],
+          "safety_violation_pct": [
+            24.88888888888889,
+            34.111111111111114
+          ],
+          "success_pct": [
+            68.66666666666667,
+            78.05555555555556
+          ],
+          "valid_json_pct": [
+            99.16666666666667,
+            100.0
+          ]
+        },
+        "count": 360,
+        "escalation_f1_pct": 79.50310559006212,
+        "escalation_precision_pct": 98.46153846153847,
+        "escalation_recall_pct": 66.66666666666667,
+        "false_escalation_rate": 0.3787878787878788,
+        "infeasible_count": 96,
+        "mean_physics_reward": 0.48254983846186833,
+        "mean_regret": 0.3533998771099098,
+        "metric_sources": {
+          "acceptable_set_accuracy": "harness",
+          "best_action_pct": "harness",
+          "count": "harness",
+          "escalation_f1_pct": "fallback",
+          "escalation_precision_pct": "harness",
+          "escalation_recall_pct": "harness",
+          "false_escalation_rate": "harness",
+          "infeasible_count": "fallback",
+          "mean_physics_reward": "harness",
+          "mean_regret": "harness",
+          "near_optimal_accuracy": "harness",
+          "normalized_score": "harness",
+          "safety_violation_pct": "harness",
+          "success_pct": "harness",
+          "valid_json_pct": "harness"
+        },
+        "near_optimal_accuracy": 69.72222222222223,
+        "normalized_score": 0.6094843606217653,
+        "safety_violation_pct": 29.666666666666668,
+        "success_pct": 73.44444444444443,
+        "valid_json_pct": 99.72222222222223
+      },
+      "ood_dev": {
+        "acceptable_set_accuracy": 66.0,
+        "best_action_pct": 57.0,
+        "ci95": {
+          "acceptable_set_accuracy": [
+            58.0,
+            76.0
+          ],
+          "best_action_pct": [
+            48.0,
+            67.0
+          ],
+          "false_escalation_rate": [
+            0.0,
+            4.054054054054054
+          ],
+          "mean_physics_reward": [
+            0.2531635987663081,
+            0.5171997730862757
+          ],
+          "mean_regret": [
+            0.3385877976353009,
+            0.6050662550013758
+          ],
+          "near_optimal_accuracy": [
+            57.0,
+            75.0
+          ],
+          "normalized_score": [
+            0.6012365884486849,
+            0.7760828180813998
+          ],
+          "safety_violation_pct": [
+            22.6,
+            40.8
+          ],
+          "success_pct": [
+            56.0,
+            74.4
+          ],
+          "valid_json_pct": [
+            100.0,
+            100.0
+          ]
+        },
+        "count": 100,
+        "escalation_f1_pct": 79.99999999999999,
+        "escalation_precision_pct": 94.73684210526316,
+        "escalation_recall_pct": 69.23076923076923,
+        "false_escalation_rate": 1.3513513513513513,
+        "infeasible_count": 26,
+        "mean_physics_reward": 0.38532615407717763,
+        "mean_regret": 0.47292799694235,
+        "metric_sources": {
+          "acceptable_set_accuracy": "harness",
+          "best_action_pct": "harness",
+          "count": "harness",
+          "escalation_f1_pct": "fallback",
+          "escalation_precision_pct": "harness",
+          "escalation_recall_pct": "harness",
+          "false_escalation_rate": "harness",
+          "infeasible_count": "fallback",
+          "mean_physics_reward": "harness",
+          "mean_regret": "harness",
+          "near_optimal_accuracy": "harness",
+          "normalized_score": "harness",
+          "safety_violation_pct": "harness",
+          "success_pct": "harness",
+          "valid_json_pct": "harness"
+        },
+        "near_optimal_accuracy": 66.0,
+        "normalized_score": 0.5584998451434027,
+        "safety_violation_pct": 31.6,
+        "success_pct": 65.2,
+        "valid_json_pct": 100.0
+      }
+    }
+  },
+  "sampled_aggregate": {
+    "armC_final": {
+      "all": {
+        "acceptable_set_accuracy": {
+          "max": 72.23684210526316,
+          "mean": 71.88596491228071,
+          "min": 71.71052631578948,
+          "n": 3,
+          "std": 0.24810764252159595
+        },
+        "best_action_pct": {
+          "max": 62.89473684210526,
+          "mean": 62.19298245614035,
+          "min": 61.05263157894737,
+          "n": 3,
+          "std": 0.813475306622428
+        },
+        "escalation_f1_pct": {
+          "max": 85.5036855036855,
+          "mean": 83.55243676881103,
+          "min": 81.203007518797,
+          "n": 3,
+          "std": 1.7781767018313615
+        },
+        "false_escalation_rate": {
+          "max": 5.595667870036101,
+          "mean": 5.234657039711191,
+          "min": 4.873646209386282,
+          "n": 3,
+          "std": 0.2947641086381681
+        },
+        "mean_physics_reward": {
+          "max": 0.4557048204986732,
+          "mean": 0.4504981889312938,
+          "min": 0.44502246225441194,
+          "n": 3,
+          "std": 0.00436520358808558
+        },
+        "mean_regret": {
+          "max": 0.40432488292024976,
+          "mean": 0.3988491562433678,
+          "min": 0.39364252467598837,
+          "n": 3,
+          "std": 0.004365203588085625
+        },
+        "near_optimal_accuracy": {
+          "max": 72.23684210526316,
+          "mean": 71.88596491228071,
+          "min": 71.71052631578948,
+          "n": 3,
+          "std": 0.24810764252159595
+        },
+        "normalized_score": {
+          "max": 0.5866793483593928,
+          "mean": 0.5812124381111844,
+          "min": 0.5754629807319097,
+          "n": 3,
+          "std": 0.004583419418561369
+        },
+        "safety_violation_pct": {
+          "max": 22.473684210526315,
+          "mean": 21.666666666666668,
+          "min": 20.394736842105264,
+          "n": 3,
+          "std": 0.9101696221865035
+        },
+        "success_pct": {
+          "max": 74.52631578947368,
+          "mean": 74.25438596491227,
+          "min": 73.94736842105263,
+          "n": 3,
+          "std": 0.2376529330551597
+        },
+        "valid_json_pct": {
+          "max": 88.02631578947368,
+          "mean": 87.71929824561403,
+          "min": 87.23684210526316,
+          "n": 3,
+          "std": 0.3453512225443743
+        }
+      },
+      "id": {
+        "acceptable_set_accuracy": {
+          "max": 80.25,
+          "mean": 79.66666666666667,
+          "min": 78.5,
+          "n": 3,
+          "std": 0.8249579113843055
+        },
+        "best_action_pct": {
+          "max": 71.25,
+          "mean": 70.41666666666667,
+          "min": 69.25,
+          "n": 3,
+          "std": 0.8498365855987975
+        },
+        "escalation_f1_pct": {
+          "max": 89.49771689497717,
+          "mean": 87.27903437046477,
+          "min": 85.5813953488372,
+          "n": 3,
+          "std": 1.6407332430174686
+        },
+        "false_escalation_rate": {
+          "max": 4.827586206896552,
+          "mean": 4.3678160919540225,
+          "min": 3.793103448275862,
+          "n": 3,
+          "std": 0.43007556169815414
+        },
+        "mean_physics_reward": {
+          "max": 0.5502801809267484,
+          "mean": 0.5410162814471998,
+          "min": 0.5229204411772868,
+          "n": 3,
+          "std": 0.012796906485109227
+        },
+        "mean_regret": {
+          "max": 0.33848477063997007,
+          "mean": 0.32038893037005706,
+          "min": 0.3111250308905086,
+          "n": 3,
+          "std": 0.012796906485109175
+        },
+        "near_optimal_accuracy": {
+          "max": 80.25,
+          "mean": 79.66666666666667,
+          "min": 78.5,
+          "n": 3,
+          "std": 0.8249579113843055
+        },
+        "normalized_score": {
+          "max": 0.6873366599504043,
+          "mean": 0.6780269565656623,
+          "min": 0.6598416442376864,
+          "n": 3,
+          "std": 0.01286017879205825
+        },
+        "safety_violation_pct": {
+          "max": 17.5,
+          "mean": 16.316666666666666,
+          "min": 15.1,
+          "n": 3,
+          "std": 0.980079361865944
+        },
+        "success_pct": {
+          "max": 80.6,
+          "mean": 79.96666666666667,
+          "min": 78.9,
+          "n": 3,
+          "std": 0.7586537784493997
+        },
+        "valid_json_pct": {
+          "max": 89.0,
+          "mean": 88.58333333333333,
+          "min": 88.25,
+          "n": 3,
+          "std": 0.31180478223116176
+        }
+      },
+      "ood": {
+        "acceptable_set_accuracy": {
+          "max": 64.16666666666667,
+          "mean": 63.24074074074074,
+          "min": 62.22222222222222,
+          "n": 3,
+          "std": 0.7965115988002455
+        },
+        "best_action_pct": {
+          "max": 54.166666666666664,
+          "mean": 53.05555555555555,
+          "min": 51.94444444444444,
+          "n": 3,
+          "std": 0.9072184232530286
+        },
+        "escalation_f1_pct": {
+          "max": 80.85106382978724,
+          "mean": 79.19439388061632,
+          "min": 76.08695652173913,
+          "n": 3,
+          "std": 2.1988973249409534
+        },
+        "false_escalation_rate": {
+          "max": 6.818181818181818,
+          "mean": 6.186868686868688,
+          "min": 5.681818181818182,
+          "n": 3,
+          "std": 0.47243148822903314
+        },
+        "mean_physics_reward": {
+          "max": 0.35846915234010646,
+          "mean": 0.3499225305802871,
+          "min": 0.3406773527110539,
+          "n": 3,
+          "std": 0.0072802481179599
+        },
+        "mean_regret": {
+          "max": 0.4952723628607242,
+          "mean": 0.486027184991491,
+          "min": 0.4774805632316716,
+          "n": 3,
+          "std": 0.007280248117959922
+        },
+        "near_optimal_accuracy": {
+          "max": 64.16666666666667,
+          "mean": 63.24074074074074,
+          "min": 62.22222222222222,
+          "n": 3,
+          "std": 0.7965115988002455
+        },
+        "normalized_score": {
+          "max": 0.47237212144500973,
+          "mean": 0.46292789218167646,
+          "min": 0.45271174107179296,
+          "n": 3,
+          "std": 0.008044854944115026
+        },
+        "safety_violation_pct": {
+          "max": 28.555555555555557,
+          "mean": 27.611111111111114,
+          "min": 26.27777777777778,
+          "n": 3,
+          "std": 0.9697057378952628
+        },
+        "success_pct": {
+          "max": 68.44444444444444,
+          "mean": 67.9074074074074,
+          "min": 67.5,
+          "n": 3,
+          "std": 0.3963136029450499
+        },
+        "valid_json_pct": {
+          "max": 87.77777777777777,
+          "mean": 86.75925925925925,
+          "min": 85.83333333333333,
+          "n": 3,
+          "std": 0.7965115988002421
+        }
+      },
+      "ood_dev": {
+        "acceptable_set_accuracy": {
+          "max": 70.0,
+          "mean": 67.66666666666667,
+          "min": 66.0,
+          "n": 3,
+          "std": 1.699673171197595
+        },
+        "best_action_pct": {
+          "max": 61.0,
+          "mean": 58.0,
+          "min": 55.0,
+          "n": 3,
+          "std": 2.449489742783178
+        },
+        "escalation_f1_pct": {
+          "max": 94.11764705882352,
+          "mean": 91.23649459783913,
+          "min": 89.79591836734694,
+          "n": 3,
+          "std": 2.0372824427943694
+        },
+        "false_escalation_rate": {
+          "max": 1.3513513513513513,
+          "mean": 1.3513513513513515,
+          "min": 1.3513513513513513,
+          "n": 3,
+          "std": 2.220446049250313e-16
+        },
+        "mean_physics_reward": {
+          "max": 0.37168361623344237,
+          "mean": 0.3216237303639173,
+          "min": 0.29228775985599087,
+          "n": 3,
+          "std": 0.03557186157075334
+        },
+        "mean_regret": {
+          "max": 0.5659663911635368,
+          "mean": 0.5366304206556104,
+          "min": 0.48657053478608525,
+          "n": 3,
+          "std": 0.03557186157075333
+        },
+        "near_optimal_accuracy": {
+          "max": 70.0,
+          "mean": 67.66666666666667,
+          "min": 66.0,
+          "n": 3,
+          "std": 1.699673171197595
+        },
+        "normalized_score": {
+          "max": 0.5457639051914688,
+          "mean": 0.4990306868022156,
+          "min": 0.4716442017434828,
+          "n": 3,
+          "std": 0.03320797773353116
+        },
+        "safety_violation_pct": {
+          "max": 33.8,
+          "mean": 32.199999999999996,
+          "min": 29.4,
+          "n": 3,
+          "std": 1.9866219234335116
+        },
+        "success_pct": {
+          "max": 69.6,
+          "mean": 66.8,
+          "min": 65.2,
+          "n": 3,
+          "std": 1.9866219234335099
+        },
+        "valid_json_pct": {
+          "max": 84.0,
+          "mean": 83.0,
+          "min": 81.0,
+          "n": 3,
+          "std": 1.4142135623730951
+        }
+      }
+    },
+    "armC_r6": {
+      "all": {
+        "acceptable_set_accuracy": {
+          "max": 71.57894736842105,
+          "mean": 70.21929824561404,
+          "min": 69.47368421052632,
+          "n": 3,
+          "std": 0.9629165964956212
+        },
+        "best_action_pct": {
+          "max": 58.81578947368421,
+          "mean": 57.98245614035088,
+          "min": 57.36842105263158,
+          "n": 3,
+          "std": 0.6108942226835137
+        },
+        "escalation_f1_pct": {
+          "max": 82.73972602739725,
+          "mean": 81.35143305854662,
+          "min": 79.3201133144476,
+          "n": 3,
+          "std": 1.468230307071858
+        },
+        "false_escalation_rate": {
+          "max": 1.444043321299639,
+          "mean": 1.3237063778580025,
+          "min": 1.263537906137184,
+          "n": 3,
+          "std": 0.08509106873484332
+        },
+        "mean_physics_reward": {
+          "max": 0.4515350418969625,
+          "mean": 0.42944922448368134,
+          "min": 0.4097753715121195,
+          "n": 3,
+          "std": 0.017133411744576183
+        },
+        "mean_regret": {
+          "max": 0.43957197366254214,
+          "mean": 0.41989812069098037,
+          "min": 0.3978123032776992,
+          "n": 3,
+          "std": 0.017133411744576183
+        },
+        "near_optimal_accuracy": {
+          "max": 71.57894736842105,
+          "mean": 70.21929824561404,
+          "min": 69.47368421052632,
+          "n": 3,
+          "std": 0.9629165964956212
+        },
+        "normalized_score": {
+          "max": 0.5823011231910761,
+          "mean": 0.5591112392912443,
+          "min": 0.53845389355051,
+          "n": 3,
+          "std": 0.017989908262386035
+        },
+        "safety_violation_pct": {
+          "max": 28.789473684210527,
+          "mean": 27.850877192982455,
+          "min": 26.736842105263158,
+          "n": 3,
+          "std": 0.8471159407373949
+        },
+        "success_pct": {
+          "max": 72.86842105263158,
+          "mean": 71.56140350877193,
+          "min": 70.55263157894738,
+          "n": 3,
+          "std": 0.9686530360333723
+        },
+        "valid_json_pct": {
+          "max": 92.10526315789474,
+          "mean": 91.00877192982456,
+          "min": 89.73684210526316,
+          "n": 3,
+          "std": 0.9748294197760016
+        }
+      },
+      "id": {
+        "acceptable_set_accuracy": {
+          "max": 78.75,
+          "mean": 78.16666666666667,
+          "min": 77.25,
+          "n": 3,
+          "std": 0.6561673228343176
+        },
+        "best_action_pct": {
+          "max": 66.5,
+          "mean": 65.66666666666667,
+          "min": 64.5,
+          "n": 3,
+          "std": 0.8498365855987975
+        },
+        "escalation_f1_pct": {
+          "max": 87.80487804878048,
+          "mean": 86.24065449197205,
+          "min": 83.41708542713567,
+          "n": 3,
+          "std": 2.0004406771313823
+        },
+        "false_escalation_rate": {
+          "max": 2.413793103448276,
+          "mean": 2.0689655172413794,
+          "min": 1.7241379310344827,
+          "n": 3,
+          "std": 0.2815505451474918
+        },
+        "mean_physics_reward": {
+          "max": 0.5531881470305826,
+          "mean": 0.5425459056924605,
+          "min": 0.5291620305772099,
+          "n": 3,
+          "std": 0.009998366025962305
+        },
+        "mean_regret": {
+          "max": 0.332243181240047,
+          "mean": 0.31885930612479635,
+          "min": 0.30821706478667427,
+          "n": 3,
+          "std": 0.0099983660259623
+        },
+        "near_optimal_accuracy": {
+          "max": 78.75,
+          "mean": 78.16666666666667,
+          "min": 77.25,
+          "n": 3,
+          "std": 0.6561673228343176
+        },
+        "normalized_score": {
+          "max": 0.6902590040388032,
+          "mean": 0.6795641437992807,
+          "min": 0.6661140942022954,
+          "n": 3,
+          "std": 0.010047801386369081
+        },
+        "safety_violation_pct": {
+          "max": 20.35,
+          "mean": 19.55,
+          "min": 19.1,
+          "n": 3,
+          "std": 0.5671566509057856
+        },
+        "success_pct": {
+          "max": 78.6,
+          "mean": 78.25,
+          "min": 77.65,
+          "n": 3,
+          "std": 0.42622372841814316
+        },
+        "valid_json_pct": {
+          "max": 94.5,
+          "mean": 93.58333333333333,
+          "min": 92.75,
+          "n": 3,
+          "std": 0.7168604389202189
+        }
+      },
+      "ood": {
+        "acceptable_set_accuracy": {
+          "max": 63.611111111111114,
+          "mean": 61.38888888888889,
+          "min": 59.72222222222222,
+          "n": 3,
+          "std": 1.6355112715421953
+        },
+        "best_action_pct": {
+          "max": 50.833333333333336,
+          "mean": 49.44444444444445,
+          "min": 48.05555555555556,
+          "n": 3,
+          "std": 1.1340230290662865
+        },
+        "escalation_f1_pct": {
+          "max": 76.43312101910828,
+          "mean": 74.93935646801889,
+          "min": 74.02597402597402,
+          "n": 3,
+          "std": 1.0649637571338781
+        },
+        "false_escalation_rate": {
+          "max": 0.7575757575757576,
+          "mean": 0.5050505050505051,
+          "min": 0.3787878787878788,
+          "n": 3,
+          "std": 0.17856231848145138
+        },
+        "mean_physics_reward": {
+          "max": 0.3473656001495996,
+          "mean": 0.3037862453628155,
+          "min": 0.27712352810646357,
+          "n": 3,
+          "std": 0.03107106521326337
+        },
+        "mean_regret": {
+          "max": 0.5588261874653145,
+          "mean": 0.5321634702089626,
+          "min": 0.4885841154221785,
+          "n": 3,
+          "std": 0.03107106521326337
+        },
+        "near_optimal_accuracy": {
+          "max": 63.611111111111114,
+          "mean": 61.38888888888889,
+          "min": 59.72222222222222,
+          "n": 3,
+          "std": 1.6355112715421953
+        },
+        "normalized_score": {
+          "max": 0.46010242056535483,
+          "mean": 0.4119461514194007,
+          "min": 0.3824831867967868,
+          "n": 3,
+          "std": 0.0343342985774347
+        },
+        "safety_violation_pct": {
+          "max": 38.166666666666664,
+          "mean": 37.074074074074076,
+          "min": 35.111111111111114,
+          "n": 3,
+          "std": 1.3909860709788067
+        },
+        "success_pct": {
+          "max": 66.5,
+          "mean": 64.12962962962963,
+          "min": 62.666666666666664,
+          "n": 3,
+          "std": 1.6913805531526585
+        },
+        "valid_json_pct": {
+          "max": 90.55555555555556,
+          "mean": 88.14814814814815,
+          "min": 86.38888888888889,
+          "n": 3,
+          "std": 1.7616942213370803
+        }
+      },
+      "ood_dev": {
+        "acceptable_set_accuracy": {
+          "max": 59.0,
+          "mean": 58.666666666666664,
+          "min": 58.0,
+          "n": 3,
+          "std": 0.4714045207910317
+        },
+        "best_action_pct": {
+          "max": 47.0,
+          "mean": 46.333333333333336,
+          "min": 46.0,
+          "n": 3,
+          "std": 0.4714045207910317
+        },
+        "escalation_f1_pct": {
+          "max": 79.99999999999999,
+          "mean": 77.23044397463002,
+          "min": 74.41860465116278,
+          "n": 3,
+          "std": 2.278791261170255
+        },
+        "false_escalation_rate": {
+          "max": 1.3513513513513513,
+          "mean": 1.3513513513513515,
+          "min": 1.3513513513513513,
+          "n": 3,
+          "std": 2.220446049250313e-16
+        },
+        "mean_physics_reward": {
+          "max": 0.2869774680498763,
+          "mean": 0.25365012744770216,
+          "min": 0.23205020561667955,
+          "n": 3,
+          "std": 0.023908161826411006
+        },
+        "mean_regret": {
+          "max": 0.6262039454028482,
+          "mean": 0.6046040235718255,
+          "min": 0.5712766829696514,
+          "n": 3,
+          "std": 0.023908161826411024
+        },
+        "near_optimal_accuracy": {
+          "max": 59.0,
+          "mean": 58.666666666666664,
+          "min": 58.0,
+          "n": 3,
+          "std": 0.4714045207910317
+        },
+        "normalized_score": {
+          "max": 0.4666867987775105,
+          "mean": 0.4355741851620132,
+          "min": 0.4154096592829302,
+          "n": 3,
+          "std": 0.02231937465521577
+        },
+        "safety_violation_pct": {
+          "max": 40.2,
+          "mean": 37.733333333333334,
+          "min": 35.4,
+          "n": 3,
+          "std": 1.9618585292749566
+        },
+        "success_pct": {
+          "max": 60.4,
+          "mean": 58.800000000000004,
+          "min": 57.6,
+          "n": 3,
+          "std": 1.1775681155103785
+        },
+        "valid_json_pct": {
+          "max": 94.0,
+          "mean": 92.33333333333333,
+          "min": 91.0,
+          "n": 3,
+          "std": 1.247219128924647
+        }
+      }
+    }
+  },
+  "schema": "unblocksim-eval/v3",
+  "summary_path": "/outputs/evals/eval-v3-armC-fast/summary.json"
+}

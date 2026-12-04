@@ -1,0 +1,483 @@
+[
+  {
+    "merged_at": 1796339007.4412718,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 26025656320,
+      "communication_savings_fraction": 0.9733333333333334,
+      "ddp_bytes_per_worker_round": 26738688000,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 51.504433422804645,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.016755138030114556,
+      "lora_product_merge_error_max": 0.05472999445845267,
+      "outer_update_l2_norm": 51.85093450011497,
+      "pairwise_cosine_mean": 0.4854027685066998,
+      "pairwise_cosine_min": 0.4638322692950603,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 1,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 1,
+    "run_id": "v3-champion-wc-longreplay-svd",
+    "sha256": "85a94cc84c0674116d6a58dcdc3e3ab53d7e182c198fb69c281faf4209697881"
+  },
+  {
+    "merged_at": 1796339189.0278897,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 26025656320,
+      "communication_savings_fraction": 0.9733333333333334,
+      "ddp_bytes_per_worker_round": 26738688000,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 17.55284626280857,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.010968739999146703,
+      "lora_product_merge_error_max": 0.04543630640421631,
+      "outer_update_l2_norm": 19.469666553968707,
+      "pairwise_cosine_mean": 0.27133538538765106,
+      "pairwise_cosine_min": 0.24310825157872448,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 2,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 2,
+    "run_id": "v3-champion-wc-longreplay-svd",
+    "sha256": "a178a9881517b668e8da71c53c66e850c5b053cafd30676bb725d9870438b65a"
+  },
+  {
+    "merged_at": 1796339362.4416754,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 26025656320,
+      "communication_savings_fraction": 0.9733333333333334,
+      "ddp_bytes_per_worker_round": 26738688000,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 20.014490767502604,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.005103944649121915,
+      "lora_product_merge_error_max": 0.01859607658078828,
+      "outer_update_l2_norm": 19.79802260538783,
+      "pairwise_cosine_mean": 0.17776456629020396,
+      "pairwise_cosine_min": 0.1623714209244876,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 3,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 3,
+    "run_id": "v3-champion-wc-longreplay-svd",
+    "sha256": "8839fde2cf9a76920cd7e2a5722bf272c179b2943f5a432d751e22ef382d4b12"
+  },
+  {
+    "merged_at": 1796339535.1626768,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 26025656320,
+      "communication_savings_fraction": 0.9733333333333334,
+      "ddp_bytes_per_worker_round": 26738688000,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 22.442616982000033,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.003272999496265163,
+      "lora_product_merge_error_max": 0.012915674575597766,
+      "outer_update_l2_norm": 22.604163233594516,
+      "pairwise_cosine_mean": 0.15600377483473246,
+      "pairwise_cosine_min": 0.11197879420578745,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 4,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 4,
+    "run_id": "v3-champion-wc-longreplay-svd",
+    "sha256": "e81bbca7f21d77bf7f02569bff9d206c6251b576189fcba9949ddd9d83ad5a03"
+  },
+  {
+    "merged_at": 1796339714.3255239,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 26025656320,
+      "communication_savings_fraction": 0.9733333333333334,
+      "ddp_bytes_per_worker_round": 26738688000,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 24.584450012928798,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.0021154161325769704,
+      "lora_product_merge_error_max": 0.008112082026062098,
+      "outer_update_l2_norm": 23.948890495881727,
+      "pairwise_cosine_mean": 0.13586675659659056,
+      "pairwise_cosine_min": 0.09438829339318348,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 5,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 5,
+    "run_id": "v3-champion-wc-longreplay-svd",
+    "sha256": "020caa37dcdd0f3e729527b0bdae971a9d3d4317889d978791794746c8daa10c"
+  },
+  {
+    "merged_at": 1796339888.6900458,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 26025656320,
+      "communication_savings_fraction": 0.9733333333333334,
+      "ddp_bytes_per_worker_round": 26738688000,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 26.258764071816007,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.001278400277378313,
+      "lora_product_merge_error_max": 0.003889300504103145,
+      "outer_update_l2_norm": 25.217117929471968,
+      "pairwise_cosine_mean": 0.13866938182613028,
+      "pairwise_cosine_min": 0.10228699397769012,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 6,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 6,
+    "run_id": "v3-champion-wc-longreplay-svd",
+    "sha256": "4a2548b3295c3421fa4993633898e7ff9ea175f89209b84ccc987a384ee5b67f"
+  },
+  {
+    "merged_at": 1796340064.0797315,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 26025656320,
+      "communication_savings_fraction": 0.9733333333333334,
+      "ddp_bytes_per_worker_round": 26738688000,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 28.25717216292982,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.0007400152999194802,
+      "lora_product_merge_error_max": 0.0021518631746860824,
+      "outer_update_l2_norm": 26.936483492197738,
+      "pairwise_cosine_mean": 0.14727330830627502,
+      "pairwise_cosine_min": 0.1289105579220864,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 7,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 7,
+    "run_id": "v3-champion-wc-longreplay-svd",
+    "sha256": "48ff581f957f9f85e21ca139a6499a5afd2ad42c44f05513bbf2360b830a4783"
+  },
+  {
+    "merged_at": 1796340241.643102,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 26025656320,
+      "communication_savings_fraction": 0.9733333333333334,
+      "ddp_bytes_per_worker_round": 26738688000,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 29.589406587248128,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.00035816142909046207,
+      "lora_product_merge_error_max": 0.0009490988573034354,
+      "outer_update_l2_norm": 27.901002779658427,
+      "pairwise_cosine_mean": 0.17193077118386746,
+      "pairwise_cosine_min": 0.15367521485611918,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 8,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 8,
+    "run_id": "v3-champion-wc-longreplay-svd",
+    "sha256": "185fdf19dcb0cd6b873b0f508521d9d05791b69237356f07616a1a3e4f44084e"
+  },
+  {
+    "merged_at": 1796340415.068125,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 26025656320,
+      "communication_savings_fraction": 0.9733333333333334,
+      "ddp_bytes_per_worker_round": 26738688000,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 30.68729899293501,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.00017671726517455436,
+      "lora_product_merge_error_max": 0.0004384796661091701,
+      "outer_update_l2_norm": 28.49448001559304,
+      "pairwise_cosine_mean": 0.17407009940328988,
+      "pairwise_cosine_min": 0.1589847731042404,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 9,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 9,
+    "run_id": "v3-champion-wc-longreplay-svd",
+    "sha256": "dba3215483405c933d0aee0c84d56be2f9155218a8a5a2360ad4daca0bba8554"
+  },
+  {
+    "merged_at": 1796340585.991567,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 26025656320,
+      "communication_savings_fraction": 0.9733333333333334,
+      "ddp_bytes_per_worker_round": 26738688000,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 31.79918173054532,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 6.871443354082593e-05,
+      "lora_product_merge_error_max": 0.00015063007168550352,
+      "outer_update_l2_norm": 27.476711161276107,
+      "pairwise_cosine_mean": 0.1736763326568297,
+      "pairwise_cosine_min": 0.1568750374280942,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 10,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 10,
+    "run_id": "v3-champion-wc-longreplay-svd",
+    "sha256": "2d2d53d86f16e9952c5aa2837597ee5a878443437e29799aff0d44ca6dff8b7e"
+  },
+  {
+    "merged_at": 1796340762.8664298,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 26025656320,
+      "communication_savings_fraction": 0.9733333333333334,
+      "ddp_bytes_per_worker_round": 26738688000,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 32.42555604076863,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 1.9982920046410846e-05,
+      "lora_product_merge_error_max": 4.0112782212403646e-05,
+      "outer_update_l2_norm": 27.55480565242688,
+      "pairwise_cosine_mean": 0.20270607746065808,
+      "pairwise_cosine_min": 0.18894124198429751,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 11,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 11,
+    "run_id": "v3-champion-wc-longreplay-svd",
+    "sha256": "c3745e21055b1458b3fb1d2ab2e1772a73fd99e4db94a708214dd554386d9a14"
+  },
+  {
+    "merged_at": 1796340940.9774106,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 26025656320,
+      "communication_savings_fraction": 0.9733333333333334,
+      "ddp_bytes_per_worker_round": 26738688000,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 33.45339104512316,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 3.4245241815267236e-06,
+      "lora_product_merge_error_max": 5.908933373929584e-06,
+      "outer_update_l2_norm": 26.50361783177571,
+      "pairwise_cosine_mean": 0.2584454823154307,
+      "pairwise_cosine_min": 0.2413074153450125,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 12,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 12,
+    "run_id": "v3-champion-wc-longreplay-svd",
+    "sha256": "b8529dcaf714407f5ce19eee76eb347b8038bffe9eae796186f5fd6c706fdc48"
+  },
+  {
+    "merged_at": 1796341082.7294533,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 26025656320,
+      "communication_savings_fraction": 0.9733333333333334,
+      "ddp_bytes_per_worker_round": 26738688000,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 34.43204149889982,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 1.0173073904134583e-07,
+      "lora_product_merge_error_max": 1.738489867884331e-07,
+      "outer_update_l2_norm": 24.22553112132013,
+      "pairwise_cosine_mean": 0.30245788344825836,
+      "pairwise_cosine_min": 0.27715226538859183,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 13,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 13,
+    "run_id": "v3-champion-wc-longreplay-svd",
+    "sha256": "c1e9617d20dc81a365b9d23bb426b0aadcb7385e69d0ff00ab14b0d0dcb0b32b"
+  }
+]

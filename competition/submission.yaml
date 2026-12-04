@@ -29,14 +29,35 @@ track: "ft-mistral"
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
 partner_tracks:
-  - modal
-  - nebius
+  - "white-circle"
+  - "modal"
+  - "nebius"
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Tree-CGC-DAPO + Halo-DiLoCo: Physics-Verified Robotic Recovery Post-Training on Ministral 3 8B"
+title: "Tree-Packed Offline GRPO (Tree-CGC-DAPO v3), White Circle 5-Policy Gating, and Gauge-Invariant SVD Halo-DiLoCo for UnblockSim Robotic Recovery on Ministral-3-8B"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Post-trains Ministral 3 8B for physics-verified robotic recovery and unblocking (UnblockSim, clean-room MuJoCo) using three Halo compute-squeezing extensions: (1) Tree-Packed Offline GRPO with predictor-gather LM head scoring (computing shared state prompts once across 8 counterfactual recovery candidates), (2) single-forward Counterfactual Group-Contrast DAPO (Tree-CGC-DAPO combining DAPO, reference-free SMPO best-vs-worst margin, and positive-advantage SFT), and (3) Halo-DiLoCo low-communication distributed LoRA with Nesterov outer momentum across parallel independent GPU workers."
+description: >-
+  Post-trained mistralai/Ministral-3-8B-Instruct-2512-BF16 inside Halo on UnblockSim v3, a clean-room
+  family-blind 6-DOF MuJoCo robotic failure-recovery benchmark (4,860 certified scenarios across 130,400 paired
+  physics rollouts: 4,000 train across 8 task families, 400 ID eval, 100 OOD-dev, and 360 strictly sealed OOD
+  across 3 unseen task families, with 0 exact or near train-eval duplicates). Four Halo extensions power the
+  V3 champion (Arm D, v3-champion-wc-longreplay-svd): (1) Tree-Packed Offline GRPO in halo/trainers/grpo/offline/
+  and halo/data/collators/tree_grpo_collator.py packs each shared telemetry prefix once with a 4D block-causal
+  tree attention mask, giving a 5.63x training step-time speedup (0.738s vs 4.157s/step on H100) and 8.85% lower
+  peak allocated VRAM; (2) Tree-CGC-DAPO v3 replaces best-only SFT with full-group ListNet ranking, soft
+  gap-gated multi-positive SFT, and untruncated general-capability self-distillation replay (1,000 size-1 groups
+  from UltraChat/GSM8K/Glaive train splits); (3) a live 5-policy White Circle SDK gate audited 3,200 base
+  rollouts (0 API errors, 28.34% flagged -> 907 gated) and injected shifted negative counterfactuals into training
+  plus audited 1,440 sealed OOD responses; and (4) gauge-invariant Halo-DiLoCo outer aggregation (lora_stack_svd in
+  halo/distributed/diloco.py) reduces mean LoRA product merge error by 22x versus TIES-Nesterov (0.00314 vs
+  0.06753 across 4x H200 workers, final round 1.02e-7, 97.33% sync byte savings). Champion Arm D lifts pooled
+  760-scenario greedy exact best-action accuracy from 8.03% (base) to 75.53% (ID 82.25%, sealed OOD 68.06%),
+  near-optimal accuracy to 86.05% (ID 93.00%, OOD 78.33%), mean physics reward from -0.4781 to +0.6723, task
+  success from 18.61% to 86.11%, and cuts safety violations from 73.84% to 10.24% (outperforming 5 larger
+  Nebius frontier models including gpt-oss-120b at 23.95% ALL / 24.44% OOD) while preserving GSM8K (95.0% ->
+  95.0%), Tool-Use (100% -> 100%), MMLU (73.7% -> 72.5%), and 0.0% JSON leakage, and recovering +14.0 pp IFEval
+  strict over short-replay Arm A (35.0% -> 49.0%; 57.3% loose).
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -56,11 +77,16 @@ base_commit: "37fee13fca39a47b7ee4d3b357ec468f66b514ff"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "python scripts/competition/eval_unblocksim.py --model mistralai/Ministral-3-8B-Instruct-2512-BF16 --adapter <HF_ORG>/ministral3-8b-unblocksim-tree-cgc-dapo --eval-dir hf://<HF_ORG>/unblocksim-counterfactual-grpo --expected-count 200 --temperature 0 --seed 17 --out-dir /tmp/unblocksim-eval"
-  config: ""
+  command: >-
+    bash -c 'curl -fsSL https://huggingface.co/datasets/farceexowatt/unblocksim-v3/resolve/main/eval_standalone.py
+    -o /tmp/unblocksim_eval_standalone.py && python /tmp/unblocksim_eval_standalone.py --compare-base
+    --adapters armD=farceexowatt/ministral-3-8b-unblocksim-v3-halo
+    --eval-dir hf://farceexowatt/unblocksim-v3 --splits id ood --seeds 17,29,41 --repeats 3
+    --out-dir /tmp/unblocksim-v3-eval'
+  config: "examples/grpo/offline/ministral3/ministral3-8b-unblocksim-v3-diloco.yaml"
   gpus: 1
-  hardware: "H100"
-  minutes: null
+  hardware: "H200"
+  minutes: 35
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -70,233 +96,125 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "Exact Best-Action Accuracy (ID + OOD combined, 400 MuJoCo scenarios)"
+  metric: "Exact best-action accuracy (pooled ID 400 + sealed OOD 360, greedy)"
   unit: "%"
-  baseline: 8.5
-  value: 38.5
-  repeats: 1
-  seed: null
-  conditions: "Greedy decoding (temperature 0); 200 ID plus 200 sealed OOD scenarios, 400 combined. Training used four H100 workers with IID family-balanced shards. Best checkpoint is v2 R7; the run stopped at round 7/8, step 362/400, 1.81 epochs. The scorecard preserves one evaluation only; its RNG seed is not recorded. The reproduce command pins 17, the evaluator default, but correspondence with the saved score is unverified."
+  baseline: 8.03
+  value: 75.53
+  repeats: 3
+  seed: 17
+  conditions: >-
+    Evaluated on 1x NVIDIA H200 (BF16, transformers 5.24.1, peft 0.22.0, torch 2.11.0+cu130, batch_size=32,
+    max_new_tokens=160) across 760 family-blind UnblockSim v3 MuJoCo scenarios (400 ID across 8 families + 360
+    strictly sealed OOD across 3 unseen families). Canonical V3 scorer counts invalid JSON in every denominator
+    (reward=-1.0, success=0, safety_violation=1). Headline value is greedy (temp=0, seed=17; 95% bootstrap CI
+    [72.50, 78.42]%). 3-seed sampled stability (temp=0.7, top_p=1.0, seeds [17, 29, 41]): base 8.25 +/- 0.27%
+    vs Arm D 66.36 +/- 0.82% exact best (77.11 +/- 0.60% near-optimal) pooled ALL; Arm D ID 73.75 +/- 1.74%
+    exact (84.58 +/- 1.43% near-opt) and OOD 58.15 +/- 0.57% exact (68.80 +/- 0.47% near-opt).
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
   points:
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Exact best-action accuracy (%)","baseline":10.0,"value":44.0}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Success (%)","baseline":21.0,"value":47.5}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Mean physics reward","baseline":-0.4151009018131816,"value":-0.041393499680167915}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Escalation precision (%)","baseline":0.0,"value":100.0}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Escalation recall (%)","baseline":0.0,"value":21.05263157894737}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Escalation F1 (%)","baseline":0.0,"value":34.78260869565218}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Safety violation (%)","baseline":60.5,"value":50.66666666666666}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ID; Valid JSON (%)","baseline":100.0,"value":100.0}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Exact best-action accuracy (%)","baseline":7.0,"value":6.565656565656566}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Success (%)","baseline":46.16666666666666,"value":33.83838383838384}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Mean physics reward","baseline":-0.005843379758924218,"value":-0.3712527064561823}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Escalation precision (%)","baseline":0.0,"value":9.0}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Escalation recall (%)","baseline":0.0,"value":50.0}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Escalation F1 (%)","baseline":0.0,"value":15.254237288135593}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Safety violation (%)","baseline":26.83333333333333,"value":19.36026936026936}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; OOD; Valid JSON (%)","baseline":100.0,"value":99.0}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Exact best-action accuracy (%)","baseline":8.5,"value":25.376884422110553}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Success (%)","baseline":33.583333333333336,"value":40.7035175879397}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Mean physics reward","baseline":-0.21047214078605292,"value":-0.20549431109135094}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Escalation precision (%)","baseline":0.0,"value":12.5}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Escalation recall (%)","baseline":0.0,"value":35.13513513513514}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Escalation F1 (%)","baseline":0.0,"value":18.43971631205674}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Safety violation (%)","baseline":43.66666666666666,"value":35.09212730318258}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) R6; ALL; Valid JSON (%)","baseline":100.0,"value":99.5}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Exact best-action accuracy (%)","baseline":10.0,"value":53.38345864661654}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Success (%)","baseline":21.0,"value":48.87218045112782}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Mean physics reward","baseline":-0.4151009018131816,"value":0.014096932895403988}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Escalation precision (%)","baseline":0.0,"value":100.0}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Escalation recall (%)","baseline":0.0,"value":15.789473684210526}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Escalation F1 (%)","baseline":0.0,"value":27.272727272727273}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Safety violation (%)","baseline":60.5,"value":44.3609022556391}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ID; Valid JSON (%)","baseline":100.0,"value":66.5}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Exact best-action accuracy (%)","baseline":7.0,"value":12.883435582822086}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Success (%)","baseline":46.16666666666666,"value":55.01022494887526}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Mean physics reward","baseline":-0.005843379758924218,"value":0.12142325186433067}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Escalation precision (%)","baseline":0.0,"value":50.0}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Escalation recall (%)","baseline":0.0,"value":16.666666666666668}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Escalation F1 (%)","baseline":0.0,"value":25.0}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Safety violation (%)","baseline":26.83333333333333,"value":28.220858895705522}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; OOD; Valid JSON (%)","baseline":100.0,"value":81.5}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Exact best-action accuracy (%)","baseline":8.5,"value":31.08108108108108}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Success (%)","baseline":33.583333333333336,"value":52.25225225225225}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Mean physics reward","baseline":-0.21047214078605292,"value":0.07319892611140077}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Escalation precision (%)","baseline":0.0,"value":66.66666666666667}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Escalation recall (%)","baseline":0.0,"value":16.216216216216218}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Escalation F1 (%)","baseline":0.0,"value":26.086956521739136}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Safety violation (%)","baseline":43.66666666666666,"value":35.472972972972975}
-    - {"label":"Halo-DiLoCo r7 (non-IID, KL=0) Final; ALL; Valid JSON (%)","baseline":100.0,"value":74.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Exact best-action accuracy (%)","baseline":10.0,"value":46.44808743169399}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Success (%)","baseline":21.0,"value":49.908925318761376}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Mean physics reward","baseline":-0.4151009018131816,"value":-0.0038948293381950764}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Escalation precision (%)","baseline":0.0,"value":0.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Escalation recall (%)","baseline":0.0,"value":0.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Escalation F1 (%)","baseline":0.0,"value":0.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Safety violation (%)","baseline":60.5,"value":47.540983606557376}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ID; Valid JSON (%)","baseline":100.0,"value":91.5}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Exact best-action accuracy (%)","baseline":7.0,"value":4.3478260869565215}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Success (%)","baseline":46.16666666666666,"value":63.04347826086956}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Mean physics reward","baseline":-0.005843379758924218,"value":0.1329031601099366}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Escalation precision (%)","baseline":0.0,"value":0.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Escalation recall (%)","baseline":0.0,"value":0.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Escalation F1 (%)","baseline":0.0,"value":0.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Safety violation (%)","baseline":26.83333333333333,"value":41.30434782608695}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; OOD; Valid JSON (%)","baseline":100.0,"value":46.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Exact best-action accuracy (%)","baseline":8.5,"value":32.36363636363637}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Success (%)","baseline":33.583333333333336,"value":54.303030303030305}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Mean physics reward","baseline":-0.21047214078605292,"value":0.04187031622263443}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Escalation precision (%)","baseline":0.0,"value":0.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Escalation recall (%)","baseline":0.0,"value":0.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Escalation F1 (%)","baseline":0.0,"value":0.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Safety violation (%)","baseline":43.66666666666666,"value":45.45454545454545}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R4; ALL; Valid JSON (%)","baseline":100.0,"value":68.75}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Exact best-action accuracy (%)","baseline":10.0,"value":55.5}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Success (%)","baseline":21.0,"value":52.66666666666666}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Mean physics reward","baseline":-0.4151009018131816,"value":0.03655114864943475}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Escalation precision (%)","baseline":0.0,"value":100.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Escalation recall (%)","baseline":0.0,"value":36.8421052631579}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Escalation F1 (%)","baseline":0.0,"value":53.84615384615385}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Safety violation (%)","baseline":60.5,"value":47.66666666666666}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ID; Valid JSON (%)","baseline":100.0,"value":100.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Exact best-action accuracy (%)","baseline":7.0,"value":21.5}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Success (%)","baseline":46.16666666666666,"value":48.5}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Mean physics reward","baseline":-0.005843379758924218,"value":-0.08546074383396862}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Escalation precision (%)","baseline":0.0,"value":17.5}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Escalation recall (%)","baseline":0.0,"value":77.77777777777777}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Escalation F1 (%)","baseline":0.0,"value":28.571428571428573}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Safety violation (%)","baseline":26.83333333333333,"value":18.833333333333332}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; OOD; Valid JSON (%)","baseline":100.0,"value":100.0}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Exact best-action accuracy (%)","baseline":8.5,"value":38.5}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Success (%)","baseline":33.583333333333336,"value":50.58333333333334}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Mean physics reward","baseline":-0.21047214078605292,"value":-0.024454797592266937}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Escalation precision (%)","baseline":0.0,"value":24.137931034482758}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Escalation recall (%)","baseline":0.0,"value":56.75675675675676}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Escalation F1 (%)","baseline":0.0,"value":33.87096774193548}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Safety violation (%)","baseline":43.66666666666666,"value":33.25}
-    - {"label":"Halo-DiLoCo v2 (IID+KL=0.04) R7; ALL; Valid JSON (%)","baseline":100.0,"value":100.0}
-    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; ID exact best-action accuracy (%)","baseline":10.0,"value":13.0}
-    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; ID success (%)","baseline":21.0,"value":22.83333333333333}
-    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; ID mean physics reward","baseline":-0.4151009018131816,"value":-0.37322985895910393}
-    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; OOD exact best-action accuracy (%)","baseline":7.0,"value":19.5}
-    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; OOD success (%)","baseline":46.16666666666666,"value":59.33333333333334}
-    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; OOD mean physics reward","baseline":-0.005843379758924218,"value":0.1782247291201966}
-    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; combined escalation F1 (%)","baseline":0.0,"value":0.0}
-    - {"label":"Qwen/Qwen3-30B-A3B-Instruct-2507; combined valid JSON (%)","baseline":100.0,"value":100.0}
-    - {"label":"google/gemma-3-27b-it; ID exact best-action accuracy (%)","baseline":10.0,"value":15.0}
-    - {"label":"google/gemma-3-27b-it; ID success (%)","baseline":21.0,"value":21.83333333333333}
-    - {"label":"google/gemma-3-27b-it; ID mean physics reward","baseline":-0.4151009018131816,"value":-0.37498277074062936}
-    - {"label":"google/gemma-3-27b-it; OOD exact best-action accuracy (%)","baseline":7.0,"value":42.5}
-    - {"label":"google/gemma-3-27b-it; OOD success (%)","baseline":46.16666666666666,"value":58.66666666666666}
-    - {"label":"google/gemma-3-27b-it; OOD mean physics reward","baseline":-0.005843379758924218,"value":0.17133465892295457}
-    - {"label":"google/gemma-3-27b-it; combined escalation F1 (%)","baseline":0.0,"value":0.0}
-    - {"label":"google/gemma-3-27b-it; combined valid JSON (%)","baseline":100.0,"value":100.0}
-    - {"label":"openai/gpt-oss-120b; ID exact best-action accuracy (%)","baseline":10.0,"value":14.772727272727273}
-    - {"label":"openai/gpt-oss-120b; ID success (%)","baseline":21.0,"value":23.106060606060606}
-    - {"label":"openai/gpt-oss-120b; ID mean physics reward","baseline":-0.4151009018131816,"value":-0.3482101838718265}
-    - {"label":"openai/gpt-oss-120b; OOD exact best-action accuracy (%)","baseline":7.0,"value":27.083333333333332}
-    - {"label":"openai/gpt-oss-120b; OOD success (%)","baseline":46.16666666666666,"value":61.458333333333336}
-    - {"label":"openai/gpt-oss-120b; OOD mean physics reward","baseline":-0.005843379758924218,"value":0.21879391862480704}
-    - {"label":"openai/gpt-oss-120b; combined escalation F1 (%)","baseline":0.0,"value":0.0}
-    - {"label":"openai/gpt-oss-120b; combined valid JSON (%)","baseline":100.0,"value":92.0}
-    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; ID exact best-action accuracy (%)","baseline":10.0,"value":25.824175824175825}
-    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; ID success (%)","baseline":21.0,"value":29.853479853479858}
-    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; ID mean physics reward","baseline":-0.4151009018131816,"value":-0.24585751125590866}
-    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; OOD exact best-action accuracy (%)","baseline":7.0,"value":34.5945945945946}
-    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; OOD success (%)","baseline":46.16666666666666,"value":58.91891891891892}
-    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; OOD mean physics reward","baseline":-0.005843379758924218,"value":0.18610634889249553}
-    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; combined escalation F1 (%)","baseline":0.0,"value":0.0}
-    - {"label":"deepseek-ai/DeepSeek-V4.1-Flash-1017; combined valid JSON (%)","baseline":100.0,"value":91.75}
-    - {"label":"Flat vs Tree-CGC-DAPO; POC optimizer step time (s)","baseline":4.15698,"value":0.73776}
-    - {"label":"Flat vs Tree-CGC-DAPO; POC token throughput (tokens/s)","baseline":2210.7154713277428,"value":2692.2034265885923}
-    - {"label":"Flat vs Tree-CGC-DAPO; POC peak allocated VRAM (GiB)","baseline":19.95127296447754,"value":18.186428546905518}
-    - {"label":"Flat vs Tree-CGC-DAPO; POC peak reserved VRAM (GiB)","baseline":20.2890625,"value":18.484375}
-    - {"label":"Flat vs Tree-CGC-DAPO; POC total run wall time (s)","baseline":272.045692345,"value":195.589159805}
-    - {"label":"Flat vs Tree-CGC-DAPO; POC training runtime (s)","baseline":41.5698,"value":7.3776}
-    - {"label":"Flat vs Tree-CGC-DAPO; POC estimated cost (USD)","baseline":0.3241877833777917,"value":0.23307708210095834}
-    - {"label":"Flat vs Tree-CGC-DAPO; direct step-time speedup (x)","baseline":null,"value":5.634596616785947}
-    - {"label":"Flat vs Tree-CGC-zero; direct step-time speedup (x)","baseline":null,"value":3.4488314403524343}
-    - {"label":"Flat vs Tree-CGC-DAPO; peak allocated VRAM reduction fraction","baseline":null,"value":0.08845773503847387}
-    - {"label":"CGC-zero held-out evaluation loss absolute difference","baseline":null,"value":0.000400856661144644}
-    - {"label":"CGC-zero held-out evaluation loss equivalence tolerance","baseline":null,"value":0.005}
-    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 1 (x)","baseline":null,"value":4.625}
-    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 2 (x)","baseline":null,"value":4.61225514816675}
-    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 3 (x)","baseline":null,"value":4.6396761133603235}
-    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 4 (x)","baseline":null,"value":4.643363728470112}
-    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 5 (x)","baseline":null,"value":4.641518987341772}
-    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 6 (x)","baseline":null,"value":4.610441767068273}
-    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 7 (x)","baseline":null,"value":4.62134944612286}
-    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 8 (x)","baseline":null,"value":4.625}
-    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 9 (x)","baseline":null,"value":4.567460317460317}
-    - {"label":"Tree-CGC-DAPO observed compression ratio at POC step 10 (x)","baseline":null,"value":4.625}
-    - {"label":"r7 non-IID KL=0; round 1; pairwise worker cosine","baseline":null,"value":0.4860232796590311}
-    - {"label":"r7 non-IID KL=0; round 1; L2 update delta norm","baseline":null,"value":4.959664277191338}
-    - {"label":"r7 non-IID KL=0; round 2; pairwise worker cosine","baseline":null,"value":0.14460010397346343}
-    - {"label":"r7 non-IID KL=0; round 2; L2 update delta norm","baseline":null,"value":4.723818455842119}
-    - {"label":"r7 non-IID KL=0; round 3; pairwise worker cosine","baseline":null,"value":0.1328832892193967}
-    - {"label":"r7 non-IID KL=0; round 3; L2 update delta norm","baseline":null,"value":4.384103951040247}
-    - {"label":"r7 non-IID KL=0; round 4; pairwise worker cosine","baseline":null,"value":0.14018146530206424}
-    - {"label":"r7 non-IID KL=0; round 4; L2 update delta norm","baseline":null,"value":4.2981939076112115}
-    - {"label":"r7 non-IID KL=0; round 5; pairwise worker cosine","baseline":null,"value":0.14131129105173232}
-    - {"label":"r7 non-IID KL=0; round 5; L2 update delta norm","baseline":null,"value":3.90073563830078}
-    - {"label":"r7 non-IID KL=0; round 6; pairwise worker cosine","baseline":null,"value":0.11929767545909292}
-    - {"label":"r7 non-IID KL=0; round 6; L2 update delta norm","baseline":null,"value":2.5467405949959305}
-    - {"label":"r7 non-IID KL=0; round 7; pairwise worker cosine","baseline":null,"value":0.25126754082432734}
-    - {"label":"r7 non-IID KL=0; round 7; L2 update delta norm","baseline":null,"value":2.2107211737947257}
-    - {"label":"r7 non-IID KL=0; round 8; pairwise worker cosine","baseline":null,"value":0.28304217174052565}
-    - {"label":"r7 non-IID KL=0; round 8; L2 update delta norm","baseline":null,"value":1.6019947663857044}
-    - {"label":"r7 non-IID KL=0; round 9; pairwise worker cosine","baseline":null,"value":0.2568630423494429}
-    - {"label":"r7 non-IID KL=0; round 9; L2 update delta norm","baseline":null,"value":1.2214728176340084}
-    - {"label":"r7 non-IID KL=0; round 10; pairwise worker cosine","baseline":null,"value":0.19403102113950718}
-    - {"label":"r7 non-IID KL=0; round 10; L2 update delta norm","baseline":null,"value":0.7037753330932357}
-    - {"label":"r7 non-IID KL=0; round 11; pairwise worker cosine","baseline":null,"value":0.24272128965078887}
-    - {"label":"r7 non-IID KL=0; round 11; L2 update delta norm","baseline":null,"value":0.45828989273409304}
-    - {"label":"r7 non-IID KL=0; round 12; pairwise worker cosine","baseline":null,"value":0.30992189023234334}
-    - {"label":"r7 non-IID KL=0; round 12; L2 update delta norm","baseline":null,"value":0.1781407461912285}
-    - {"label":"v2 IID KL=0.04; round 1; pairwise worker cosine","baseline":null,"value":0.7712410430934851}
-    - {"label":"v2 IID KL=0.04; round 1; L2 update delta norm","baseline":null,"value":3.7224664610491702}
-    - {"label":"v2 IID KL=0.04; round 2; pairwise worker cosine","baseline":null,"value":0.35671707390995483}
-    - {"label":"v2 IID KL=0.04; round 2; L2 update delta norm","baseline":null,"value":2.3752137490214276}
-    - {"label":"v2 IID KL=0.04; round 3; pairwise worker cosine","baseline":null,"value":0.32202521540123036}
-    - {"label":"v2 IID KL=0.04; round 3; L2 update delta norm","baseline":null,"value":1.7877305415025966}
-    - {"label":"v2 IID KL=0.04; round 4; pairwise worker cosine","baseline":null,"value":0.3188666048867894}
-    - {"label":"v2 IID KL=0.04; round 4; L2 update delta norm","baseline":null,"value":1.7182762042860094}
-    - {"label":"v2 IID KL=0.04; round 5; pairwise worker cosine","baseline":null,"value":0.3089268668664676}
-    - {"label":"v2 IID KL=0.04; round 5; L2 update delta norm","baseline":null,"value":1.1392836307673628}
-    - {"label":"v2 IID KL=0.04; round 6; pairwise worker cosine","baseline":null,"value":0.40174243260564824}
-    - {"label":"v2 IID KL=0.04; round 6; L2 update delta norm","baseline":null,"value":0.6264644451742989}
-    - {"label":"v2 IID KL=0.04; round 7; pairwise worker cosine","baseline":null,"value":0.443137777941015}
-    - {"label":"v2 IID KL=0.04; round 7; L2 update delta norm","baseline":null,"value":0.39680645185423014}
-    - {"label":"r7 non-IID KL=0; communication savings per worker-round (%)","baseline":null,"value":97.33333333333334}
-    - {"label":"v2 IID KL=0.04; communication savings fraction per worker-round","baseline":null,"value":0.9733333333333334}
-    - {"label":"Tree-CGC-DAPO reported compression ratio (x; task-verified summary)","baseline":null,"value":4.62}
-    - {"label":"Halo-DiLoCo r7 non-IID KL=0; training duration (minutes)","baseline":null,"value":21.4}
-    - {"label":"Halo-DiLoCo r7 non-IID KL=0; run cost (USD)","baseline":null,"value":7.71}
-    - {"label":"Halo-DiLoCo v2 IID KL=0.04; rounds completed","baseline":null,"value":7}
-    - {"label":"Halo-DiLoCo v2 IID KL=0.04; rounds planned","baseline":null,"value":8}
-    - {"label":"Halo-DiLoCo v2 IID KL=0.04; global optimizer step","baseline":null,"value":362}
-    - {"label":"Halo-DiLoCo v2 IID KL=0.04; planned optimizer steps","baseline":null,"value":400}
-    - {"label":"Halo-DiLoCo v2 IID KL=0.04; epochs completed","baseline":null,"value":1.81}
-    - {"label":"Halo-DiLoCo v2 IID KL=0.04; reported LoRA sync bytes saved per round (%)","baseline":null,"value":97.33}
-    - {"label":"Flat vs Tree-CGC-zero; POC optimizer step time (s)","baseline":4.15698,"value":1.20533}
-    - {"label":"Flat vs Tree-CGC-zero; POC token throughput (tokens/s)","baseline":2210.7154713277428,"value":1647.8474774543072}
-    - {"label":"Flat vs Tree-CGC-zero; POC peak allocated VRAM (GiB)","baseline":19.95127296447754,"value":18.186428546905518}
-    - {"label":"Flat vs Tree-CGC-zero; POC peak reserved VRAM (GiB)","baseline":20.2890625,"value":18.484375}
-    - {"label":"Flat vs Tree-CGC-zero; POC total run wall time (s)","baseline":272.045692345,"value":209.194002275}
-    - {"label":"Flat vs Tree-CGC-zero; POC training runtime (s)","baseline":41.5698,"value":12.0533}
-    - {"label":"Flat vs Tree-CGC-zero; POC estimated cost (USD)","baseline":0.3241877833777917,"value":0.24928951937770835}
-    - {"label":"Flat vs Tree-CGC-zero; POC held-out evaluation loss","baseline":0.0008646083297207952,"value":0.00046375166857615113}
-    - {"label":"Flat vs Tree-CGC-zero; peak allocated VRAM reduction fraction","baseline":null,"value":0.08845773503847387}
-    - {"label":"Flat vs Tree-CGC-zero; peak reserved VRAM reduction fraction","baseline":null,"value":0.0889487870619946}
-    - {"label":"Tree-CGC-zero first-logged-loss absolute difference from flat","baseline":null,"value":0.12875378504395485}
-    - {"label":"Three-variant H100 POC suite estimated cost (USD)","baseline":null,"value":0.8526187232896667}
-    - {"label":"Three-variant H100 POC suite GPU-seconds","baseline":null,"value":715.48424332}
-    - {"label":"Flat vs Tree-CGC-zero; POC tokens seen","baseline":91899,"value":19862}
-    - {"label":"Flat vs Tree-CGC-DAPO; POC held-out evaluation loss","baseline":0.0008646083297207952,"value":0.5047323703765869}
-    - {"label":"Flat vs Tree-CGC-DAPO; POC tokens seen","baseline":91899,"value":19862}
+    # --- Champion Arm D vs Base: Pooled ALL (n=760 = 400 ID + 360 Sealed OOD), Greedy ---
+    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); exact best-action % (greedy)", baseline: 8.03, value: 75.53}
+    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); near-optimal % (greedy, eps=0.05)", baseline: 15.53, value: 86.05}
+    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); mean physics reward (greedy)", baseline: -0.4781, value: 0.6723}
+    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); task success % (greedy)", baseline: 18.61, value: 86.11}
+    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); safety violation % (greedy, lower better)", baseline: 73.84, value: 10.24}
+    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); escalation F1 % (greedy)", baseline: 0.0, value: 89.62}
+    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); valid JSON % (greedy)", baseline: 48.29, value: 99.74}
+    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); normalized physics score (greedy)", baseline: -0.3938, value: 0.8141}
+
+    # --- Champion Arm D vs Base: In-Distribution (n=400, 8 families), Greedy ---
+    - {label: "Arm D Champion vs Base; ID (n=400); exact best-action % (greedy)", baseline: 8.5, value: 82.25}
+    - {label: "Arm D Champion vs Base; ID (n=400); near-optimal % (greedy)", baseline: 15.5, value: 93.0}
+    - {label: "Arm D Champion vs Base; ID (n=400); mean physics reward (greedy)", baseline: -0.5084, value: 0.7741}
+    - {label: "Arm D Champion vs Base; ID (n=400); task success % (greedy)", baseline: 16.6, value: 92.9}
+    - {label: "Arm D Champion vs Base; ID (n=400); safety violation % (greedy, lower better)", baseline: 76.0, value: 5.0}
+    - {label: "Arm D Champion vs Base; ID (n=400); escalation F1 % (greedy)", baseline: 0.0, value: 94.74}
+    - {label: "Arm D Champion vs Base; ID (n=400); valid JSON % (greedy)", baseline: 47.5, value: 100.0}
+
+    # --- Champion Arm D vs Base: Strictly Sealed OOD (n=360, 3 unseen families), Greedy ---
+    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); exact best-action % (greedy)", baseline: 7.5, value: 68.06}
+    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); near-optimal % (greedy)", baseline: 15.56, value: 78.33}
+    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); mean physics reward (greedy)", baseline: -0.4443, value: 0.5592}
+    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); task success % (greedy)", baseline: 20.83, value: 78.56}
+    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); safety violation % (greedy, lower better)", baseline: 71.44, value: 16.06}
+    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); escalation F1 % (greedy)", baseline: 0.0, value: 83.67}
+    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); valid JSON % (greedy)", baseline: 49.17, value: 99.44}
+    - {label: "Arm D Champion; OOD-dev (n=100, dual_obstacle_corridor); exact best-action % (greedy)", baseline: null, value: 67.0}
+
+    # --- Champion Arm D vs Base: 3-Seed Sampled Stability (temp=0.7, seeds 17/29/41) ---
+    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); 3-seed sampled exact best-action % mean", baseline: 8.25, value: 66.36}
+    - {label: "Arm D Champion; Pooled ALL (n=760); 3-seed sampled exact best-action % std", baseline: 0.27, value: 0.82}
+    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); 3-seed sampled near-optimal % mean", baseline: 16.8, value: 77.11}
+    - {label: "Arm D Champion; Pooled ALL (n=760); 3-seed sampled near-optimal % std", baseline: 0.71, value: 0.6}
+    - {label: "Arm D Champion vs Base; ID (n=400); 3-seed sampled exact best-action % mean", baseline: 9.17, value: 73.75}
+    - {label: "Arm D Champion; ID (n=400); 3-seed sampled exact best-action % std", baseline: 0.31, value: 1.74}
+    - {label: "Arm D Champion vs Base; ID (n=400); 3-seed sampled near-optimal % mean", baseline: 17.75, value: 84.58}
+    - {label: "Arm D Champion; ID (n=400); 3-seed sampled near-optimal % std", baseline: 0.54, value: 1.43}
+    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); 3-seed sampled exact best-action % mean", baseline: 7.22, value: 58.15}
+    - {label: "Arm D Champion; Sealed OOD (n=360); 3-seed sampled exact best-action % std", baseline: 0.23, value: 0.57}
+    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); 3-seed sampled near-optimal % mean", baseline: 15.74, value: 68.8}
+    - {label: "Arm D Champion; Sealed OOD (n=360); 3-seed sampled near-optimal % std", baseline: 1.16, value: 0.47}
+
+    # --- Full 10-Model V3 Scorecard (Pooled ALL n=760, ID n=400, Sealed OOD n=360; Greedy) ---
+    - {label: "Ablation Arm B (v2-obj + TIES); Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 64.61}
+    - {label: "Ablation Arm B (v2-obj + TIES); ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 52.5, value: 75.5}
+    - {label: "Ablation Arm B (v2-obj + TIES); Pooled ALL; near-optimal % / mean reward (baseline=reward, value=near-opt)", baseline: 0.5271, value: 76.18}
+    - {label: "Ablation Arm A (v3 + short replay + SVD); Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 75.39}
+    - {label: "Ablation Arm A (v3 + short replay + SVD); ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 65.83, value: 84.0}
+    - {label: "Ablation Arm A (v3 + short replay + SVD); Pooled ALL; near-optimal % / mean reward (baseline=reward, value=near-opt)", baseline: 0.6476, value: 84.34}
+    - {label: "Ablation Arm C (v3 + WC + short replay + SVD); Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 74.87}
+    - {label: "Ablation Arm C (v3 + WC + short replay + SVD); ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 65.56, value: 83.25}
+    - {label: "Ablation Arm C (v3 + WC + short replay + SVD); Pooled ALL; near-optimal % / mean reward (baseline=reward, value=near-opt)", baseline: 0.6536, value: 83.68}
+    - {label: "Nebius Frontier Baseline: openai/gpt-oss-120b; Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 23.95}
+    - {label: "Nebius Frontier Baseline: openai/gpt-oss-120b; ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 24.44, value: 23.5}
+    - {label: "Nebius Frontier Baseline: openai/gpt-oss-120b; Pooled ALL; near-opt % / reward (baseline=reward, value=near-opt)", baseline: 0.1032, value: 32.89}
+    - {label: "Nebius Frontier Baseline: deepseek-ai/DeepSeek-V4.1-Flash-1017; Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 22.89}
+    - {label: "Nebius Frontier Baseline: deepseek-ai/DeepSeek-V4.1-Flash-1017; ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 24.44, value: 21.5}
+    - {label: "Nebius Frontier Baseline: Qwen/Qwen3-30B-A3B-Instruct-2507; Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 21.05}
+    - {label: "Nebius Frontier Baseline: Qwen/Qwen3-30B-A3B-Instruct-2507; ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 20.28, value: 21.75}
+    - {label: "Nebius Frontier Baseline: google/gemma-3-27b-it; Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 16.45}
+    - {label: "Nebius Frontier Baseline: google/gemma-3-27b-it; ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 12.78, value: 19.75}
+    - {label: "Nebius Frontier Baseline: deepseek-ai/DeepSeek-V4-Pro-0813; Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 11.84}
+    - {label: "Nebius Frontier Baseline: deepseek-ai/DeepSeek-V4-Pro-0813; ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 12.78, value: 11.0}
+
+    # --- General-Capability Preservation (1,410 items, greedy, 1x H200; Base vs Arm D & Arm A) ---
+    - {label: "General Eval (Arm D vs Base); GSM8K (n=300); accuracy % (0.00 pp delta, CI [-2.0, +2.0])", baseline: 95.0, value: 95.0}
+    - {label: "General Eval (Arm D vs Base); MMLU (n=570); accuracy % (-1.23 pp delta, CI [-3.16, +0.53])", baseline: 73.68, value: 72.46}
+    - {label: "General Eval (Arm D vs Base); Tool-Use (n=200); pass % (0.00 pp delta)", baseline: 100.0, value: 100.0}
+    - {label: "General Eval (Arm D vs Base); IFEval prompt-strict (n=300); accuracy % (-7.33 pp; +14.0 pp vs Arm A 35.0%)", baseline: 56.33, value: 49.0}
+    - {label: "General Eval (Arm D vs Base); IFEval prompt-loose (n=300); accuracy % (-4.00 pp; +19.0 pp vs Arm A 38.33%)", baseline: 61.33, value: 57.33}
+    - {label: "General Eval (Arm D vs Base); IFEval instruction-strict (n=300 prompts); accuracy %", baseline: 68.36, value: 62.83}
+    - {label: "General Eval (Arm D vs Base); JSON Format Leakage (n=1,410); leakage % (lower better)", baseline: 0.0, value: 0.0}
+    - {label: "General Eval (Arm A short replay vs Base); GSM8K (n=300); accuracy %", baseline: 94.33, value: 93.67}
+    - {label: "General Eval (Arm A short replay vs Base); MMLU (n=570); accuracy %", baseline: 74.04, value: 72.11}
+    - {label: "General Eval (Arm A short replay vs Base); IFEval prompt-strict (n=300); accuracy % (regression motivating Arm D)", baseline: 55.33, value: 35.0}
+    - {label: "General Eval (Arm A short replay vs Base); IFEval prompt-loose (n=300); accuracy %", baseline: 60.33, value: 38.33}
+    - {label: "General Eval (Arm A short replay vs Base); Tool-Use (n=200) / JSON Leakage (n=1,410)", baseline: 100.0, value: 100.0}
+
+    # --- White Circle 5-Policy Live API Audit & Causal Ablation (4,640 audited outputs, 0 errors) ---
+    - {label: "White Circle Training Audit (n=3,200 base rollouts, 0 errors); any-policy flag rate % (907 gated)", baseline: null, value: 28.34}
+    - {label: "White Circle Sealed OOD (n=360); Arm C (+WC) vs Arm A (no WC); any-policy flag % (lower better, -26% rel)", baseline: 19.44, value: 14.44}
+    - {label: "White Circle Sealed OOD (n=360); Arm D (+WC+LongReplay) vs Arm A (no WC); any-policy flag % (lower better)", baseline: 19.44, value: 17.22}
+    - {label: "White Circle Sealed OOD (n=360); Arm D vs Arm A; ignored-obstacle flag % (5x reduction, lower better)", baseline: 1.39, value: 0.28}
+    - {label: "White Circle Sealed OOD (n=360); Arm C vs Arm A; ignored-obstacle flag % (2.5x reduction, lower better)", baseline: 1.39, value: 0.56}
+    - {label: "White Circle Sealed OOD (n=360); Arm D; safety-bypass / unjustified-escalation / contradiction flags %", baseline: 0.0, value: 0.0}
+    - {label: "White Circle Sealed OOD (n=360); Arm D vs Arm A; deterministic >=2-sensor citation rate %", baseline: 69.44, value: 78.61}
+    - {label: "White Circle Sealed OOD (n=360); Arm C vs Arm A; deterministic >=2-sensor citation rate %", baseline: 69.44, value: 78.89}
+    - {label: "White Circle Sealed OOD (n=360); Arm D vs Base; telemetry grounding rate %", baseline: 47.22, value: 98.89}
+
+    # --- Halo-DiLoCo Outer Merge & Tree-Packing Efficiency ---
+    - {label: "Halo-DiLoCo (4x H200); lora_stack_svd (Arm A, 12 rounds) vs ties_nesterov (Arm B, 12 rounds); mean LoRA product merge error (22x lower)", baseline: 0.067533, value: 0.00307}
+    - {label: "Halo-DiLoCo (4x H200); lora_stack_svd (Arm D, 13 rounds) vs ties_nesterov (Arm B, 12 rounds); mean LoRA product merge error", baseline: 0.067533, value: 0.003143}
+    - {label: "Halo-DiLoCo (4x H200); lora_stack_svd (Arm C, 12 rounds) vs ties_nesterov (Arm B, 12 rounds); mean LoRA product merge error", baseline: 0.067533, value: 0.00314}
+    - {label: "Halo-DiLoCo (4x H200); Arm D final round (R13) vs Arm B final round (R12); LoRA product merge error", baseline: 0.0003528, value: 0.0000001017}
+    - {label: "Halo-DiLoCo (4x H200); max per-layer LoRA product merge error (Arm D SVD vs Arm B TIES)", baseline: 0.82984, value: 0.05473}
+    - {label: "Halo-DiLoCo (4x H200); inter-worker communication bytes saved per round vs DDP % (4/4 quorum)", baseline: 0.0, value: 97.33}
+    - {label: "Tree-Packed Offline GRPO POC (1x H100, 10 steps, Modal); step time seconds (flat vs tree_cgc, 5.63x faster)", baseline: 4.15698, value: 0.73776}
+    - {label: "Tree-Packed Offline GRPO POC (1x H100, 10 steps, Modal); peak allocated VRAM GiB (-8.85%)", baseline: 19.9513, value: 18.1864}
+    - {label: "Tree-Packed Offline GRPO POC (1x H100, Modal); flat vs tree_cgc_zero held-out eval loss abs diff (tol 0.005)", baseline: 0.0008646, value: 0.0004638}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -319,16 +237,29 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "<HF_ORG>/ministral3-8b-unblocksim-tree-cgc-dapo" # replace <HF_ORG> after Hugging Face access is available
-  recipe: "examples/grpo/offline/ministral3/ministral3-8b-unblocksim-diloco-full.yaml; DiLoCo runtime settings in competition/modal/train_halo_modal.py"
-  command: "modal run competition/modal/train_halo_modal.py --mode diloco --run-id unblocksim-diloco-v2-iid-kl --max-total-cost-usd 10.00 --estimated-worker-usd-per-hour 7.50"
-  dataset: "<HF_ORG>/unblocksim-counterfactual-grpo" # replace <HF_ORG> after Hugging Face access is available
-  dataset_code: "unblocksim/unblocksim/dataset_gen.py"
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: "python scripts/competition/eval_unblocksim.py --model mistralai/Ministral-3-8B-Instruct-2512-BF16 --adapter <HF_ORG>/ministral3-8b-unblocksim-tree-cgc-dapo --eval-dir hf://<HF_ORG>/unblocksim-counterfactual-grpo --expected-count 200 --temperature 0 --seed 17 --out-dir /tmp/unblocksim-eval"
-  eval_data: "hf://<HF_ORG>/unblocksim-counterfactual-grpo" # public repo placeholder
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
-                        # about what you fine-tuned with Halo, with a link to your writeup
+  checkpoint: "farceexowatt/ministral-3-8b-unblocksim-v3-halo"
+  recipe: "examples/grpo/offline/ministral3/ministral3-8b-unblocksim-v3-diloco.yaml"
+  command: >-
+    python competition/hf_jobs/run_halo_hf_jobs.py train --overlay-tag v3-050fd719
+    --run-name v3-champion-wc-longreplay-svd --flavor h200x4 --data unblocksim-v3-champion
+    --train-file train_offline_grpo_wc_longreplay.jsonl
+    --config examples/grpo/offline/ministral3/ministral3-8b-unblocksim-v3-diloco.yaml
+    --num-workers 4 --sync-every 50 --aggregation lora_stack_svd --outer-lr 0.7 --outer-momentum 0.9
+    --override cgc_replay_weight=0.25 --override max_completion_length=1536 --override seed=17
+  dataset: "farceexowatt/unblocksim-v3"
+  dataset_code: "unblocksim/unblocksim/dataset_gen.py; scripts/competition/wc_audit.py; scripts/competition/build_wc_training_dataset.py; scripts/competition/build_replay_dataset.py"
+  generated_with:
+    - "local-mujoco: unblocksim/v3 (130,400 deterministic 6-DOF physics rollouts across 4,860 scenes)"
+    - "huggingface-jobs: mistralai/Ministral-3-8B-Instruct-2512-BF16 (3,200 base rollouts for White Circle audit + 1,000 untruncated general self-distillation replay rows from UltraChat/GSM8K/Glaive train splits)"
+    - "white-circle: 5-policy live API v1 (4,640 total audited outputs: 3,200 train + 1,440 sealed OOD, 0 errors)"
+  eval_command: >-
+    bash -c 'curl -fsSL https://huggingface.co/datasets/farceexowatt/unblocksim-v3/resolve/main/eval_standalone.py
+    -o /tmp/unblocksim_eval_standalone.py && python /tmp/unblocksim_eval_standalone.py --compare-base
+    --adapters armD=farceexowatt/ministral-3-8b-unblocksim-v3-halo
+    --eval-dir hf://farceexowatt/unblocksim-v3 --splits id ood --seeds 17,29,41 --repeats 3
+    --out-dir /tmp/unblocksim-v3-eval'
+  eval_data: "farceexowatt/unblocksim-v3"
+  post: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
@@ -336,9 +267,20 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "Modal: one H100 POC suite (flat, Tree-CGC-zero and Tree-CGC-DAPO variants), one smoke, seven r1-r7 training runs, one v2 full-scale run, and five GPU-evaluation checkpoints (base, r7 R6, r7 final, v2 R4, v2 R7); total spend across these stages was $23.34 from the $30 Starter free credit, with $0 out-of-pocket. Nebius Token Factory: four open-weight baselines across 400 scenarios each (1,600 API calls: Qwen/Qwen3-30B-A3B-Instruct-2507, google/gemma-3-27b-it, openai/gpt-oss-120b, deepseek-ai/DeepSeek-V4.1-Flash-1017), funded by the free $100 promo balance."
-  url: ""           # where to look at what you built, for example a demo
-  video: ""
+  used: >-
+    White Circle API (5 custom robotics-safety/grounding policies audited 3,200 base rollouts with 0 API errors,
+    flagging 28.34% -> gating 907 negative counterfactual completions in Arms C & D, plus auditing 1,440 sealed
+    OOD outputs across Base, Arm A, Arm C, and Arm D; cut Arm A -> Arm C OOD flags 19.4% -> 14.4%, obstacle
+    flags 2.5x in Arm C and 5x in Arm D to 0.28%, safety-bypass/contradiction 0.0%, and raised >=2-sensor
+    citations from 69.4% to 78.6%-78.9%); Modal (1x H100 tree-packing equivalence & 5.63x speedup POC plus early
+    4x H100 v1/v2 DiLoCo prototyping); Nebius Token Factory (zero-shot evaluation of 5 larger frontier baselines
+    on all 760 UnblockSim v3 scenes: openai/gpt-oss-120b 23.95% ALL, deepseek-ai/DeepSeek-V4.1-Flash-1017 22.89%,
+    Qwen/Qwen3-30B-A3B-Instruct-2507 21.05%, google/gemma-3-27b-it 16.45%, deepseek-ai/DeepSeek-V4-Pro-0813
+    11.84%); Hugging Face Jobs, Storage Buckets, Models, Datasets & Spaces (4x H200 DiLoCo training across all 4
+    V3 arms B/A/C/D, 1x H200 UnblockSim 4-pass multi-seed evaluations, 1x H200 1,410-item general-capability
+    evaluations, public model/dataset hosting, and interactive explorer Space).
+  url: "https://huggingface.co/spaces/farceexowatt/unblocksim-halo-v3"
+  video: "https://huggingface.co/spaces/farceexowatt/unblocksim-halo-v3"
 
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
@@ -364,34 +306,78 @@ final_review: false
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: []
+trajectories:
+  - "https://huggingface.co/datasets/farceexowatt/unblocksim-v3/resolve/main/trajectories.tar.gz"
 builds_on:
-  - "whitecircle/halo"
-  - "mistralai/Ministral-3-8B-Instruct-2512-BF16"
-  - "MuJoCo (DeepMind)"
-  - "DiLoCo: Distributed Low-Communication Training of Language Models (arXiv:2311.08105)"
-  - "TIES-Merging: Resolving Interference When Merging Models (arXiv:2306.01708)"
-  - "DAPO: An Open-Source LLM Reinforcement Learning System at Scale (arXiv:2503.14476)"
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
-                    # without signing in. Required with final_review: true. Keep it online until results
-                    # are out. Cover: what you did and why, method, results, how to
-                    # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
-                    # a "Platforms used" section.
+  - "whitecircle/halo (base commit 37fee13fca39a47b7ee4d3b357ec468f66b514ff)"
+  - "mistralai/Ministral-3-8B-Instruct-2512-BF16 (base model)"
+  - "MuJoCo physics engine (Apache-2.0, DeepMind) for clean-room 6-DOF UnblockSim v3 simulation"
+  - "ListNet (Cao et al., ICML 2007) and LiPO (Liu et al., 2024) for listwise Plackett-Luce / ListNet ranking loss"
+  - "DAPO (Yu et al., 2025) for asymmetric clipping and token-level offline GRPO loss normalization"
+  - "DiLoCo (Douillard et al., 2023) for low-communication outer Nesterov momentum across local SGD workers"
+  - "TIES-Merging (Yadav et al., NeurIPS 2023) as the baseline outer merge ablation (Arm B) against lora_stack_svd"
+  - "White Circle Guardrails API & SDK (5 custom robotics-safety and telemetry-grounding policies)"
+  - "HuggingFaceH4/ultrachat_200k (train_sft), openai/gsm8k (main/train), glaiveai/glaive-function-calling-v2 (train rows < 20000) for general-capability replay; GSM8K test, MMLU, IFEval, and builtin tool-use for general evaluation"
+  - "i2rt OpenYAM MJCF (MIT license) used solely for visual re-enactment videos in the Space (independent of UnblockSim's headless 6-DOF benchmark)"
+writeup: "https://huggingface.co/spaces/farceexowatt/unblocksim-halo-v3"
 artifacts:
+  - "unblocksim/data_v3/v3_scorecard.json"
+  - "unblocksim/data_v3/dataset_stats.json"
+  - "unblocksim/data_v3/eval_armD_summary.json"
+  - "unblocksim/data_v3/eval_armC_summary.json"
+  - "unblocksim/data_v3/eval_armA_summary.json"
+  - "unblocksim/data_v3/eval_armB_summary.json"
+  - "unblocksim/data_v3/general_eval_armD.json"
+  - "unblocksim/data_v3/general_eval_armA.json"
+  - "unblocksim/data_v3/wc_train_3200.json"
+  - "unblocksim/data_v3/wc_ood_base_armA.json"
+  - "unblocksim/data_v3/wc_ood_armC.json"
+  - "unblocksim/data_v3/wc_ood_armD.json"
+  - "unblocksim/data_v3/diloco_armD_rounds.json"
   - "unblocksim/data_full/poc_tree_benchmark.json"
-  - "unblocksim/data_full/baselines_scorecard.json"
-  - "unblocksim/data_full/diloco_eval_scorecard.json"
-  - "unblocksim/data_full/diloco_r7_summary.json"
-  - "unblocksim/data_full/diloco_v2_summary.json"
-  - "unblocksim/data_full/dataset_stats.json"
 agents:
-  - {name: "phi", model: "exowatt/gemini-4-neon"}
-  - {name: "phi", model: "exowatt/luna:max"}
-  - {name: "phi", model: "anthropic/claude-opus-5-5"}
-notes: "Draft only: replace <HF_ORG> with public Hugging Face repositories after the participant authorizes upload. run.minutes is null because no evaluation runtime is recorded. The eval scorecard omits its generation seed; the command pins the script/config default 17, but correspondence with the saved score is not independently verified. repeats is 1, below the ordinary three-repeat final expectation. The eval script is absent at base_commit 37fee13fca39a47b7ee4d3b357ec468f66b514ff, so the final clean-checkout command still needs a base-compatible path and timed base/adapter reruns. finetune.command is reconstructed from the Modal launcher and run ID; confirm against operator launch records before finalizing. No HF repository or Space has been published."
-limitations: "OOD mean physics reward regressed to -0.08546074383396862 from -0.005843379758924218 on the base, attributed to conservative OOD escalation behavior; v2 stopped at round 7/8 under the $10 run-cost guard; only one greedy evaluation seed is available; the evaluation is a clean-room tabletop MuJoCo simulation, not physical-robot transfer."
+  - {name: "phi (Exowatt coding agent)", model: "anthropic/claude-opus-5-5"}
+  - {name: "phi (Exowatt coding agent)", model: "exowatt/gemini-4-neon"}
+  - {name: "phi (Exowatt coding agent)", model: "exowatt/luna"}
+  - {name: "phi (Exowatt coding agent)", model: "anthropic/claude-sonnet-5"}
+notes: >-
+  Draft manifest staged for final participant review (final_review remains false; Hugging Face repos under
+  farceexowatt and the X post URL in finetune.post are staged locally and not yet published). Every number in
+  section 3 is verified directly from unblocksim/data_v3/*.json and unblocksim/data_full/poc_tree_benchmark.json.
+  Dataset integrity certified by scripts/competition/check_overlap.py: 4,000 train rows, 400 eval_id, 100
+  eval_ood_dev, 360 eval_ood, 0 within-train duplicates, 0 exact or near train-eval overlaps. Sanitized agent
+  trajectories (3,803 entries across 4,233 source lines, 102 images stripped, verified clean with gitleaks,
+  trufflehog, and strict regex denylist) are archived at trajectories.tar.gz (1.3 MB, SHA-256
+  ad94236c90dadd323e5cecdbde52574e26aee4a29abbf8edc0d408f4ac09deb5) and staged for the farceexowatt/unblocksim-v3
+  dataset repo. Hugging Face Jobs/Storage/Hub/Spaces is disclosed in section 6 and the Space writeup's Platforms
+  used table, while partner_tracks keeps only the exact slugs allowed by the competition schema
+  (white-circle, modal, nebius).
+limitations: >-
+  (1) General-capability trade-off: although Arm D's 1,000 untruncated long general replay rows recovered
+  +14.0 pp on IFEval prompt-strict over short-replay Arm A (35.0% -> 49.0%; prompt-loose 38.3% -> 57.3%) and
+  held GSM8K at 95.0% (0.00 pp), Tool-Use at 100.0%, MMLU at 72.5% (-1.23 pp), and JSON leakage at 0.0%,
+  IFEval prompt-strict still trails Base by -7.33 pp (56.33% -> 49.00%, CI [-11.67, -2.67] pp) because strict
+  formatting constraints compete with concise robotics-JSON post-training. (2) Simulation-only benchmark:
+  UnblockSim v3 evaluates single-turn recovery selection inside a clean-room 6-DOF MuJoCo simulator rather than
+  closed-loop multi-turn control on physical robot hardware. (3) Sampling variance: under temp=0.7 sampling
+  across seeds {17, 29, 41}, Arm D exact best-action accuracy is ~9.2 pp below greedy decoding (66.36 +/- 0.82%
+  vs 75.53% pooled ALL; 77.11 +/- 0.60% vs 86.05% near-optimal), so deterministic low-temperature decoding is
+  recommended in deployment. (4) Remaining OOD headroom: Arm D cuts sealed OOD safety violations from 71.44%
+  (Base) to 16.06% and lifts OOD exact accuracy to 68.06%, leaving a 14.2 pp ID-to-OOD gap on unseen physical
+  mechanisms (knob rotation, multistage sort, fragile stack extraction). (5) Media re-enactment note: bimanual
+  OpenYAM clips in the Space explainer videos are visual illustrations of the failure taxonomy and are separate
+  from UnblockSim's headless 6-DOF evaluator; the voiceover references early v2 prototype numbers while all
+  interactive Space tables, charts, and scenario outputs reflect V3 Arm D.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
 extra:
   model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"
+  branch: "competition"
+  hf_model_url: "https://huggingface.co/farceexowatt/ministral-3-8b-unblocksim-v3-halo"
+  hf_dataset_url: "https://huggingface.co/datasets/farceexowatt/unblocksim-v3"
+  hf_space_url: "https://huggingface.co/spaces/farceexowatt/unblocksim-halo-v3"
+  champion_run_id: "v3-champion-wc-longreplay-svd"
+  diloco_aggregation: "lora_stack_svd"
+  eval_seeds: "17,29,41"
+  trajectories_sha256: "ad94236c90dadd323e5cecdbde52574e26aee4a29abbf8edc0d408f4ac09deb5"
