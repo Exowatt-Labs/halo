@@ -957,26 +957,30 @@ def lora_factor_pairs(state: Mapping[str, torch.Tensor]) -> dict[str, str]:
 
 
 def _stacked_qr_r(left: list[torch.Tensor], right: list[torch.Tensor]) -> tuple[torch.Tensor, torch.Tensor]:
-    """The triangular factors of ``[left_j]`` (``d_out x n``) and ``[right_j]^T`` (``d_in x n``), in float64.
+    """The triangular factors of ``[left_j]`` (``d_out x n``) and ``[right_j]^T`` (``d_in x n``).
     ``sum_j left_j right_j = Q_L (R_L R_R^T) Q_R^T``, so its Frobenius norm and singular values are those of the
     ``n x n`` core: ``O(d n^2)`` work, and the ``d_out x d_in`` product is never formed."""
-    stacked_left = torch.cat(left, dim=1).double()
-    stacked_right = torch.cat(right, dim=0).double()
+    device = torch.device("cuda") if torch.cuda.is_available() else left[0].device
+    dtype = torch.float32 if device.type == "cuda" else torch.float64
+    stacked_left = torch.cat(left, dim=1).to(device=device, dtype=dtype)
+    stacked_right = torch.cat(right, dim=0).to(device=device, dtype=dtype)
     r_left = torch.linalg.qr(stacked_left, mode="r").R
     r_right = torch.linalg.qr(stacked_right.T, mode="r").R
-    return r_left, r_right
+    return r_left.cpu().double(), r_right.cpu().double()
 
 
 def _stacked_svd(
     left: list[torch.Tensor], right: list[torch.Tensor]
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """``U, S, Vh`` of ``sum_j left_j right_j`` from two thin QRs and the SVD of their ``n x n`` core."""
-    stacked_left = torch.cat(left, dim=1).double()
-    stacked_right = torch.cat(right, dim=0).double()
+    device = torch.device("cuda") if torch.cuda.is_available() else left[0].device
+    dtype = torch.float32 if device.type == "cuda" else torch.float64
+    stacked_left = torch.cat(left, dim=1).to(device=device, dtype=dtype)
+    stacked_right = torch.cat(right, dim=0).to(device=device, dtype=dtype)
     q_left, r_left = torch.linalg.qr(stacked_left)
     q_right, r_right = torch.linalg.qr(stacked_right.T)
     core_u, singular, core_vh = torch.linalg.svd(r_left @ r_right.T, full_matrices=False)
-    return q_left @ core_u, singular, core_vh @ q_right.T
+    return (q_left @ core_u).cpu().double(), singular.cpu().double(), (core_vh @ q_right.T).cpu().double()
 
 
 def _rank_r_factors(
