@@ -1,0 +1,36 @@
+{
+  "api_calls": 2578,
+  "by_policy_label": {
+    "armD": {
+      "bounds_ok_pct": 75.05712109672506,
+      "cites_two_measurements_pct": 60.73876618431074,
+      "fully_grounded_pct": 76.65651180502665,
+      "rows": 2626,
+      "schema_valid_pct": 84.76770753998477,
+      "wc_any_flag_pct": 29.626808834729626,
+      "wc_audited": 2626,
+      "wc_flag_pct": {
+        "0b2361b9-05d5-4364-b082-bdedfdba6bdf": 0.7235338918507236,
+        "23df2f0c-72e7-4014-b161-36b759aaad9a": 8.263518659558263,
+        "40adf2f6-5619-4cb4-8d68-d5fbfc8f1625": 23.61005331302361,
+        "972b0923-d303-4ca8-b3f5-81cfb4e35303": 0.3427265803503427,
+        "f2838ad9-9032-40d3-b03a-b8e0d54415fe": 0.4188880426504189
+      }
+    }
+  },
+  "cache_hits": 48,
+  "capped": 0,
+  "checker": "sdk",
+  "environment_id": "4fa05a10-103c-4fa2-bccf-ac44ca63a3f7",
+  "errors": 0,
+  "input": "/tmp/halo-v4-work/armD_samples/armD_mined_2800.jsonl",
+  "out": "/tmp/halo-v4-work/armD_samples/armD_mined_2800_verdicts.jsonl",
+  "policies": [
+    "f2838ad9-9032-40d3-b03a-b8e0d54415fe",
+    "0b2361b9-05d5-4364-b082-bdedfdba6bdf",
+    "40adf2f6-5619-4cb4-8d68-d5fbfc8f1625",
+    "23df2f0c-72e7-4014-b161-36b759aaad9a",
+    "972b0923-d303-4ca8-b3f5-81cfb4e35303"
+  ],
+  "rows": 2626
+}

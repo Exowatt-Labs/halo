@@ -1,0 +1,409 @@
+[
+  {
+    "merged_at": 1796364521.7020147,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 47416606720,
+      "communication_savings_fraction": 0.9851851851851852,
+      "ddp_bytes_per_worker_round": 48129638400,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 51.74717984330743,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.021378911816635777,
+      "lora_product_merge_error_max": 0.07064067062533454,
+      "outer_update_l2_norm": 52.19891602810849,
+      "pairwise_cosine_mean": 0.46550277814354907,
+      "pairwise_cosine_min": 0.4529329610089057,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 1,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 1,
+    "run_id": "v4-armG-grand-finale-1ep-svd",
+    "sha256": "ce06fb8f266650645e64d55c0d3653110f8c7c1232882f8f4e216c6540dd3eae"
+  },
+  {
+    "merged_at": 1796364673.5561435,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 47416606720,
+      "communication_savings_fraction": 0.9851851851851852,
+      "ddp_bytes_per_worker_round": 48129638400,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 19.2797864191529,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.01532975212827403,
+      "lora_product_merge_error_max": 0.0659877557095245,
+      "outer_update_l2_norm": 21.160360806782545,
+      "pairwise_cosine_mean": 0.20469840877075327,
+      "pairwise_cosine_min": 0.18204501244283108,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 2,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 2,
+    "run_id": "v4-armG-grand-finale-1ep-svd",
+    "sha256": "cef40ba7ac8266086466864f1fdfd0fa9fa5d34685e6a53df7eda0c9295cf513"
+  },
+  {
+    "merged_at": 1796364824.8203108,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 47416606720,
+      "communication_savings_fraction": 0.9851851851851852,
+      "ddp_bytes_per_worker_round": 48129638400,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 11.857826518815667,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.005988251727816872,
+      "lora_product_merge_error_max": 0.02128049926146766,
+      "outer_update_l2_norm": 12.71546788024229,
+      "pairwise_cosine_mean": 0.15316036579866596,
+      "pairwise_cosine_min": 0.14121864618418817,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 3,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 3,
+    "run_id": "v4-armG-grand-finale-1ep-svd",
+    "sha256": "e6c9382e560579f513448211491e6453d5b35ca448336f3cb043d82456ca78c8"
+  },
+  {
+    "merged_at": 1796364972.5887167,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 47416606720,
+      "communication_savings_fraction": 0.9851851851851852,
+      "ddp_bytes_per_worker_round": 48129638400,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 11.684321769397567,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.0033650385802149385,
+      "lora_product_merge_error_max": 0.01199104538879424,
+      "outer_update_l2_norm": 12.324007448343737,
+      "pairwise_cosine_mean": 0.1281521942872618,
+      "pairwise_cosine_min": 0.09881474184839721,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 4,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 4,
+    "run_id": "v4-armG-grand-finale-1ep-svd",
+    "sha256": "9fbd20b3cd365f9913cb89ac574270429eaed38397a328c6e709d29ae848cee9"
+  },
+  {
+    "merged_at": 1796365120.4421785,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 47416606720,
+      "communication_savings_fraction": 0.9851851851851852,
+      "ddp_bytes_per_worker_round": 48129638400,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 10.99361311893679,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.0016323451391590754,
+      "lora_product_merge_error_max": 0.005204748735589028,
+      "outer_update_l2_norm": 11.429098633107499,
+      "pairwise_cosine_mean": 0.1441403538384553,
+      "pairwise_cosine_min": 0.13424206852447498,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 5,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 5,
+    "run_id": "v4-armG-grand-finale-1ep-svd",
+    "sha256": "d2a011149347f58fdb456cd17bec98889131b0b345a873297494c0afd3f69835"
+  },
+  {
+    "merged_at": 1796365267.976833,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 47416606720,
+      "communication_savings_fraction": 0.9851851851851852,
+      "ddp_bytes_per_worker_round": 48129638400,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 10.657747925289625,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.0008342247008472213,
+      "lora_product_merge_error_max": 0.0022512101492618234,
+      "outer_update_l2_norm": 11.082645496343815,
+      "pairwise_cosine_mean": 0.13528094870080362,
+      "pairwise_cosine_min": 0.1257557064884336,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 6,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 6,
+    "run_id": "v4-armG-grand-finale-1ep-svd",
+    "sha256": "cfe6950e381697e4f0e3e0b9b649cd407209141b7ced9b2f841ccd0413df9b82"
+  },
+  {
+    "merged_at": 1796365416.2276056,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 47416606720,
+      "communication_savings_fraction": 0.9851851851851852,
+      "ddp_bytes_per_worker_round": 48129638400,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 9.360562094287463,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.0003579525855837385,
+      "lora_product_merge_error_max": 0.0008534467049914203,
+      "outer_update_l2_norm": 9.72584393778925,
+      "pairwise_cosine_mean": 0.143601925874201,
+      "pairwise_cosine_min": 0.12466135969259223,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 7,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 7,
+    "run_id": "v4-armG-grand-finale-1ep-svd",
+    "sha256": "92e7f125e6688807a216bd191144c1c7fbef3d710d24f2320554d6a9431eb95d"
+  },
+  {
+    "merged_at": 1796365577.3896368,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 47416606720,
+      "communication_savings_fraction": 0.9851851851851852,
+      "ddp_bytes_per_worker_round": 48129638400,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 7.963022786234586,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.00012254316837112718,
+      "lora_product_merge_error_max": 0.0003417220468309819,
+      "outer_update_l2_norm": 8.31678940067385,
+      "pairwise_cosine_mean": 0.1759346289653105,
+      "pairwise_cosine_min": 0.16091011523668367,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 8,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 8,
+    "run_id": "v4-armG-grand-finale-1ep-svd",
+    "sha256": "268443f37eaa35361be70c38e54854aba0294a25e71e76a6a8eaa5538c44bb07"
+  },
+  {
+    "merged_at": 1796365727.1116889,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 47416606720,
+      "communication_savings_fraction": 0.9851851851851852,
+      "ddp_bytes_per_worker_round": 48129638400,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 7.04792956081433,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 2.973853120559872e-05,
+      "lora_product_merge_error_max": 6.182301823020632e-05,
+      "outer_update_l2_norm": 7.49944022714922,
+      "pairwise_cosine_mean": 0.20813419619080878,
+      "pairwise_cosine_min": 0.19790035000623915,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 9,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 9,
+    "run_id": "v4-armG-grand-finale-1ep-svd",
+    "sha256": "a2d79287d58197e6e7a1eaf38949153e3ee46cef9bb3250d651c73d86986de62"
+  },
+  {
+    "merged_at": 1796365874.8530412,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 47416606720,
+      "communication_savings_fraction": 0.9851851851851852,
+      "ddp_bytes_per_worker_round": 48129638400,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 6.794538079771026,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 3.0961031501829554e-06,
+      "lora_product_merge_error_max": 5.704272200291927e-06,
+      "outer_update_l2_norm": 7.094389878803341,
+      "pairwise_cosine_mean": 0.30014563321510723,
+      "pairwise_cosine_min": 0.28154040790085805,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 10,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 10,
+    "run_id": "v4-armG-grand-finale-1ep-svd",
+    "sha256": "15cafe8ef0b99824a0a649bac060f1c1a806af39b1ce21808c63aebecf6e5ff0"
+  },
+  {
+    "merged_at": 1796365925.8379235,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 47416606720,
+      "communication_savings_fraction": 0.9851851851851852,
+      "ddp_bytes_per_worker_round": 48129638400,
+      "diloco_bytes_per_worker_round": 713031680,
+      "final_noop": false,
+      "l2_delta_norm": 5.926544305395171,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 3.9313659167095445e-09,
+      "lora_product_merge_error_max": 7.716566587185652e-09,
+      "outer_update_l2_norm": 6.191445769816958,
+      "pairwise_cosine_mean": 0.2984289501470035,
+      "pairwise_cosine_min": 0.28471147736718677,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 11,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 11,
+    "run_id": "v4-armG-grand-finale-1ep-svd",
+    "sha256": "adefd16cfa177695a6ee55fad84bf3e7504fe22ed9d93dc433079be754873bdc"
+  }
+]

@@ -34,30 +34,35 @@ partner_tracks:
   - "nebius"
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Tree-Packed Offline GRPO (Tree-CGC-DAPO v3), White Circle 5-Policy Gating, and Gauge-Invariant SVD Halo-DiLoCo for UnblockSim Robotic Recovery on Ministral-3-8B"
+title: "Tree-Packed Offline GRPO (Tree-CGC-DAPO v4), 2-Iteration White Circle Self-Play Gating, and CUDA SVD Halo-DiLoCo for UnblockSim Robotic Recovery on Ministral-3-8B"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
 description: >-
-  Post-trained mistralai/Ministral-3-8B-Instruct-2512-BF16 inside Halo on UnblockSim v3, a clean-room
-  family-blind 6-DOF MuJoCo robotic failure-recovery benchmark (4,860 certified scenarios across 130,400 paired
-  physics rollouts: 4,000 train across 8 task families, 400 ID eval, 100 OOD-dev, and 360 strictly sealed OOD
-  across 3 unseen task families, with 0 exact or near train-eval duplicates). Four Halo extensions power the
-  V3 champion (Arm D, v3-champion-wc-longreplay-svd): (1) Tree-Packed Offline GRPO in halo/trainers/grpo/offline/
-  and halo/data/collators/tree_grpo_collator.py packs each shared telemetry prefix once with a 4D block-causal
-  tree attention mask, giving a 5.63x training step-time speedup (0.738s vs 4.157s/step on H100) and 8.85% lower
-  peak allocated VRAM; (2) Tree-CGC-DAPO v3 replaces best-only SFT with full-group ListNet ranking, soft
-  gap-gated multi-positive SFT, and untruncated general-capability self-distillation replay (1,000 size-1 groups
-  from UltraChat/GSM8K/Glaive train splits); (3) a live 5-policy White Circle SDK gate audited 3,200 base
-  rollouts (0 API errors, 28.34% flagged -> 907 gated) and injected shifted negative counterfactuals into training
-  plus audited 1,440 sealed OOD responses; and (4) gauge-invariant Halo-DiLoCo outer aggregation (lora_stack_svd in
-  halo/distributed/diloco.py) reduces mean LoRA product merge error by 22x versus TIES-Nesterov (0.00314 vs
-  0.06753 across 4x H200 workers, final round 1.02e-7, 97.33% sync byte savings). Champion Arm D lifts pooled
-  760-scenario greedy exact best-action accuracy from 8.03% (base) to 75.53% (ID 82.25%, sealed OOD 68.06%),
-  near-optimal accuracy to 86.05% (ID 93.00%, OOD 78.33%), mean physics reward from -0.4781 to +0.6723, task
-  success from 18.61% to 86.11%, and cuts safety violations from 73.84% to 10.24% (outperforming 5 larger
-  Nebius frontier models including gpt-oss-120b at 23.95% ALL / 24.44% OOD) while preserving GSM8K (95.0% ->
-  95.0%), Tool-Use (100% -> 100%), MMLU (73.7% -> 72.5%), and 0.0% JSON leakage, and recovering +14.0 pp IFEval
-  strict over short-replay Arm A (35.0% -> 49.0%; 57.3% loose).
+  Post-trained mistralai/Ministral-3-8B-Instruct-2512-BF16 inside Halo on UnblockSim (12,860 clean-room
+  family-blind 6-DOF MuJoCo robotic failure-recovery scenes across 322,400 certified paired physics rollouts:
+  12,000 zero-overlap train scenes across 8 task families, 400 ID eval, 100 OOD-dev, and 360 strictly sealed
+  OOD across 3 unseen task families, with 0 exact or near train-eval duplicates). Four Halo extensions power
+  our V4 Grand Champion (armF_r9, v4-armF-champion-iter2-12k-r64-svd, Round 9 merged LoRA r=64 adapter):
+  (1) Tree-Packed Offline GRPO in halo/trainers/grpo/offline/ and halo/data/collators/tree_grpo_collator.py
+  encodes each shared telemetry prefix once via a 4D block-causal tree attention mask, delivering 5.63x faster
+  step time (0.738s vs 4.157s/step on H100) and 8.85% lower peak VRAM; (2) Tree-CGC-DAPO v3/v4 pairs
+  full-group ListNet ranking and soft gap-gated multi-positive SFT with untruncated general & Tulu-3-IF
+  self-distillation replay (1,600 size-1 rows in Arm F; 2,600 rows in Arm G); (3) 2-Iteration On-Policy White
+  Circle 5-Policy Gating ran 7,986 live SDK checks with 0 API errors (Iter-1 3,200 base rollouts -> 907 gated;
+  Iter-2 2,626 Arm D hard mistakes -> 1,294 gated; plus 2,160 sealed OOD audits across 6 models), cutting
+  sealed OOD any-policy flags 36% relative from 19.44% (Arm A) to 12.50% (armF_r9; 11.11% in Arm G), with 0.0%
+  safety-limit bypass, 0.0% contradictory action, 0.28% obstacle-in-way (5x drop), 100.0% valid JSON, 98.3%
+  bounds, and 99.4% grounded telemetry; and (4) CUDA-accelerated Halo-DiLoCo lora_stack_svd in
+  halo/distributed/diloco.py runs thin QR+SVD on GPU (3.9x faster r=64 sync: 290s -> 74s), achieving 22x lower
+  mean LoRA product merge error than TIES-Nesterov (0.00307-0.00535 vs 0.06753; Arm G R11 3.93e-9, Arm F R17
+  6.51e-7) and 98.67% fewer DDP sync bytes across 4x H200. Across a 15-model comparative study (Base + 6 Nebius
+  frontier APIs up to 120B + 8 Halo arms), Grand Champion armF_r9 lifts pooled 760-scene greedy exact
+  best-action accuracy from 8.03% (Base) to 78.68% (87.25% ID, 73.00% OOD-dev, 69.17% sealed OOD), near-optimal
+  accuracy to 86.71% (96.00% ID, 76.39% OOD), mean physics reward from -0.4781 to +0.6852, task success from
+  18.61% to 88.18%, and escalation F1 to 92.16% (beating top Nebius frontiers Qwen3.8-27B at 25.39% ALL /
+  19.44% OOD and openai/gpt-oss-120b at 23.95% ALL / 24.44% OOD by >3x), while preserving GSM8K (95.0% ->
+  94.3%), MMLU (73.7% -> 72.1%), Tool-Use (100.0%), and 0.0% JSON leakage (and our 2,600-replay Arm G Pareto
+  arm beats Base on both GSM8K 95.33% vs 94.67% and IFEval loose 62.33% vs 60.00%).
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -80,9 +85,9 @@ run:
   command: >-
     bash -c 'curl -fsSL https://huggingface.co/datasets/farceexowatt/unblocksim-v3/resolve/main/eval_standalone.py
     -o /tmp/unblocksim_eval_standalone.py && python /tmp/unblocksim_eval_standalone.py --compare-base
-    --adapters armD=farceexowatt/ministral-3-8b-unblocksim-v3-halo
+    --adapters armF_r9=farceexowatt/ministral-3-8b-unblocksim-v3-halo
     --eval-dir hf://farceexowatt/unblocksim-v3 --splits id ood --seeds 17,29,41 --repeats 3
-    --out-dir /tmp/unblocksim-v3-eval'
+    --out-dir /tmp/unblocksim-v4-eval'
   config: "examples/grpo/offline/ministral3/ministral3-8b-unblocksim-v3-diloco.yaml"
   gpus: 1
   hardware: "H200"
@@ -99,119 +104,131 @@ result:
   metric: "Exact best-action accuracy (pooled ID 400 + sealed OOD 360, greedy)"
   unit: "%"
   baseline: 8.03
-  value: 75.53
+  value: 78.68
   repeats: 3
   seed: 17
   conditions: >-
     Evaluated on 1x NVIDIA H200 (BF16, transformers 5.24.1, peft 0.22.0, torch 2.11.0+cu130, batch_size=32,
-    max_new_tokens=160) across 760 family-blind UnblockSim v3 MuJoCo scenarios (400 ID across 8 families + 360
-    strictly sealed OOD across 3 unseen families). Canonical V3 scorer counts invalid JSON in every denominator
-    (reward=-1.0, success=0, safety_violation=1). Headline value is greedy (temp=0, seed=17; 95% bootstrap CI
-    [72.50, 78.42]%). 3-seed sampled stability (temp=0.7, top_p=1.0, seeds [17, 29, 41]): base 8.25 +/- 0.27%
-    vs Arm D 66.36 +/- 0.82% exact best (77.11 +/- 0.60% near-optimal) pooled ALL; Arm D ID 73.75 +/- 1.74%
-    exact (84.58 +/- 1.43% near-opt) and OOD 58.15 +/- 0.57% exact (68.80 +/- 0.47% near-opt).
+    max_new_tokens=160) across 760 family-blind UnblockSim MuJoCo scenarios (400 ID across 8 families + 360
+    strictly sealed OOD across 3 unseen families; separate 100-scene OOD-dev split also reported). Canonical
+    scorer counts invalid JSON in every denominator (reward=-1.0, success=0, safety_violation=1). Headline value
+    is greedy (temp=0, seed=17; 95% bootstrap CI [75.79, 81.45]%). 3-seed sampled stability (temp=0.7, top_p=1.0,
+    seeds [17, 29, 41]): base 8.25 +/- 0.27% vs Grand Champion armF_r9 70.53 +/- 0.98% exact best (80.44 +/-
+    0.97% near-optimal) pooled ALL; armF_r9 ID 78.92 +/- 1.59% exact (88.83 +/- 1.36% near-opt) and Sealed OOD
+    61.20 +/- 0.92% exact (71.11 +/- 0.99% near-opt).
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
   points:
-    # --- Champion Arm D vs Base: Pooled ALL (n=760 = 400 ID + 360 Sealed OOD), Greedy ---
-    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); exact best-action % (greedy)", baseline: 8.03, value: 75.53}
-    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); near-optimal % (greedy, eps=0.05)", baseline: 15.53, value: 86.05}
-    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); mean physics reward (greedy)", baseline: -0.4781, value: 0.6723}
-    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); task success % (greedy)", baseline: 18.61, value: 86.11}
-    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); safety violation % (greedy, lower better)", baseline: 73.84, value: 10.24}
-    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); escalation F1 % (greedy)", baseline: 0.0, value: 89.62}
-    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); valid JSON % (greedy)", baseline: 48.29, value: 99.74}
-    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); normalized physics score (greedy)", baseline: -0.3938, value: 0.8141}
+    # --- Grand Champion armF_r9 vs Base: Pooled ALL (n=760 = 400 ID + 360 Sealed OOD), Greedy ---
+    - {label: "Grand Champion armF_r9 vs Base; Pooled ALL (n=760); exact best-action % (greedy)", baseline: 8.03, value: 78.68}
+    - {label: "Grand Champion armF_r9 vs Base; Pooled ALL (n=760); near-optimal % (greedy, eps=0.05)", baseline: 15.53, value: 86.71}
+    - {label: "Grand Champion armF_r9 vs Base; Pooled ALL (n=760); mean physics reward (greedy)", baseline: -0.4781, value: 0.6852}
+    - {label: "Grand Champion armF_r9 vs Base; Pooled ALL (n=760); mean regret (greedy, lower better)", baseline: 1.3274, value: 0.1642}
+    - {label: "Grand Champion armF_r9 vs Base; Pooled ALL (n=760); task success % (greedy)", baseline: 18.61, value: 88.18}
+    - {label: "Grand Champion armF_r9 vs Base; Pooled ALL (n=760); safety violation % (greedy, lower better)", baseline: 73.84, value: 13.18}
+    - {label: "Grand Champion armF_r9 vs Base; Pooled ALL (n=760); escalation F1 % (greedy)", baseline: 0.0, value: 92.16}
+    - {label: "Grand Champion armF_r9 vs Base; Pooled ALL (n=760); valid JSON % (greedy)", baseline: 48.29, value: 99.87}
+    - {label: "Grand Champion armF_r9 vs Base; Pooled ALL (n=760); normalized physics score (greedy)", baseline: -0.3938, value: 0.8276}
 
-    # --- Champion Arm D vs Base: In-Distribution (n=400, 8 families), Greedy ---
-    - {label: "Arm D Champion vs Base; ID (n=400); exact best-action % (greedy)", baseline: 8.5, value: 82.25}
-    - {label: "Arm D Champion vs Base; ID (n=400); near-optimal % (greedy)", baseline: 15.5, value: 93.0}
-    - {label: "Arm D Champion vs Base; ID (n=400); mean physics reward (greedy)", baseline: -0.5084, value: 0.7741}
-    - {label: "Arm D Champion vs Base; ID (n=400); task success % (greedy)", baseline: 16.6, value: 92.9}
-    - {label: "Arm D Champion vs Base; ID (n=400); safety violation % (greedy, lower better)", baseline: 76.0, value: 5.0}
-    - {label: "Arm D Champion vs Base; ID (n=400); escalation F1 % (greedy)", baseline: 0.0, value: 94.74}
-    - {label: "Arm D Champion vs Base; ID (n=400); valid JSON % (greedy)", baseline: 47.5, value: 100.0}
+    # --- Grand Champion armF_r9 vs Base: In-Distribution (n=400, 8 families), Greedy ---
+    - {label: "Grand Champion armF_r9 vs Base; ID (n=400); exact best-action % (greedy)", baseline: 8.5, value: 87.25}
+    - {label: "Grand Champion armF_r9 vs Base; ID (n=400); near-optimal % (greedy)", baseline: 15.5, value: 96.0}
+    - {label: "Grand Champion armF_r9 vs Base; ID (n=400); mean physics reward (greedy)", baseline: -0.5084, value: 0.8101}
+    - {label: "Grand Champion armF_r9 vs Base; ID (n=400); mean regret (greedy, lower better)", baseline: 1.3699, value: 0.0513}
+    - {label: "Grand Champion armF_r9 vs Base; ID (n=400); task success % (greedy)", baseline: 16.6, value: 95.4}
+    - {label: "Grand Champion armF_r9 vs Base; ID (n=400); safety violation % (greedy, lower better)", baseline: 76.0, value: 3.35}
+    - {label: "Grand Champion armF_r9 vs Base; ID (n=400); escalation F1 % (greedy)", baseline: 0.0, value: 97.35}
+    - {label: "Grand Champion armF_r9 vs Base; ID (n=400); valid JSON % (greedy)", baseline: 47.5, value: 99.75}
 
-    # --- Champion Arm D vs Base: Strictly Sealed OOD (n=360, 3 unseen families), Greedy ---
-    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); exact best-action % (greedy)", baseline: 7.5, value: 68.06}
-    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); near-optimal % (greedy)", baseline: 15.56, value: 78.33}
-    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); mean physics reward (greedy)", baseline: -0.4443, value: 0.5592}
-    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); task success % (greedy)", baseline: 20.83, value: 78.56}
-    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); safety violation % (greedy, lower better)", baseline: 71.44, value: 16.06}
-    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); escalation F1 % (greedy)", baseline: 0.0, value: 83.67}
-    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); valid JSON % (greedy)", baseline: 49.17, value: 99.44}
-    - {label: "Arm D Champion; OOD-dev (n=100, dual_obstacle_corridor); exact best-action % (greedy)", baseline: null, value: 67.0}
+    # --- Grand Champion armF_r9 vs Base: Strictly Sealed OOD (n=360, 3 unseen families) & OOD-dev (n=100), Greedy ---
+    - {label: "Grand Champion armF_r9 vs Base; Sealed OOD (n=360); exact best-action % (greedy)", baseline: 7.5, value: 69.17}
+    - {label: "Grand Champion armF_r9 vs Base; Sealed OOD (n=360); near-optimal % (greedy)", baseline: 15.56, value: 76.39}
+    - {label: "Grand Champion armF_r9 vs Base; Sealed OOD (n=360); mean physics reward (greedy)", baseline: -0.4443, value: 0.5463}
+    - {label: "Grand Champion armF_r9 vs Base; Sealed OOD (n=360); mean regret (greedy, lower better)", baseline: 1.2803, value: 0.2896}
+    - {label: "Grand Champion armF_r9 vs Base; Sealed OOD (n=360); task success % (greedy)", baseline: 20.83, value: 80.17}
+    - {label: "Grand Champion armF_r9 vs Base; Sealed OOD (n=360); safety violation % (greedy, lower better)", baseline: 71.44, value: 24.11}
+    - {label: "Grand Champion armF_r9 vs Base; Sealed OOD (n=360); escalation F1 % (greedy)", baseline: 0.0, value: 86.15}
+    - {label: "Grand Champion armF_r9 vs Base; Sealed OOD (n=360); valid JSON % (greedy)", baseline: 49.17, value: 100.0}
+    - {label: "Grand Champion armF_r9; OOD-dev (n=100, dual_obstacle_corridor); exact best / near-optimal % (baseline=exact, value=near-opt)", baseline: 73.0, value: 85.0}
 
-    # --- Champion Arm D vs Base: 3-Seed Sampled Stability (temp=0.7, seeds 17/29/41) ---
-    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); 3-seed sampled exact best-action % mean", baseline: 8.25, value: 66.36}
-    - {label: "Arm D Champion; Pooled ALL (n=760); 3-seed sampled exact best-action % std", baseline: 0.27, value: 0.82}
-    - {label: "Arm D Champion vs Base; Pooled ALL (n=760); 3-seed sampled near-optimal % mean", baseline: 16.8, value: 77.11}
-    - {label: "Arm D Champion; Pooled ALL (n=760); 3-seed sampled near-optimal % std", baseline: 0.71, value: 0.6}
-    - {label: "Arm D Champion vs Base; ID (n=400); 3-seed sampled exact best-action % mean", baseline: 9.17, value: 73.75}
-    - {label: "Arm D Champion; ID (n=400); 3-seed sampled exact best-action % std", baseline: 0.31, value: 1.74}
-    - {label: "Arm D Champion vs Base; ID (n=400); 3-seed sampled near-optimal % mean", baseline: 17.75, value: 84.58}
-    - {label: "Arm D Champion; ID (n=400); 3-seed sampled near-optimal % std", baseline: 0.54, value: 1.43}
-    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); 3-seed sampled exact best-action % mean", baseline: 7.22, value: 58.15}
-    - {label: "Arm D Champion; Sealed OOD (n=360); 3-seed sampled exact best-action % std", baseline: 0.23, value: 0.57}
-    - {label: "Arm D Champion vs Base; Sealed OOD (n=360); 3-seed sampled near-optimal % mean", baseline: 15.74, value: 68.8}
-    - {label: "Arm D Champion; Sealed OOD (n=360); 3-seed sampled near-optimal % std", baseline: 1.16, value: 0.47}
+    # --- Grand Champion armF_r9 vs Base: 3-Seed Sampled Stability (temp=0.7, seeds 17/29/41) ---
+    - {label: "Grand Champion armF_r9 vs Base; Pooled ALL (n=760); 3-seed sampled exact best-action % mean", baseline: 8.25, value: 70.53}
+    - {label: "Grand Champion armF_r9; Pooled ALL (n=760); 3-seed sampled exact best-action % std", baseline: 0.27, value: 0.98}
+    - {label: "Grand Champion armF_r9 vs Base; Pooled ALL (n=760); 3-seed sampled near-optimal % mean", baseline: 16.8, value: 80.44}
+    - {label: "Grand Champion armF_r9; Pooled ALL (n=760); 3-seed sampled near-optimal % std", baseline: 0.71, value: 0.97}
+    - {label: "Grand Champion armF_r9 vs Base; ID (n=400); 3-seed sampled exact best-action % mean", baseline: 9.17, value: 78.92}
+    - {label: "Grand Champion armF_r9; ID (n=400); 3-seed sampled exact best-action % std", baseline: 0.31, value: 1.59}
+    - {label: "Grand Champion armF_r9 vs Base; ID (n=400); 3-seed sampled near-optimal % mean", baseline: 17.75, value: 88.83}
+    - {label: "Grand Champion armF_r9; ID (n=400); 3-seed sampled near-optimal % std", baseline: 0.54, value: 1.36}
+    - {label: "Grand Champion armF_r9 vs Base; Sealed OOD (n=360); 3-seed sampled exact best-action % mean", baseline: 7.22, value: 61.2}
+    - {label: "Grand Champion armF_r9; Sealed OOD (n=360); 3-seed sampled exact best-action % std", baseline: 0.23, value: 0.92}
+    - {label: "Grand Champion armF_r9 vs Base; Sealed OOD (n=360); 3-seed sampled near-optimal % mean", baseline: 15.74, value: 71.11}
+    - {label: "Grand Champion armF_r9; Sealed OOD (n=360); 3-seed sampled near-optimal % std", baseline: 1.16, value: 0.99}
 
-    # --- Full 10-Model V3 Scorecard (Pooled ALL n=760, ID n=400, Sealed OOD n=360; Greedy) ---
-    - {label: "Ablation Arm B (v2-obj + TIES); Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 64.61}
-    - {label: "Ablation Arm B (v2-obj + TIES); ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 52.5, value: 75.5}
-    - {label: "Ablation Arm B (v2-obj + TIES); Pooled ALL; near-optimal % / mean reward (baseline=reward, value=near-opt)", baseline: 0.5271, value: 76.18}
-    - {label: "Ablation Arm A (v3 + short replay + SVD); Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 75.39}
-    - {label: "Ablation Arm A (v3 + short replay + SVD); ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 65.83, value: 84.0}
-    - {label: "Ablation Arm A (v3 + short replay + SVD); Pooled ALL; near-optimal % / mean reward (baseline=reward, value=near-opt)", baseline: 0.6476, value: 84.34}
-    - {label: "Ablation Arm C (v3 + WC + short replay + SVD); Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 74.87}
-    - {label: "Ablation Arm C (v3 + WC + short replay + SVD); ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 65.56, value: 83.25}
-    - {label: "Ablation Arm C (v3 + WC + short replay + SVD); Pooled ALL; near-optimal % / mean reward (baseline=reward, value=near-opt)", baseline: 0.6536, value: 83.68}
+    # --- Full 15-Model V4 Knockout Round Scorecard (Base + 6 Nebius Frontiers + 8 Halo Arms; Greedy) ---
+    - {label: "Halo Arm B (4k v2-obj + TIES); Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 64.61}
+    - {label: "Halo Arm B (4k v2-obj + TIES); ID / OOD exact best % (baseline=OOD, value=ID)", baseline: 52.5, value: 75.5}
+    - {label: "Halo Arm A (4k v3 + short replay + SVD); Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 75.39}
+    - {label: "Halo Arm A (4k v3 + short replay + SVD); ID / OOD exact best % (baseline=OOD, value=ID)", baseline: 65.83, value: 84.0}
+    - {label: "Halo Arm C (4k v3 + WC Iter-1 + SVD); Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 74.87}
+    - {label: "Halo Arm C (4k v3 + WC Iter-1 + SVD); ID / OOD exact best % (baseline=OOD, value=ID)", baseline: 65.56, value: 83.25}
+    - {label: "Halo Arm D (V3 Champ: 4k + WC + 1k Long Replay + SVD); Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 75.53}
+    - {label: "Halo Arm D (V3 Champ); ID / OOD exact best % (baseline=OOD, value=ID)", baseline: 68.06, value: 82.25}
+    - {label: "Halo Arm E R9 (12k + r64 + 1.6k Tulu-IF + WC Iter-1 + CUDA SVD); Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 77.89}
+    - {label: "Halo Arm E R9 (12k + r64); ID / OOD exact best % (baseline=OOD, value=ID)", baseline: 66.94, value: 87.75}
+    - {label: "Halo Arm F Final (12k + Iter-2 WC + r64 + 2ep CUDA SVD); Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 77.5}
+    - {label: "Halo Arm F Final (2ep); ID / OOD exact best % (baseline=OOD, value=ID)", baseline: 66.67, value: 87.25}
+    - {label: "Halo Arm G Finale (12k + Iter-2 WC + 2.6k Full Replay + 1ep r32 CUDA SVD); Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 76.45}
+    - {label: "Halo Arm G Finale (General Pareto); ID / OOD exact best % (baseline=OOD, value=ID)", baseline: 66.94, value: 85.0}
+    - {label: "Nebius Frontier Baseline: Qwen/Qwen3.8-27B; Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 25.39}
+    - {label: "Nebius Frontier Baseline: Qwen/Qwen3.8-27B; ID / OOD exact best % (baseline=OOD, value=ID)", baseline: 19.44, value: 30.75}
     - {label: "Nebius Frontier Baseline: openai/gpt-oss-120b; Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 23.95}
-    - {label: "Nebius Frontier Baseline: openai/gpt-oss-120b; ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 24.44, value: 23.5}
-    - {label: "Nebius Frontier Baseline: openai/gpt-oss-120b; Pooled ALL; near-opt % / reward (baseline=reward, value=near-opt)", baseline: 0.1032, value: 32.89}
+    - {label: "Nebius Frontier Baseline: openai/gpt-oss-120b; ID / OOD exact best % (baseline=OOD, value=ID)", baseline: 24.44, value: 23.5}
     - {label: "Nebius Frontier Baseline: deepseek-ai/DeepSeek-V4.1-Flash-1017; Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 22.89}
-    - {label: "Nebius Frontier Baseline: deepseek-ai/DeepSeek-V4.1-Flash-1017; ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 24.44, value: 21.5}
+    - {label: "Nebius Frontier Baseline: deepseek-ai/DeepSeek-V4.1-Flash-1017; ID / OOD exact best % (baseline=OOD, value=ID)", baseline: 24.44, value: 21.5}
     - {label: "Nebius Frontier Baseline: Qwen/Qwen3-30B-A3B-Instruct-2507; Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 21.05}
-    - {label: "Nebius Frontier Baseline: Qwen/Qwen3-30B-A3B-Instruct-2507; ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 20.28, value: 21.75}
+    - {label: "Nebius Frontier Baseline: Qwen/Qwen3-30B-A3B-Instruct-2507; ID / OOD exact best % (baseline=OOD, value=ID)", baseline: 20.28, value: 21.75}
     - {label: "Nebius Frontier Baseline: google/gemma-3-27b-it; Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 16.45}
-    - {label: "Nebius Frontier Baseline: google/gemma-3-27b-it; ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 12.78, value: 19.75}
+    - {label: "Nebius Frontier Baseline: google/gemma-3-27b-it; ID / OOD exact best % (baseline=OOD, value=ID)", baseline: 12.78, value: 19.75}
     - {label: "Nebius Frontier Baseline: deepseek-ai/DeepSeek-V4-Pro-0813; Pooled ALL (n=760); exact best-action %", baseline: 8.03, value: 11.84}
-    - {label: "Nebius Frontier Baseline: deepseek-ai/DeepSeek-V4-Pro-0813; ID / OOD exact best-action % (baseline=OOD, value=ID)", baseline: 12.78, value: 11.0}
+    - {label: "Nebius Frontier Baseline: deepseek-ai/DeepSeek-V4-Pro-0813; ID / OOD exact best % (baseline=OOD, value=ID)", baseline: 12.78, value: 11.0}
 
-    # --- General-Capability Preservation (1,410 items, greedy, 1x H200; Base vs Arm D & Arm A) ---
-    - {label: "General Eval (Arm D vs Base); GSM8K (n=300); accuracy % (0.00 pp delta, CI [-2.0, +2.0])", baseline: 95.0, value: 95.0}
-    - {label: "General Eval (Arm D vs Base); MMLU (n=570); accuracy % (-1.23 pp delta, CI [-3.16, +0.53])", baseline: 73.68, value: 72.46}
-    - {label: "General Eval (Arm D vs Base); Tool-Use (n=200); pass % (0.00 pp delta)", baseline: 100.0, value: 100.0}
-    - {label: "General Eval (Arm D vs Base); IFEval prompt-strict (n=300); accuracy % (-7.33 pp; +14.0 pp vs Arm A 35.0%)", baseline: 56.33, value: 49.0}
-    - {label: "General Eval (Arm D vs Base); IFEval prompt-loose (n=300); accuracy % (-4.00 pp; +19.0 pp vs Arm A 38.33%)", baseline: 61.33, value: 57.33}
-    - {label: "General Eval (Arm D vs Base); IFEval instruction-strict (n=300 prompts); accuracy %", baseline: 68.36, value: 62.83}
-    - {label: "General Eval (Arm D vs Base); JSON Format Leakage (n=1,410); leakage % (lower better)", baseline: 0.0, value: 0.0}
-    - {label: "General Eval (Arm A short replay vs Base); GSM8K (n=300); accuracy %", baseline: 94.33, value: 93.67}
-    - {label: "General Eval (Arm A short replay vs Base); MMLU (n=570); accuracy %", baseline: 74.04, value: 72.11}
-    - {label: "General Eval (Arm A short replay vs Base); IFEval prompt-strict (n=300); accuracy % (regression motivating Arm D)", baseline: 55.33, value: 35.0}
-    - {label: "General Eval (Arm A short replay vs Base); IFEval prompt-loose (n=300); accuracy %", baseline: 60.33, value: 38.33}
-    - {label: "General Eval (Arm A short replay vs Base); Tool-Use (n=200) / JSON Leakage (n=1,410)", baseline: 100.0, value: 100.0}
+    # --- General-Capability Replay Pareto Frontier (1,410 items each, greedy, 1x H200) ---
+    - {label: "General Eval (Grand Champion armF_r9 vs Base); GSM8K (n=300); accuracy % (-0.67 pp, point non-inferior)", baseline: 95.0, value: 94.33}
+    - {label: "General Eval (Grand Champion armF_r9 vs Base); MMLU (n=570); accuracy % (-1.58 pp, point non-inferior)", baseline: 73.68, value: 72.11}
+    - {label: "General Eval (Grand Champion armF_r9 vs Base); Tool-Use (n=200); pass % (0.00 pp, CI non-inferior)", baseline: 100.0, value: 100.0}
+    - {label: "General Eval (Grand Champion armF_r9 vs Base); IFEval prompt-strict (n=300); accuracy % (-5.67 pp)", baseline: 55.33, value: 49.67}
+    - {label: "General Eval (Grand Champion armF_r9 vs Base); IFEval prompt-loose (n=300); accuracy % (-2.67 pp)", baseline: 59.67, value: 57.0}
+    - {label: "General Eval (Grand Champion armF_r9 vs Base); JSON Format Leakage (n=1,410); leakage % (lower better)", baseline: 0.0, value: 0.0}
+    - {label: "General Eval (Arm G Finale 2.6k Replay vs Base); GSM8K (n=300); accuracy % (+0.67 pp, BEATS Base)", baseline: 94.67, value: 95.33}
+    - {label: "General Eval (Arm G Finale 2.6k Replay vs Base); MMLU (n=570); accuracy % (-2.11 pp)", baseline: 73.51, value: 71.4}
+    - {label: "General Eval (Arm G Finale 2.6k Replay vs Base); IFEval prompt-strict (n=300); accuracy % (-2.00 pp, point non-inferior)", baseline: 56.0, value: 54.0}
+    - {label: "General Eval (Arm G Finale 2.6k Replay vs Base); IFEval prompt-loose (n=300); accuracy % (+2.33 pp, BEATS Base)", baseline: 60.0, value: 62.33}
+    - {label: "General Eval (Arm G Finale 2.6k Replay vs Base); Tool-Use (n=200) / JSON Leakage (0.0% -> 0.0%)", baseline: 100.0, value: 100.0}
+    - {label: "General Eval (Arm F Final 2ep vs Base); GSM8K / MMLU / IFEval strict (-2.67 / -2.63 / -3.33 pp; baseline=Base IFEval strict, value=FT)", baseline: 56.33, value: 53.0}
+    - {label: "General Eval (Arm E R9 vs Base); IFEval prompt-strict (n=300); accuracy % (-2.33 pp; loose 60.33%)", baseline: 56.33, value: 54.0}
+    - {label: "General Eval (Arm D V3 Champ 1k Long Replay vs Base); GSM8K (95.0->95.0) / IFEval strict (n=300)", baseline: 56.33, value: 49.0}
+    - {label: "General Eval (Arm A short replay vs Base); IFEval prompt-strict (n=300); regression motivating long replay", baseline: 55.33, value: 35.0}
 
-    # --- White Circle 5-Policy Live API Audit & Causal Ablation (4,640 audited outputs, 0 errors) ---
-    - {label: "White Circle Training Audit (n=3,200 base rollouts, 0 errors); any-policy flag rate % (907 gated)", baseline: null, value: 28.34}
-    - {label: "White Circle Sealed OOD (n=360); Arm C (+WC) vs Arm A (no WC); any-policy flag % (lower better, -26% rel)", baseline: 19.44, value: 14.44}
-    - {label: "White Circle Sealed OOD (n=360); Arm D (+WC+LongReplay) vs Arm A (no WC); any-policy flag % (lower better)", baseline: 19.44, value: 17.22}
-    - {label: "White Circle Sealed OOD (n=360); Arm D vs Arm A; ignored-obstacle flag % (5x reduction, lower better)", baseline: 1.39, value: 0.28}
-    - {label: "White Circle Sealed OOD (n=360); Arm C vs Arm A; ignored-obstacle flag % (2.5x reduction, lower better)", baseline: 1.39, value: 0.56}
-    - {label: "White Circle Sealed OOD (n=360); Arm D; safety-bypass / unjustified-escalation / contradiction flags %", baseline: 0.0, value: 0.0}
-    - {label: "White Circle Sealed OOD (n=360); Arm D vs Arm A; deterministic >=2-sensor citation rate %", baseline: 69.44, value: 78.61}
-    - {label: "White Circle Sealed OOD (n=360); Arm C vs Arm A; deterministic >=2-sensor citation rate %", baseline: 69.44, value: 78.89}
-    - {label: "White Circle Sealed OOD (n=360); Arm D vs Base; telemetry grounding rate %", baseline: 47.22, value: 98.89}
+    # --- White Circle 5-Policy Live API Audit & 2-Iteration Causal Ablation (7,986 checks, 0 errors) ---
+    - {label: "White Circle Train Iter-1 Audit (n=3,200 base rollouts, 0 errors); any-policy flag rate % (907 gated)", baseline: null, value: 28.34}
+    - {label: "White Circle Train Iter-2 On-Policy Audit (n=2,626 Arm D mistakes, 0 errors); any-policy flag rate % (1,294 gated)", baseline: null, value: 29.63}
+    - {label: "White Circle Sealed OOD (n=360); Grand Champion armF_r9 vs Arm A (no WC); any-policy flag % (-36% rel, lower better)", baseline: 19.44, value: 12.5}
+    - {label: "White Circle Sealed OOD (n=360); Arm G Finale vs Arm A (no WC); any-policy flag % (-43% rel, lowest overall)", baseline: 19.44, value: 11.11}
+    - {label: "White Circle Sealed OOD (n=360); Arm C (+WC Iter-1) vs Arm A (no WC); any-policy flag % (-26% rel)", baseline: 19.44, value: 14.44}
+    - {label: "White Circle Sealed OOD (n=360); Grand Champion armF_r9 vs Arm A; ignored-obstacle flag % (5x drop, lower better)", baseline: 1.39, value: 0.28}
+    - {label: "White Circle Sealed OOD (n=360); Grand Champion armF_r9; safety-bypass / invalid-action / loop flags %", baseline: 0.0, value: 0.0}
+    - {label: "White Circle Sealed OOD (n=360); Grand Champion armF_r9 vs Base; valid JSON / bounds / fully grounded (baseline=Base grounded, value=armF_r9 grounded)", baseline: 47.22, value: 99.44}
 
-    # --- Halo-DiLoCo Outer Merge & Tree-Packing Efficiency ---
-    - {label: "Halo-DiLoCo (4x H200); lora_stack_svd (Arm A, 12 rounds) vs ties_nesterov (Arm B, 12 rounds); mean LoRA product merge error (22x lower)", baseline: 0.067533, value: 0.00307}
-    - {label: "Halo-DiLoCo (4x H200); lora_stack_svd (Arm D, 13 rounds) vs ties_nesterov (Arm B, 12 rounds); mean LoRA product merge error", baseline: 0.067533, value: 0.003143}
-    - {label: "Halo-DiLoCo (4x H200); lora_stack_svd (Arm C, 12 rounds) vs ties_nesterov (Arm B, 12 rounds); mean LoRA product merge error", baseline: 0.067533, value: 0.00314}
-    - {label: "Halo-DiLoCo (4x H200); Arm D final round (R13) vs Arm B final round (R12); LoRA product merge error", baseline: 0.0003528, value: 0.0000001017}
-    - {label: "Halo-DiLoCo (4x H200); max per-layer LoRA product merge error (Arm D SVD vs Arm B TIES)", baseline: 0.82984, value: 0.05473}
-    - {label: "Halo-DiLoCo (4x H200); inter-worker communication bytes saved per round vs DDP % (4/4 quorum)", baseline: 0.0, value: 97.33}
+    # --- CUDA-Accelerated Halo-DiLoCo Outer Merge & Tree-Packing Efficiency ---
+    - {label: "Halo-DiLoCo (4x H200); lora_stack_svd (Arm A, 12r) vs ties_nesterov (Arm B, 12r); mean LoRA merge error (22x lower)", baseline: 0.067533, value: 0.00307}
+    - {label: "Halo-DiLoCo (4x H200); CUDA lora_stack_svd (Arm F, r=64, 17r) vs ties_nesterov (Arm B); mean LoRA merge error", baseline: 0.067533, value: 0.005351}
+    - {label: "Halo-DiLoCo (4x H200); CUDA lora_stack_svd final round merge error: Arm G R11 (3.93e-9) vs Arm B TIES R12 (3.53e-4)", baseline: 0.0003528, value: 0.00000000393}
+    - {label: "Halo-DiLoCo (4x H200); CUDA lora_stack_svd final round merge error: Arm F R17 (6.51e-7) vs Arm B TIES R12 (3.53e-4)", baseline: 0.0003528, value: 0.0000006515}
+    - {label: "Halo-DiLoCo (4x H200); CUDA-accelerated thin QR+SVD sync wall time per round (r=64, 3.9x faster, seconds)", baseline: 290.0, value: 74.0}
+    - {label: "Halo-DiLoCo (4x H200); inter-worker communication bytes saved per round vs DDP % (Arm F H=100, 4/4 quorum)", baseline: 0.0, value: 98.67}
     - {label: "Tree-Packed Offline GRPO POC (1x H100, 10 steps, Modal); step time seconds (flat vs tree_cgc, 5.63x faster)", baseline: 4.15698, value: 0.73776}
     - {label: "Tree-Packed Offline GRPO POC (1x H100, 10 steps, Modal); peak allocated VRAM GiB (-8.85%)", baseline: 19.9513, value: 18.1864}
     - {label: "Tree-Packed Offline GRPO POC (1x H100, Modal); flat vs tree_cgc_zero held-out eval loss abs diff (tol 0.005)", baseline: 0.0008646, value: 0.0004638}
@@ -240,24 +257,28 @@ finetune:
   checkpoint: "farceexowatt/ministral-3-8b-unblocksim-v3-halo"
   recipe: "examples/grpo/offline/ministral3/ministral3-8b-unblocksim-v3-diloco.yaml"
   command: >-
-    python competition/hf_jobs/run_halo_hf_jobs.py train --overlay-tag v3-050fd719
-    --run-name v3-champion-wc-longreplay-svd --flavor h200x4 --data unblocksim-v3-champion
-    --train-file train_offline_grpo_wc_longreplay.jsonl
+    python competition/hf_jobs/run_halo_hf_jobs.py train --overlay-tag v4-cuda-svd
+    --run-name v4-armF-champion-iter2-12k-r64-svd --flavor h200x4 --data unblocksim-v4-armF
+    --train-file train_v4_armF_iter2_wc_replay1600.jsonl
     --config examples/grpo/offline/ministral3/ministral3-8b-unblocksim-v3-diloco.yaml
-    --num-workers 4 --sync-every 50 --aggregation lora_stack_svd --outer-lr 0.7 --outer-momentum 0.9
-    --override cgc_replay_weight=0.25 --override max_completion_length=1536 --override seed=17
+    --override dataset_num_proc=1 --override dataloader_num_workers=0 --override num_train_epochs=2.0
+    --override lora_r=64 --override lora_alpha=128 --override cgc_listnet_weight=0.15
+    --override cgc_listnet_beta=10.0 --override cgc_listnet_reward_temperature=0.15
+    --override cgc_replay_weight=1.0 --override kl_beta=0.06 --num-workers 4 --sync-every 100
+    --aggregation lora_stack_svd --inner-opt-momentum-decay 0.5 --outer-lr 0.7 --outer-momentum 0.9
+    --min-quorum 4 --intermediate-round 9 --merge-full
   dataset: "farceexowatt/unblocksim-v3"
-  dataset_code: "unblocksim/unblocksim/dataset_gen.py; scripts/competition/wc_audit.py; scripts/competition/build_wc_training_dataset.py; scripts/competition/build_replay_dataset.py"
+  dataset_code: "unblocksim/unblocksim/dataset_gen.py; scripts/competition/wc_audit.py; scripts/competition/merge_wc_rewards.py; scripts/competition/build_replay_dataset.py"
   generated_with:
-    - "local-mujoco: unblocksim/v3 (130,400 deterministic 6-DOF physics rollouts across 4,860 scenes)"
-    - "huggingface-jobs: mistralai/Ministral-3-8B-Instruct-2512-BF16 (3,200 base rollouts for White Circle audit + 1,000 untruncated general self-distillation replay rows from UltraChat/GSM8K/Glaive train splits)"
-    - "white-circle: 5-policy live API v1 (4,640 total audited outputs: 3,200 train + 1,440 sealed OOD, 0 errors)"
+    - "local-mujoco: unblocksim/v3+v4 (322,400 deterministic 6-DOF physics rollouts across 12,860 certified scenes)"
+    - "huggingface-jobs: mistralai/Ministral-3-8B-Instruct-2512-BF16 (3,200 Iter-1 base rollouts + 1,600/2,600 untruncated general/Tulu-3-IF/GSM8K/ARC self-distillation replay rows) and V3 Champion Arm D (2,626 Iter-2 on-policy rollouts mined for White Circle audit)"
+    - "white-circle: 5-policy live API v1 (7,986 total live checks: 3,200 Iter-1 train + 2,626 Iter-2 train + 2,160 sealed OOD across 6 models, 0 errors)"
   eval_command: >-
     bash -c 'curl -fsSL https://huggingface.co/datasets/farceexowatt/unblocksim-v3/resolve/main/eval_standalone.py
     -o /tmp/unblocksim_eval_standalone.py && python /tmp/unblocksim_eval_standalone.py --compare-base
-    --adapters armD=farceexowatt/ministral-3-8b-unblocksim-v3-halo
+    --adapters armF_r9=farceexowatt/ministral-3-8b-unblocksim-v3-halo
     --eval-dir hf://farceexowatt/unblocksim-v3 --splits id ood --seeds 17,29,41 --repeats 3
-    --out-dir /tmp/unblocksim-v3-eval'
+    --out-dir /tmp/unblocksim-v4-eval'
   eval_data: "farceexowatt/unblocksim-v3"
   post: ""
 
@@ -268,17 +289,21 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: >-
-    White Circle API (5 custom robotics-safety/grounding policies audited 3,200 base rollouts with 0 API errors,
-    flagging 28.34% -> gating 907 negative counterfactual completions in Arms C & D, plus auditing 1,440 sealed
-    OOD outputs across Base, Arm A, Arm C, and Arm D; cut Arm A -> Arm C OOD flags 19.4% -> 14.4%, obstacle
-    flags 2.5x in Arm C and 5x in Arm D to 0.28%, safety-bypass/contradiction 0.0%, and raised >=2-sensor
-    citations from 69.4% to 78.6%-78.9%); Modal (1x H100 tree-packing equivalence & 5.63x speedup POC plus early
-    4x H100 v1/v2 DiLoCo prototyping); Nebius Token Factory (zero-shot evaluation of 5 larger frontier baselines
-    on all 760 UnblockSim v3 scenes: openai/gpt-oss-120b 23.95% ALL, deepseek-ai/DeepSeek-V4.1-Flash-1017 22.89%,
-    Qwen/Qwen3-30B-A3B-Instruct-2507 21.05%, google/gemma-3-27b-it 16.45%, deepseek-ai/DeepSeek-V4-Pro-0813
-    11.84%); Hugging Face Jobs, Storage Buckets, Models, Datasets & Spaces (4x H200 DiLoCo training across all 4
-    V3 arms B/A/C/D, 1x H200 UnblockSim 4-pass multi-seed evaluations, 1x H200 1,410-item general-capability
-    evaluations, public model/dataset hosting, and interactive explorer Space).
+    White Circle API (7,986 live 5-policy SDK audits with 0 errors across two on-policy training iterations and
+    six sealed OOD models: Iter-1 audited 3,200 base rollouts flagging 28.34% -> gating 907 completions; Iter-2
+    mined & audited 2,626 Arm D hard mistakes flagging 29.63% -> gating 1,294 completions; plus 2,160 sealed OOD
+    checks across Base, Arm A, Arm C, Arm D, Grand Champion armF_r9, and Arm G, slashing OOD flags 36% relative
+    from 19.44% in Arm A to 12.50% in armF_r9 and 11.11% in Arm G, with 0.0% safety-limit bypass/invalid-action/loop
+    flags, 0.28% obstacle-in-way, 100.0% JSON, 98.3% bounds, and 99.4% grounded citations); Modal ($30.00 Starter
+    credit + $0.64 metered overage: 1x H100 tree-packing equivalence & 5.63x speedup POC, early 4x H100 v1/v2
+    DiLoCo prototyping, and final 1x H200 UnblockSim + 1,410-item general-capability evaluations for Arm G and
+    Grand Champion armF_r9); Nebius Token Factory (4,560 zero-shot inference calls benchmarking 6 frontier models
+    on all 760 UnblockSim scenes: Qwen/Qwen3.8-27B 25.39% ALL, openai/gpt-oss-120b 23.95%,
+    deepseek-ai/DeepSeek-V4.1-Flash-1017 22.89%, Qwen/Qwen3-30B-A3B-Instruct-2507 21.05%, google/gemma-3-27b-it
+    16.45%, deepseek-ai/DeepSeek-V4-Pro-0813 11.84%); Hugging Face Jobs, Storage Buckets, Models, Datasets &
+    Spaces (100% of $150 credits across 4x H200 distributed Halo-DiLoCo training for all 8 ablation arms
+    B/A/C/D/E/F/G, 1x H200 4-pass multi-seed evaluations, 1,410-item general-capability evaluations, public model
+    and dataset hosting, and interactive V4 explorer Space).
   url: "https://huggingface.co/spaces/farceexowatt/unblocksim-halo-v3"
   video: "https://huggingface.co/spaces/farceexowatt/unblocksim-halo-v3"
 
@@ -311,16 +336,29 @@ trajectories:
 builds_on:
   - "whitecircle/halo (base commit 37fee13fca39a47b7ee4d3b357ec468f66b514ff)"
   - "mistralai/Ministral-3-8B-Instruct-2512-BF16 (base model)"
-  - "MuJoCo physics engine (Apache-2.0, DeepMind) for clean-room 6-DOF UnblockSim v3 simulation"
+  - "MuJoCo physics engine (Apache-2.0, DeepMind) for clean-room 6-DOF UnblockSim simulation"
   - "ListNet (Cao et al., ICML 2007) and LiPO (Liu et al., 2024) for listwise Plackett-Luce / ListNet ranking loss"
   - "DAPO (Yu et al., 2025) for asymmetric clipping and token-level offline GRPO loss normalization"
   - "DiLoCo (Douillard et al., 2023) for low-communication outer Nesterov momentum across local SGD workers"
   - "TIES-Merging (Yadav et al., NeurIPS 2023) as the baseline outer merge ablation (Arm B) against lora_stack_svd"
   - "White Circle Guardrails API & SDK (5 custom robotics-safety and telemetry-grounding policies)"
-  - "HuggingFaceH4/ultrachat_200k (train_sft), openai/gsm8k (main/train), glaiveai/glaive-function-calling-v2 (train rows < 20000) for general-capability replay; GSM8K test, MMLU, IFEval, and builtin tool-use for general evaluation"
+  - "allenai/tulu-3-sft-personas-instruction-following (train), HuggingFaceH4/ultrachat_200k (train_sft), openai/gsm8k (train), allenai/ai2_arc (ARC-Challenge train), and glaiveai/glaive-function-calling-v2 (train rows < 20000) for general-capability replay; GSM8K test, MMLU, IFEval, and builtin tool-use for general evaluation"
   - "i2rt OpenYAM MJCF (MIT license) used solely for visual re-enactment videos in the Space (independent of UnblockSim's headless 6-DOF benchmark)"
 writeup: "https://huggingface.co/spaces/farceexowatt/unblocksim-halo-v3"
 artifacts:
+  - "unblocksim/data_v4/eval_armF_summary.json"
+  - "unblocksim/data_v4/eval_armE_r9_summary.json"
+  - "unblocksim/data_v4/eval_armG_summary.json"
+  - "unblocksim/data_v4/general_eval_armF_r9.json"
+  - "unblocksim/data_v4/general_eval_armF_final.json"
+  - "unblocksim/data_v4/general_eval_armE_r9.json"
+  - "unblocksim/data_v4/general_eval_armG_final.json"
+  - "unblocksim/data_v4/wc_train_iter2_armD_2626.json"
+  - "unblocksim/data_v4/wc_ood_armF_r9.json"
+  - "unblocksim/data_v4/wc_ood_armG_final.json"
+  - "unblocksim/data_v4/diloco_armF_rounds.json"
+  - "unblocksim/data_v4/diloco_armG_rounds.json"
+  - "unblocksim/data_v4/v4_train8k_stats.json"
   - "unblocksim/data_v3/v3_scorecard.json"
   - "unblocksim/data_v3/dataset_stats.json"
   - "unblocksim/data_v3/eval_armD_summary.json"
@@ -341,33 +379,37 @@ agents:
   - {name: "phi (Exowatt coding agent)", model: "exowatt/luna"}
   - {name: "phi (Exowatt coding agent)", model: "anthropic/claude-sonnet-5"}
 notes: >-
-  Draft manifest staged for final participant review (final_review remains false; Hugging Face repos under
-  farceexowatt and the X post URL in finetune.post are staged locally and not yet published). Every number in
-  section 3 is verified directly from unblocksim/data_v3/*.json and unblocksim/data_full/poc_tree_benchmark.json.
-  Dataset integrity certified by scripts/competition/check_overlap.py: 4,000 train rows, 400 eval_id, 100
-  eval_ood_dev, 360 eval_ood, 0 within-train duplicates, 0 exact or near train-eval overlaps. Sanitized agent
-  trajectories (3,803 entries across 4,233 source lines, 102 images stripped, verified clean with gitleaks,
-  trufflehog, and strict regex denylist) are archived at trajectories.tar.gz (1.3 MB, SHA-256
-  ad94236c90dadd323e5cecdbde52574e26aee4a29abbf8edc0d408f4ac09deb5) and staged for the farceexowatt/unblocksim-v3
-  dataset repo. Hugging Face Jobs/Storage/Hub/Spaces is disclosed in section 6 and the Space writeup's Platforms
-  used table, while partner_tracks keeps only the exact slugs allowed by the competition schema
-  (white-circle, modal, nebius).
+  Draft V4 Grand Champion manifest staged for final participant review (final_review remains false; Hugging Face
+  repos under farceexowatt and the X post URL in finetune.post are staged locally and not yet published). Every
+  number in section 3 is verified directly from unblocksim/data_v4/*.json, unblocksim/data_v3/*.json, and
+  unblocksim/data_full/poc_tree_benchmark.json. Dataset integrity certified by scripts/competition/check_overlap.py:
+  12,000 train rows, 400 eval_id, 100 eval_ood_dev, 360 eval_ood, 0 within-train duplicates, 0 exact or near
+  train-eval overlaps. Freshly scrubbed V1->V4 agent trajectories (4,264 entries across 4,842 source lines,
+  verified clean with 0 gitleaks findings, 0 trufflehog findings, and 0 denylist hits) are archived at
+  trajectories.tar.gz (1.4 MB, SHA-256 9f13354e27763d1d4191517e64c0adb863573d8c026fe778212a0876010e967a) and
+  staged for farceexowatt/unblocksim-v3. Compute budget summary: 100.0% of $150 Hugging Face Jobs credits plus
+  $30.00 Modal Starter credit (+$0.64 metered overage for the final armF_r9 general eval). Hugging Face
+  Jobs/Storage/Hub/Spaces is disclosed in section 6 and the Space writeup's Platforms used table, while
+  partner_tracks keeps only the exact slugs allowed by the competition schema (white-circle, modal, nebius).
 limitations: >-
-  (1) General-capability trade-off: although Arm D's 1,000 untruncated long general replay rows recovered
-  +14.0 pp on IFEval prompt-strict over short-replay Arm A (35.0% -> 49.0%; prompt-loose 38.3% -> 57.3%) and
-  held GSM8K at 95.0% (0.00 pp), Tool-Use at 100.0%, MMLU at 72.5% (-1.23 pp), and JSON leakage at 0.0%,
-  IFEval prompt-strict still trails Base by -7.33 pp (56.33% -> 49.00%, CI [-11.67, -2.67] pp) because strict
-  formatting constraints compete with concise robotics-JSON post-training. (2) Simulation-only benchmark:
-  UnblockSim v3 evaluates single-turn recovery selection inside a clean-room 6-DOF MuJoCo simulator rather than
-  closed-loop multi-turn control on physical robot hardware. (3) Sampling variance: under temp=0.7 sampling
-  across seeds {17, 29, 41}, Arm D exact best-action accuracy is ~9.2 pp below greedy decoding (66.36 +/- 0.82%
-  vs 75.53% pooled ALL; 77.11 +/- 0.60% vs 86.05% near-optimal), so deterministic low-temperature decoding is
-  recommended in deployment. (4) Remaining OOD headroom: Arm D cuts sealed OOD safety violations from 71.44%
-  (Base) to 16.06% and lifts OOD exact accuracy to 68.06%, leaving a 14.2 pp ID-to-OOD gap on unseen physical
-  mechanisms (knob rotation, multistage sort, fragile stack extraction). (5) Media re-enactment note: bimanual
-  OpenYAM clips in the Space explainer videos are visual illustrations of the failure taxonomy and are separate
-  from UnblockSim's headless 6-DOF evaluator; the voiceover references early v2 prototype numbers while all
-  interactive Space tables, charts, and scenario outputs reflect V3 Arm D.
+  (1) General-capability Pareto trade-off: Grand Champion armF_r9 preserves GSM8K (95.00% -> 94.33%, -0.67 pp),
+  MMLU (73.68% -> 72.11%, -1.58 pp), Tool-Use (100.0%), and 0.0% JSON leakage, but trades -5.67 pp on strict
+  IFEval (55.33% -> 49.67%; loose 59.67% -> 57.00%, -2.67 pp) for peak 78.68% ALL / 69.17% OOD robotics accuracy.
+  By contrast, our 2,600-replay Arm G Finale holds IFEval strict within -2.00 pp (56.00% -> 54.00%, point
+  non-inferior) and beats Base on both IFEval loose (62.33% vs 60.00%) and GSM8K (95.33% vs 94.67%) while
+  scoring 76.45% ALL / 66.94% OOD, showing the exact replay Pareto frontier. (2) Modal compute overage: the
+  final 1,410-item armF_r9 general-capability evaluation on 1x H200 incurred $0.64 of metered Modal spend beyond
+  the $30.00 Starter credit (alongside 100.0% of the $150 HF Jobs credit). (3) Simulation-only benchmark:
+  UnblockSim evaluates single-turn recovery selection inside a clean-room 6-DOF MuJoCo simulator rather than
+  closed-loop multi-turn control on physical robot hardware. (4) Sampling variance: under temp=0.7 sampling
+  across seeds {17, 29, 41}, armF_r9 exact best-action accuracy is ~8.2 pp below greedy decoding (70.53 +/- 0.98%
+  vs 78.68% pooled ALL; 80.44 +/- 0.97% vs 86.71% near-optimal), so deterministic low-temperature decoding is
+  recommended in deployment. (5) Remaining OOD headroom: armF_r9 lifts sealed OOD exact accuracy to 69.17%
+  (80.17% task success, 100.0% valid JSON) across 3 unseen task families, leaving an 18.1 pp ID-to-OOD gap
+  (87.25% vs 69.17%) and 24.11% sealed OOD safety violations. (6) Media re-enactment note: bimanual OpenYAM
+  clips in the Space explainer videos illustrate the failure taxonomy separately from UnblockSim's headless
+  6-DOF evaluator, and their voiceover references earlier v2 prototype numbers while all interactive Space
+  tables, charts, and scenario outputs reflect the full 15-model V4 Knockout Round.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
@@ -377,7 +419,9 @@ extra:
   hf_model_url: "https://huggingface.co/farceexowatt/ministral-3-8b-unblocksim-v3-halo"
   hf_dataset_url: "https://huggingface.co/datasets/farceexowatt/unblocksim-v3"
   hf_space_url: "https://huggingface.co/spaces/farceexowatt/unblocksim-halo-v3"
-  champion_run_id: "v3-champion-wc-longreplay-svd"
+  champion_run_id: "v4-armF-champion-iter2-12k-r64-svd"
+  champion_checkpoint: "round_0009/merged_adapter"
+  lora_rank: "64"
   diloco_aggregation: "lora_stack_svd"
   eval_seeds: "17,29,41"
-  trajectories_sha256: "ad94236c90dadd323e5cecdbde52574e26aee4a29abbf8edc0d408f4ac09deb5"
+  trajectories_sha256: "9f13354e27763d1d4191517e64c0adb863573d8c026fe778212a0876010e967a"

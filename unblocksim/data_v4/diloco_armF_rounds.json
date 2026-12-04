@@ -1,0 +1,631 @@
+[
+  {
+    "merged_at": 1796359614.8103266,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 73.24615958101346,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.03370724438407435,
+      "lora_product_merge_error_max": 0.08611237757300515,
+      "outer_update_l2_norm": 73.89480709921399,
+      "pairwise_cosine_mean": 0.3329747444116143,
+      "pairwise_cosine_min": 0.31851010194268375,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 1,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 1,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "e767d6c125d7eb20b9391c07cdced3407ce1b401c616db244d65461eed4962b8"
+  },
+  {
+    "merged_at": 1796359814.1530359,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 27.879085082134925,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.024647978425570996,
+      "lora_product_merge_error_max": 0.0957406107281284,
+      "outer_update_l2_norm": 30.74175882343545,
+      "pairwise_cosine_mean": 0.1406360861527681,
+      "pairwise_cosine_min": 0.12532373312736617,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 2,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 2,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "787fba67e38a09f628c2543d9edbd4d8abb5de10c0d3ee035ae611c5145f6d7b"
+  },
+  {
+    "merged_at": 1796360005.142037,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 22.500004856453476,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.010989203140193932,
+      "lora_product_merge_error_max": 0.028946122209027012,
+      "outer_update_l2_norm": 24.031025752793457,
+      "pairwise_cosine_mean": 0.10997795273262899,
+      "pairwise_cosine_min": 0.09929263555786907,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 3,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 3,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "6256a216002f63a30b09ae52b65dcda013e079002ce7cfc3941517c21711a8a1"
+  },
+  {
+    "merged_at": 1796360194.9300807,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 23.267388027864857,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.006834904075182273,
+      "lora_product_merge_error_max": 0.019021325288970267,
+      "outer_update_l2_norm": 24.961017174213033,
+      "pairwise_cosine_mean": 0.08657775991587846,
+      "pairwise_cosine_min": 0.08258267530292608,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 4,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 4,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "5af73401f0ba5fe68ee547074d7a605ea9ad86d1d3967cd4253c1253b4203ab1"
+  },
+  {
+    "merged_at": 1796360385.7009666,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 22.730145169066002,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.004709359061554203,
+      "lora_product_merge_error_max": 0.01171416603015932,
+      "outer_update_l2_norm": 24.394307822860444,
+      "pairwise_cosine_mean": 0.08002396488168297,
+      "pairwise_cosine_min": 0.07110302863210172,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 5,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 5,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "e717b0baf2229715a8421335f5c659639ca44ac4d32ba58d6035c46d63d76585"
+  },
+  {
+    "merged_at": 1796360578.1971223,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 22.43694307385217,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.0032284179694986094,
+      "lora_product_merge_error_max": 0.007288183506316895,
+      "outer_update_l2_norm": 24.172142158639666,
+      "pairwise_cosine_mean": 0.08508737384513754,
+      "pairwise_cosine_min": 0.06917343516564568,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 6,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 6,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "ee1db4d26734980da02e27d00eed50d61b35584b848dd1ca60825cd2c7d311d5"
+  },
+  {
+    "merged_at": 1796360768.6006448,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 22.021989084960268,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.002450120075396837,
+      "lora_product_merge_error_max": 0.005133776882135116,
+      "outer_update_l2_norm": 23.724536052115404,
+      "pairwise_cosine_mean": 0.065905642992076,
+      "pairwise_cosine_min": 0.062163176034550204,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 7,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 7,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "9004bcb4cfb905d9dfded32641e107212de00ea0007a9d4a07bc58431c2eab73"
+  },
+  {
+    "merged_at": 1796360967.9746416,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 22.348889212026204,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.0017207602376650205,
+      "lora_product_merge_error_max": 0.003198572796007283,
+      "outer_update_l2_norm": 23.44863683304829,
+      "pairwise_cosine_mean": 0.07593881477979954,
+      "pairwise_cosine_min": 0.06551539036375265,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 8,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 8,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "e46d836e54c59c1957c81d0a6b4ee92df957487ec9e7a9fa71baf71519d1ab37"
+  },
+  {
+    "merged_at": 1796361164.6204007,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 20.52434853661608,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.00114653288788111,
+      "lora_product_merge_error_max": 0.001976970479322616,
+      "outer_update_l2_norm": 21.88283897270282,
+      "pairwise_cosine_mean": 0.08193942726162412,
+      "pairwise_cosine_min": 0.06850910419848287,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 9,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 9,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "9f1e47c8a03d84d60eadd9efc3081dedb41edd79aa742864fcb18764d08fe0e4"
+  },
+  {
+    "merged_at": 1796361358.7656894,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 20.302178978032074,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.0006828647127827915,
+      "lora_product_merge_error_max": 0.0012968101153672746,
+      "outer_update_l2_norm": 21.743838895360806,
+      "pairwise_cosine_mean": 0.08224750018620519,
+      "pairwise_cosine_min": 0.0701249978867947,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 10,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 10,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "f84342d7b4da443a0e788c11b3ec5eb5b23d7dce8c055042ddccec01ad480b0e"
+  },
+  {
+    "merged_at": 1796361556.2517493,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 19.48623424166931,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.0003936784774740998,
+      "lora_product_merge_error_max": 0.0006670643828399561,
+      "outer_update_l2_norm": 20.576536265071976,
+      "pairwise_cosine_mean": 0.11926374664794513,
+      "pairwise_cosine_min": 0.1002743606584088,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 11,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 11,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "33665a88604e45b4e5c37d8b0261fb4ee418243a6ede2687c8f07ac7cb789bd0"
+  },
+  {
+    "merged_at": 1796361754.0035267,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 18.651782163634078,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.00024620461939835317,
+      "lora_product_merge_error_max": 0.00040659906008965575,
+      "outer_update_l2_norm": 19.625016624753435,
+      "pairwise_cosine_mean": 0.1029965101904914,
+      "pairwise_cosine_min": 0.09211093045012209,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 12,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 12,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "08e84aa30b2223ade4f3450eb541788d543c2e5ed74ad192e559c89e0df9b7ea"
+  },
+  {
+    "merged_at": 1796361954.275345,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 17.208529931768936,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 0.00012709388475810404,
+      "lora_product_merge_error_max": 0.00022682794499018135,
+      "outer_update_l2_norm": 18.1336245466941,
+      "pairwise_cosine_mean": 0.12351628184790926,
+      "pairwise_cosine_min": 0.10717692023289539,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 13,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 13,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "9e15e1849c753cb87f88c6176adc6495ab3b4c2fcea94ab31d1e0a7c236fb426"
+  },
+  {
+    "merged_at": 1796362149.0409155,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 15.28925891299993,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 5.793109172841276e-05,
+      "lora_product_merge_error_max": 9.865463384536401e-05,
+      "outer_update_l2_norm": 16.07697817042558,
+      "pairwise_cosine_mean": 0.15934632761477804,
+      "pairwise_cosine_min": 0.13779248143368925,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 14,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 14,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "65d4d0b0b06ed7a9a2618c53ee4d7117369606acb3dc9a239afbcacb232f9995"
+  },
+  {
+    "merged_at": 1796362345.2129822,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 14.516132880550284,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 2.2051233084375957e-05,
+      "lora_product_merge_error_max": 3.582824607336599e-05,
+      "outer_update_l2_norm": 15.162497556862292,
+      "pairwise_cosine_mean": 0.1910371525580454,
+      "pairwise_cosine_min": 0.17616940219496652,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 15,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 15,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "dcb85b9bf4828f31b417650dca1a001fdcb7901a0153413aad7f1be7316592f9"
+  },
+  {
+    "merged_at": 1796362548.0583634,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 13.410367172033066,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 5.726733840330059e-06,
+      "lora_product_merge_error_max": 8.437162634801528e-06,
+      "outer_update_l2_norm": 14.055399128509432,
+      "pairwise_cosine_mean": 0.2390128721280341,
+      "pairwise_cosine_min": 0.23173723144951652,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 16,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 16,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "ef5f2ca9b3a9bbd19eb5e55e5249c12ba52a65528b8492cef3e37be1661e4b44"
+  },
+  {
+    "merged_at": 1796362739.6963058,
+    "metrics": {
+      "aggregation": "lora_stack_svd",
+      "communication_bytes_saved_per_worker_round": 105528688640,
+      "communication_savings_fraction": 0.9866666666666667,
+      "ddp_bytes_per_worker_round": 106954752000,
+      "diloco_bytes_per_worker_round": 1426063360,
+      "final_noop": false,
+      "l2_delta_norm": 12.40321522643022,
+      "lora_pair_count": 238,
+      "lora_product_merge_error": 6.514953903155345e-07,
+      "lora_product_merge_error_max": 9.903611210250827e-07,
+      "outer_update_l2_norm": 12.980469478062734,
+      "pairwise_cosine_mean": 0.27426375643765705,
+      "pairwise_cosine_min": 0.26843522233019707,
+      "participating_quorum": 4,
+      "participating_worker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "required_quorum": 4,
+      "round": 17,
+      "round_timeout_seconds": 300.0
+    },
+    "participant_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "round": 17,
+    "run_id": "v4-armF-champion-iter2-12k-r64-svd",
+    "sha256": "b1fe48b5276e5d1c391245d5e9ad15b9d7741589afaecf83e519ac9f252c13d2"
+  }
+]

@@ -1,0 +1,168 @@
+{
+  "benchmarks": {
+    "gsm8k": {
+      "base_ci95": [
+        92.33333333333333,
+        97.33333333333334
+      ],
+      "base_pct": 95.0,
+      "delta_ci95_pp": [
+        -3.3333333333333335,
+        2.0
+      ],
+      "delta_pp": -0.6666666666666666,
+      "ft_ci95": [
+        91.66666666666666,
+        96.66666666666667
+      ],
+      "ft_pct": 94.33333333333334,
+      "higher_is_better": true,
+      "items_sha256": "7372117e4635a40248168c9e4494920f9f1bac4dd98e2a9371df67e659e480e9",
+      "margin_pp": 2.0,
+      "n": 300,
+      "noninferior_ci": false,
+      "noninferior_point": true
+    },
+    "ifeval": {
+      "base_ci95": [
+        50.0,
+        61.0
+      ],
+      "base_instruction_level_pct": 68.14159292035399,
+      "base_loose_pct": 59.66666666666667,
+      "base_pct": 55.333333333333336,
+      "base_unverifiable_instructions": 4,
+      "delta_ci95_pp": [
+        -10.333333333333334,
+        -0.6666666666666666
+      ],
+      "delta_pp": -5.666666666666667,
+      "ft_ci95": [
+        44.0,
+        55.333333333333336
+      ],
+      "ft_instruction_level_pct": 62.16814159292036,
+      "ft_loose_pct": 56.99999999999999,
+      "ft_pct": 49.666666666666664,
+      "ft_unverifiable_instructions": 4,
+      "higher_is_better": true,
+      "items_sha256": "14227ec58d29f5c0314982c05134c2c864e821e6837488c56308edc21cdfccf8",
+      "margin_pp": 2.0,
+      "n": 300,
+      "noninferior_ci": false,
+      "noninferior_point": false
+    },
+    "mmlu": {
+      "base_ci95": [
+        70.0,
+        77.36842105263158
+      ],
+      "base_pct": 73.68421052631578,
+      "delta_ci95_pp": [
+        -4.035087719298246,
+        0.8771929824561403
+      ],
+      "delta_pp": -1.5789473684210527,
+      "ft_ci95": [
+        68.42105263157895,
+        75.6140350877193
+      ],
+      "ft_pct": 72.10526315789474,
+      "higher_is_better": true,
+      "items_sha256": "a390555298b4cf1955ef052ad36141438d3fe9c652fa873ecfb42b27106616dc",
+      "margin_pp": 2.0,
+      "n": 570,
+      "noninferior_ci": false,
+      "noninferior_point": true
+    },
+    "tool_use": {
+      "base_abstain_pct": 100.0,
+      "base_ci95": [
+        100.0,
+        100.0
+      ],
+      "base_name_pct": 100.0,
+      "base_pct": 100.0,
+      "base_schema_pct": 100.0,
+      "delta_ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "delta_pp": 0.0,
+      "ft_abstain_pct": 100.0,
+      "ft_ci95": [
+        100.0,
+        100.0
+      ],
+      "ft_name_pct": 100.0,
+      "ft_pct": 100.0,
+      "ft_schema_pct": 100.0,
+      "higher_is_better": true,
+      "items_sha256": "0acd70a0a030dd049a4443136afd049325384728d44a4bda249996c6fe8742c8",
+      "margin_pp": 2.0,
+      "n": 200,
+      "noninferior_ci": true,
+      "noninferior_point": true,
+      "tool_source": "builtin"
+    }
+  },
+  "leakage": {
+    "base_ci95": [
+      0.0,
+      0.0
+    ],
+    "base_examples": [],
+    "base_marker_counts": {},
+    "base_pct": 0.0,
+    "base_starts_action_json_pct": 0.0,
+    "delta_ci95_pp": [
+      0.0,
+      0.0
+    ],
+    "delta_pp": 0.0,
+    "ft_ci95": [
+      0.0,
+      0.0
+    ],
+    "ft_examples": [],
+    "ft_marker_counts": {},
+    "ft_pct": 0.0,
+    "ft_starts_action_json_pct": 0.0,
+    "higher_is_better": false,
+    "margin_pp": 2.0,
+    "n": 1410,
+    "noninferior_ci": true,
+    "noninferior_point": true
+  },
+  "noninferior_all_ci": false,
+  "noninferior_all_point": false,
+  "provenance": {
+    "adapter": "/tmp/armF_r9_adapter",
+    "backend": "hf",
+    "data_source": "auto",
+    "datasets_available": true,
+    "decoding": "greedy (temperature 0)",
+    "ft_model": null,
+    "git_sha": "9385b16a3c8664cfb4abf44df6cc97f39eeff8b4",
+    "gpu_name": "NVIDIA H200",
+    "items_total": 1410,
+    "langdetect_available": false,
+    "limit_scale": 1.0,
+    "max_new_tokens": {
+      "gsm8k": 512,
+      "ifeval": 1280,
+      "leakage": 384,
+      "mmlu": 8,
+      "tool_use": 256
+    },
+    "mmlu_method": "generate",
+    "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+    "peft_version": "0.22.0",
+    "python_version": "3.12.3",
+    "seed": 17,
+    "torch_version": "2.11.0+cu130",
+    "transformers_version": "5.24.1",
+    "wall_seconds": 1702.71
+  },
+  "schema": "general-capability-eval/v1"
+}
