@@ -34,7 +34,7 @@ partner_tracks:
   - "nebius"
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Tree-Packed Offline GRPO (Tree-CGC-DAPO v4), 2-Iteration White Circle Self-Play Gating, and CUDA SVD Halo-DiLoCo for UnblockSim Robotic Recovery on Ministral-3-8B"
+title: "Exact LoRA merge for Halo-DiLoCo, tree-packed offline GRPO, a listwise objective and White Circle reward gating teach Ministral 3 8B to recover stuck robots"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
 description: >-
@@ -321,7 +321,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
+final_review: true
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -379,14 +379,15 @@ agents:
   - {name: "phi (Exowatt coding agent)", model: "exowatt/luna"}
   - {name: "phi (Exowatt coding agent)", model: "anthropic/claude-sonnet-5"}
 notes: >-
-  Draft V4 Grand Champion manifest staged for final participant review (final_review remains false; Hugging Face
-  repos under farceexowatt and the X post URL in finetune.post are staged locally and not yet published). Every
+  Final submission. Team: @astherath (lead, Felipe Arce) and @collinrijock (Collin Rijock). Model, dataset and
+  writeup Space are public under farceexowatt; the writeup is also at
+  https://farceexowatt-unblocksim-halo-v3.static.hf.space/writeup.html. Every
   number in section 3 is verified directly from unblocksim/data_v4/*.json, unblocksim/data_v3/*.json, and
   unblocksim/data_full/poc_tree_benchmark.json. Dataset integrity certified by scripts/competition/check_overlap.py:
   12,000 train rows, 400 eval_id, 100 eval_ood_dev, 360 eval_ood, 0 within-train duplicates, 0 exact or near
   train-eval overlaps. Freshly scrubbed V1->V4 agent trajectories (4,264 entries across 4,842 source lines,
   verified clean with 0 gitleaks findings, 0 trufflehog findings, and 0 denylist hits) are archived at
-  trajectories.tar.gz (1.4 MB, SHA-256 9f13354e27763d1d4191517e64c0adb863573d8c026fe778212a0876010e967a) and
+  trajectories.tar.gz (1.4 MB, SHA-256 ea71bcf7eb895a59bb69d633f216c6ab32fcfd245ab778d2c4595d96fd5b5a68) and
   staged for farceexowatt/unblocksim-v3. Compute budget summary: 100.0% of $150 Hugging Face Jobs credits plus
   $30.00 Modal Starter credit (+$0.64 metered overage for the final armF_r9 general eval). Hugging Face
   Jobs/Storage/Hub/Spaces is disclosed in section 6 and the Space writeup's Platforms used table, while
@@ -424,4 +425,4 @@ extra:
   lora_rank: "64"
   diloco_aggregation: "lora_stack_svd"
   eval_seeds: "17,29,41"
-  trajectories_sha256: "9f13354e27763d1d4191517e64c0adb863573d8c026fe778212a0876010e967a"
+  trajectories_sha256: "ea71bcf7eb895a59bb69d633f216c6ab32fcfd245ab778d2c4595d96fd5b5a68"

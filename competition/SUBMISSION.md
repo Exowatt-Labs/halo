@@ -3,8 +3,9 @@
 <!-- One page at most (<=60 lines). In sync with competition/submission.yaml; every number appears in the manifest. -->
 
 - **Track:** `ft-mistral` (`mistralai/Ministral-3-8B-Instruct-2512-BF16`) · **Partner tracks:** `white-circle`, `modal`, `nebius`
-- **Team lead:** `@astherath` · **Public fork & branch:** `Exowatt-Labs/halo` (`competition`) · **Status:** `final_review: false`
-- **Links:** [Model (`armF_r9`)](https://huggingface.co/farceexowatt/ministral-3-8b-unblocksim-v3-halo) · [Dataset (12k+860)](https://huggingface.co/datasets/farceexowatt/unblocksim-v3) · [Writeup Space](https://huggingface.co/spaces/farceexowatt/unblocksim-halo-v3) · [Trajectories](https://huggingface.co/datasets/farceexowatt/unblocksim-v3/resolve/main/trajectories.tar.gz)
+- **Model:** `mistralai/Ministral-3-8B-Instruct-2512-BF16` · **Team lead:** `@astherath` · **Team:** `@astherath` (Felipe Arce), `@collinrijock` (Collin Rijock)
+- **Public fork & branch:** `Exowatt-Labs/halo` (`competition`) · **Status:** `final_review: true`
+- **Links:** [Model (`armF_r9`)](https://huggingface.co/farceexowatt/ministral-3-8b-unblocksim-v3-halo) · [Dataset (12k+860)](https://huggingface.co/datasets/farceexowatt/unblocksim-v3) · [Writeup Space](https://huggingface.co/spaces/farceexowatt/unblocksim-halo-v3) ([direct](https://farceexowatt-unblocksim-halo-v3.static.hf.space/writeup.html)) · [Trajectories](https://huggingface.co/datasets/farceexowatt/unblocksim-v3/resolve/main/trajectories.tar.gz)
 
 ## What changed and why
 
@@ -44,3 +45,16 @@ curl -fsSL https://huggingface.co/datasets/farceexowatt/unblocksim-v3/resolve/ma
 python /tmp/unblocksim_eval_standalone.py --compare-base --adapters armF_r9=farceexowatt/ministral-3-8b-unblocksim-v3-halo \
   --eval-dir hf://farceexowatt/unblocksim-v3 --splits id ood --seeds 17,29,41 --repeats 3 --out-dir /tmp/unblocksim-v4-eval
 ```
+
+## What it builds on
+
+whitecircle/halo (`37fee13f`), Ministral 3 8B, MuJoCo, ListNet, DAPO, DiLoCo, TIES (baseline only), White Circle API, Tulu-3 / UltraChat / GSM8K / ARC / Glaive replay data, i2rt OpenYAM MJCF (Space videos only). Full list in `builds_on`.
+
+## Limits
+
+Simulation only, single-turn decisions; strict IFEval −5.67 pp (Arm G −2.00 pp); sampled accuracy ~8 pp below greedy; 18.1 pp ID-to-OOD gap. Details in `limitations`.
+
+## Acknowledgment
+
+- Rules read and accepted by: @astherath, 2026-12-07
+
