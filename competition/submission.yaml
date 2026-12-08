@@ -280,7 +280,7 @@ finetune:
     --eval-dir hf://farceexowatt/unblocksim-v3 --splits id ood --seeds 17,29,41 --repeats 3
     --out-dir /tmp/unblocksim-v4-eval'
   eval_data: "farceexowatt/unblocksim-v3"
-  post: ""
+  post: "https://x.com/astherath/status/2130321279383453713"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)

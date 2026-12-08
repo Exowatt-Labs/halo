@@ -5,7 +5,7 @@
 - **Track:** `ft-mistral` (`mistralai/Ministral-3-8B-Instruct-2512-BF16`) · **Partner tracks:** `white-circle`, `modal`, `nebius`
 - **Model:** `mistralai/Ministral-3-8B-Instruct-2512-BF16` · **Team lead:** `@astherath` · **Team:** `@astherath` (Felipe Arce), `@collinrijock` (Collin Rijock)
 - **Public fork & branch:** `Exowatt-Labs/halo` (`competition`) · **Status:** `final_review: true`
-- **Links:** [Model (`armF_r9`)](https://huggingface.co/farceexowatt/ministral-3-8b-unblocksim-v3-halo) · [Dataset (12k+860)](https://huggingface.co/datasets/farceexowatt/unblocksim-v3) · [Writeup Space](https://huggingface.co/spaces/farceexowatt/unblocksim-halo-v3) ([direct](https://farceexowatt-unblocksim-halo-v3.static.hf.space/writeup.html)) · [Trajectories](https://huggingface.co/datasets/farceexowatt/unblocksim-v3/resolve/main/trajectories.tar.gz)
+- **Links:** [Model (`armF_r9`)](https://huggingface.co/farceexowatt/ministral-3-8b-unblocksim-v3-halo) · [Dataset (12k+860)](https://huggingface.co/datasets/farceexowatt/unblocksim-v3) · [Writeup Space](https://huggingface.co/spaces/farceexowatt/unblocksim-halo-v3) ([direct](https://farceexowatt-unblocksim-halo-v3.static.hf.space/writeup.html)) · [Trajectories](https://huggingface.co/datasets/farceexowatt/unblocksim-v3/resolve/main/trajectories.tar.gz) · [X post](https://x.com/astherath/status/2130321279383453713)
 
 ## What changed and why
 
